@@ -3,6 +3,7 @@ from enum import Enum
 
 class KeywordType(Enum):
 	"List of Keywords in cute-lang"
+
 	Func = "func"
 	Return = "return"
 	Let = "let"
@@ -19,6 +20,7 @@ class KeywordType(Enum):
 
 class SymbolType(Enum):
 	"List of symbols in cute-lang"
+
 	Plus = "+"
 	Minus = "-"
 	Star = "*"

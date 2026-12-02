@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import Optional
 
 from Compiler.lexing.stream import TokenStream
 from Compiler.lexing.tokens import Token, TokenType
@@ -6,7 +6,8 @@ from Compiler.lexing.defintions import SymbolType, KeywordType, KEYWORD_MAP, SYM
 
 
 class Lexer:
-	"Class for lexing the source code into tokens."
+	"Performs lexical analysis (fancy) and gives tokens."
+
 
 	def __init__(self):
 		self._source = ""
@@ -37,26 +38,26 @@ class Lexer:
 				continue
 
 			if ch == "/" and self._peek(1) == "/":
-				self._skip_comments()
+				self._skipComments()
 				continue
 
 			if ch == '"':
-				tokens.append(self._lex_string())
+				tokens.append(self._lexString())
 				continue
 
 			if ch == "'":
-				tokens.append(self._lex_char())
+				tokens.append(self._lexChar())
 				continue
 
 			if ch.isdigit():
-				tokens.append(self._lex_number())
+				tokens.append(self._lexNumber())
 				continue
 
 			if ch.isalpha() or ch == "_":
-				tokens.append(self._lex_word_or_keyword_or_bool())
+				tokens.append(self._lexWordOrKeywordOrBool())
 				continue
 
-			symbol_token = self._lex_symbol()
+			symbol_token = self._lexSymbol()
 			if symbol_token:
 				tokens.append(symbol_token)
 				continue
@@ -82,7 +83,7 @@ class Lexer:
 		return ch
 	
 
-	def _skip_comments(self):
+	def _skipComments(self):
 		"Handle single and multi-line comments."
 
 		if self._peek(0) == "/" and self._peek(1) == "/" and self._peek(2) == "/":
@@ -98,7 +99,7 @@ class Lexer:
 				self._advance()
 
 
-	def _lex_number(self) -> Token:
+	def _lexNumber(self) -> Token:
 		"""
 		Tokenize a number.
 		Can tokenize integars, floating numbers, hexadecimal (0x) and binary (0b)
@@ -141,7 +142,7 @@ class Lexer:
 		return Token(TokenType.Int, int(num_str))
 
 
-	def _lex_string(self) -> Token:
+	def _lexString(self) -> Token:
 		"Tokenize a string and process escape sequences."
 		self._advance()
 		chars = []
@@ -182,7 +183,7 @@ class Lexer:
 		return Token(TokenType.String, "".join(chars))
 
 
-	def _lex_char(self) -> Token:
+	def _lexChar(self) -> Token:
 		"Tokenize a character literal, handling escape sequences."
 		self._advance()
 
@@ -220,7 +221,8 @@ class Lexer:
 		return Token(TokenType.Char, val)
 
 
-	def _lex_word_or_keyword_or_bool(self) -> Token:
+	def _lexWordOrKeywordOrBool(self) -> Token:
+		"Tokenize an identifier, keyword or boolean value."
 
 		start = self._pos
 		while self._pos < self._length and (self._peek().isalnum() or self._peek() == "_"):
@@ -236,7 +238,8 @@ class Lexer:
 		return Token(TokenType.Word, text)
 
 
-	def _lex_symbol(self) -> Optional[Token]:
+	def _lexSymbol(self) -> Optional[Token]:
+		"Tokenize a symbol."
 
 		if self._pos + 1 < self._length:
 			two_char = self._source[self._pos:self._pos + 2]

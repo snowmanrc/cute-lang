@@ -1,9 +1,12 @@
 from enum import Enum, auto
 from typing import Union
 
-from Compiler.lexing.defintions import SymbolType, KeywordType, SYMBOL_MAP, KEYWORD_MAP
+from Compiler.lexing.defintions import SymbolType, KeywordType, KEYWORD_MAP, SYMBOL_MAP
+
 
 class TokenType(Enum):
+	"The possible types of tokens that can exist in the language."
+
 	Int = auto()
 	Hex = auto()
 	Bin = auto()
