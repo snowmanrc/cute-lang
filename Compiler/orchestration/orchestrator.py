@@ -34,8 +34,6 @@ class Orchestrator:
 		checker = TypeChecker()
 		checker.check(program)
 
-		print(program.dump())
-
 		gen = CodeGenerator()
 		gen.generate(program, outfile)
 
