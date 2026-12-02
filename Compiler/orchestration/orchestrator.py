@@ -29,15 +29,15 @@ class Orchestrator:
 		program = loader.load(srcfile)
 
 		resolver = Resolver()
-		resolver.visit(program)
+		resolver.resolve(program)
 			
 		checker = TypeChecker()
-		checker.visit(program)
+		checker.check(program)
 
 		print(program.dump())
 
-		gen = CodeGenerator(outfile)
-		gen.visit(program)
+		gen = CodeGenerator()
+		gen.generate(program, outfile)
 
 
 	def run(self):

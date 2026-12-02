@@ -25,12 +25,6 @@ class Resolver(NodeVisitor):
 
 		self.program = program
 
-		self.current_symtable = program.symtable
-
-		self.current_symtable.update(
-			{p.name:p for p in PRIMTIVES}
-		)
-
 		self.first_pass = True
 		self._visitProgram(program)
 
@@ -40,6 +34,12 @@ class Resolver(NodeVisitor):
 
 	def _visitProgram(self, node: Node.Program):
 
+		self.current_symtable = node.symtable
+
+		self.current_symtable.update(
+			{p.name:p for p in PRIMTIVES}
+		)
+	
 		for artif in node.artifacts:
 			self._visit(artif)
 

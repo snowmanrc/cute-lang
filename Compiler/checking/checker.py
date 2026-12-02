@@ -20,13 +20,23 @@ class TypeChecker(NodeVisitor):
 		self.first_pass: bool = True
 
 
-	def _pop_symbol(self) -> sym.Symbol:
+	def check(self, program: Node.Program):
+		self.program = program
+
+		self.first_pass = True
+		self._visitProgram(self.program)
+
+		self.first_pass = False
+		self._visitProgram(self.program)
+
+
+	def _popSymbol(self) -> sym.Symbol:
 		if not self.symbol_stack:
 			raise ValueError("Type checker expression stack is empty.")
 		return self.symbol_stack.pop()
 
 
-	def _get_expression_type(self, expression: Node.Expression, context: str) -> sym.Container:
+	def _getExpressionType(self, expression: Node.Expression, context: str) -> sym.Container:
 		if not isinstance(expression, Node.Identifier):
 			raise TypeError(f"{context} must name a container type.")
 		type_symbol = expression.refers
@@ -48,24 +58,18 @@ class TypeChecker(NodeVisitor):
 			return symbol
 
 
-	def visitProgram(self, node: Node.Program):
+	def _visitProgram(self, node: Node.Program):
 
-		self.program = node
+		self.symbol_stack.clear()
 		self.current_symtable = node.symtable
-		self.first_pass = True
 
 		for index, artif in enumerate(node.artifacts):
-			node.artifacts[index] = self.visit(artif)
-
-		self.first_pass = False
-
-		for index, artif in enumerate(node.artifacts):
-			node.artifacts[index] = self.visit(artif)
+			node.artifacts[index] = self._visit(artif)
 
 		return node
 
 
-	def visitFunction(self, node: Node.Function):
+	def _visitFunction(self, node: Node.Function):
 
 		self.current_symtable = node.symtable.set_parent(self.current_symtable)
 
@@ -76,12 +80,12 @@ class TypeChecker(NodeVisitor):
 			for parameter in node.params:
 				assert parameter.symbol
 				assert parameter.type
-				parameter.symbol.type = self._get_expression_type(
+				parameter.symbol.type = self._getExpressionType(
 					parameter.type,
 					f"parameter type for {parameter.name}",
 				)
 
-			node.symbol.returns = self._get_expression_type(
+			node.symbol.returns = self._getExpressionType(
 				node.return_type,
 				f"return type for {node.name}",
 			)
@@ -92,24 +96,24 @@ class TypeChecker(NodeVisitor):
 		self.current_func_sym = node.symbol
 
 		for index, decl in enumerate(node.params):
-			node.params[index] = self.visit(decl)
+			node.params[index] = self._visit(decl)
 
-		node.return_type = self.visit(node.return_type)
-		symbol = self._pop_symbol()
+		node.return_type = self._visit(node.return_type)
+		symbol = self._popSymbol()
 
 		if not isinstance(symbol, sym.Container):
 			raise TypeError(f"{symbol} is not a valid type.")
 
 		self.current_func_sym.returns = symbol
 
-		node.body = self.visit(node.body)
+		node.body = self._visit(node.body)
 
 		self.current_symtable = self.current_symtable.get_parent()
 
 		return node
 
 
-	def visitLiteral(self, node: Node.Literal):
+	def _visitLiteral(self, node: Node.Literal):
 		match node.type:
 			case "int":
 				self.symbol_stack.append(prim.INT_CONTAINER)
@@ -124,7 +128,7 @@ class TypeChecker(NodeVisitor):
 		return node
 
 
-	def visitIdentifier(self, node: Node.Identifier):
+	def _visitIdentifier(self, node: Node.Identifier):
 		symbol = self.current_symtable.recursive_get(node.value, default=None)
 		if symbol is None:
 			raise ValueError(f"Unknown identifier: {node.value}")
@@ -133,70 +137,70 @@ class TypeChecker(NodeVisitor):
 		return node
 
 
-	def visitBlock(self, node: Node.Block):
+	def _visitBlock(self, node: Node.Block):
 
 		self.current_symtable = node.symtable.set_parent(self.current_symtable)
 
 		for index, stmt in enumerate(node.statements):
-			node.statements[index] = self.visit(stmt)
+			node.statements[index] = self._visit(stmt)
 
 		self.current_symtable = self.current_symtable.get_parent()
 
 		return node
 
 
-	def visitIf(self, node: Node.If):
-		node.condition = self.visit(node.condition)
-		condition = self.typeof(self._pop_symbol())
+	def _visitIf(self, node: Node.If):
+		node.condition = self._visit(node.condition)
+		condition = self.typeof(self._popSymbol())
 
 		if condition is not prim.BOOL_CONTAINER:
 			raise ValueError("if condition must be bool.")
 
-		node.then_branch = self.visit(node.then_branch)
+		node.then_branch = self._visit(node.then_branch)
 		if node.else_branch:
-			node.else_branch = self.visit(node.else_branch)
+			node.else_branch = self._visit(node.else_branch)
 		return node
 
 
-	def visitWhile(self, node: Node.While):
-		node.condition = self.visit(node.condition)
-		condition = self.typeof(self._pop_symbol())
+	def _visitWhile(self, node: Node.While):
+		node.condition = self._visit(node.condition)
+		condition = self.typeof(self._popSymbol())
 
 		if condition is not prim.BOOL_CONTAINER:
 			raise ValueError("while condition must be bool.")
 
-		node.body = self.visit(node.body)
+		node.body = self._visit(node.body)
 		return node
 
 
-	def visitFor(self, node: Node.For):
+	def _visitFor(self, node: Node.For):
 		self.current_symtable = node.symtable.set_parent(self.current_symtable)
-		node.init = self.visit(node.init)
-		node.condition = self.visit(node.condition)
-		condition = self.typeof(self._pop_symbol())
+		node.init = self._visit(node.init)
+		node.condition = self._visit(node.condition)
+		condition = self.typeof(self._popSymbol())
 
 		if condition is not prim.BOOL_CONTAINER:
 			raise ValueError("for condition must be bool.")
 
-		node.step = self.visit(node.step)
-		node.body = self.visit(node.body)
+		node.step = self._visit(node.step)
+		node.body = self._visit(node.body)
 		self.current_symtable = node.symtable.get_parent()
 		return node
 
 
-	def visitDeclaration(self, node: Node.Declaration):
+	def _visitDeclaration(self, node: Node.Declaration):
 		assert node.symbol
 
 		if node.type is not None:
-			node.type = self.visit(node.type)
-			type_sym = self._pop_symbol()
+			node.type = self._visit(node.type)
+			type_sym = self._popSymbol()
 			if not isinstance(type_sym, sym.Container):
 				raise ValueError(f"Expected type to be a container, not {type_sym}.")
 			node.symbol.type = type_sym
 
 		if node.value is not None:
-			node.value = self.visit(node.value)
-			value_sym = self._pop_symbol()
+			node.value = self._visit(node.value)
+			value_sym = self._popSymbol()
 			value_type = self.typeof(value_sym)
 			if node.symbol.type is None:
 				node.symbol.type = value_type
@@ -212,12 +216,12 @@ class TypeChecker(NodeVisitor):
 		return node
 
 
-	def visitBinaryOp(self, node: Node.BinaryOp):
-		node.left = self.visit(node.left)
-		node.right = self.visit(node.right)
+	def _visitBinaryOp(self, node: Node.BinaryOp):
+		node.left = self._visit(node.left)
+		node.right = self._visit(node.right)
 
-		right_type = self.typeof(self._pop_symbol())
-		left_type = self.typeof(self._pop_symbol())
+		right_type = self.typeof(self._popSymbol())
+		left_type = self.typeof(self._popSymbol())
 
 		if right_type is not left_type:
 			raise ValueError(f"Cannot perform {node.op} between {node.left} and {node.right}.")
@@ -253,9 +257,9 @@ class TypeChecker(NodeVisitor):
 		return node
 
 
-	def visitUnaryOp(self, node: Node.UnaryOp):
-		node.operand = self.visit(node.operand)
-		operand = self._pop_symbol()
+	def _visitUnaryOp(self, node: Node.UnaryOp):
+		node.operand = self._visit(node.operand)
+		operand = self._popSymbol()
 
 		operand_type = self.typeof(operand)
 
@@ -276,11 +280,11 @@ class TypeChecker(NodeVisitor):
 		return node
 
 
-	def visitCall(self, node: Node.Call):
+	def _visitCall(self, node: Node.Call):
 
-		node.callee = self.visit(node.callee)
+		node.callee = self._visit(node.callee)
 
-		func_sym = self._pop_symbol()
+		func_sym = self._popSymbol()
 
 		if not isinstance(func_sym, sym.Function):
 			raise ValueError(f"{node.callee} is not callable.")
@@ -294,8 +298,8 @@ class TypeChecker(NodeVisitor):
 		assert func_sym.returns
 
 		for index, (arg, parameter) in enumerate(zip(node.args, func_sym.arguments), start=1):
-			node.args[index - 1] = self.visit(arg)
-			argument = self._pop_symbol()
+			node.args[index - 1] = self._visit(arg)
+			argument = self._popSymbol()
 			assert parameter.type
 			argument_type = self.typeof(argument)
 			if argument_type is not parameter.type:
@@ -309,7 +313,7 @@ class TypeChecker(NodeVisitor):
 		return node
 
 
-	def visitReturn(self, node: Node.Return):
+	def _visitReturn(self, node: Node.Return):
 		if self.current_func_sym is None:
 			raise TypeError("Return outside of function.")
 
@@ -320,8 +324,8 @@ class TypeChecker(NodeVisitor):
 				raise ValueError(f"Function {self.current_func_sym.name} must return a value.")
 
 		else:
-			node.value = self.visit(node.value)
-			value = self._pop_symbol()
+			node.value = self._visit(node.value)
+			value = self._popSymbol()
 			value_type = self.typeof(value)
 			if value_type is not self.current_func_sym.returns:
 				raise ValueError(
@@ -332,21 +336,21 @@ class TypeChecker(NodeVisitor):
 		return node
 
 
-	def visitBuiltinCommand(self, node: Node.BuiltinCommand):
+	def _visitBuiltinCommand(self, node: Node.BuiltinCommand):
 		return node
 
 
-	def visitContainer(self, node: Node.Container):
+	def _visitContainer(self, node: Node.Container):
 
 		assert node.symbol
 
 		for index, member in enumerate(node.fields):
-			node.fields[index] = self.visit(member)
+			node.fields[index] = self._visit(member)
 
 		return node
 
 
-	def visitContainerImpl(self, node: Node.ContainerImpl):
+	def _visitContainerImpl(self, node: Node.ContainerImpl):
 		container = node.symbol
 
 		if container is None:
@@ -357,6 +361,6 @@ class TypeChecker(NodeVisitor):
 			node.symbol = container
 
 		for index, method in enumerate(node.methods):
-			node.methods[index] = self.visit(method)
+			node.methods[index] = self._visit(method)
 
 		return node
