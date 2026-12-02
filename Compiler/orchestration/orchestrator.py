@@ -45,6 +45,7 @@ class Orchestrator:
 		
 		if len(sys.argv) <= 1 or len(sys.argv) > 3:
 			print("usage: cute [filepath] (outpath)")
+			exit(2)
 		elif len(sys.argv) == 2:
 			filepath = sys.argv[1]
 			outpath = self.getDefaultOutpath(filepath)

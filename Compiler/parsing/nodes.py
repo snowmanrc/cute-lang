@@ -135,7 +135,7 @@ class Node:
 class NodeVisitor(ABC):
 
 	def _visit(self, node: NodeType) -> NodeType:
-		method_name = f"visit{node.__class__.__name__}"
+		method_name = f"_visit{node.__class__.__name__}"
 		visitor_method = getattr(self, method_name, self._genericVisit)
 		return visitor_method(node)  # type: ignore[return-value]
 
