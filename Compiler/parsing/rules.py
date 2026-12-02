@@ -5,6 +5,9 @@ from Compiler.defs.op import BinaryOpType, UnaryOpType
 
 
 class Rules:
+	"""
+	Contains rules and defintions for parsing logic.
+	"""
 
 	BINARY_OPERATOR_MAPPING: dict[SymbolType, BinaryOpType] = {
 		SymbolType.Equal:    BinaryOpType.Assign,

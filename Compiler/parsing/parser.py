@@ -13,28 +13,28 @@ class Parser:
         self._tokens: TokenStream
 
 
-    def parse(self, tokens: TokenStream):
-        """Entry point for parsing a token stream into an AST program node."""
+    def parse(self, tokens: TokenStream) -> Node.Program:
+        "Parses a token stream and returns an AST representation of the source code."
         
         self._tokens = tokens
         nodes = []
 
         while True:
-            self._eat_stmt_enders()
+            self._eatStmtEnders()
 
-            if self._tokens.expect_keyword(KeywordType.Func):
+            if self._tokens.expectKeyword(KeywordType.Func):
                 self._tokens.backtrack()
-                nodes.append(self._parse_func())
+                nodes.append(self._parseFunc())
                 continue
 
-            if self._tokens.expect_keyword(KeywordType.Container):
+            if self._tokens.expectKeyword(KeywordType.Container):
                 self._tokens.backtrack()
-                nodes.append(self._parse_container())
+                nodes.append(self._parseContainer())
                 continue
 
-            if self._tokens.expect_keyword(KeywordType.Impl):
+            if self._tokens.expectKeyword(KeywordType.Impl):
                 self._tokens.backtrack()
-                nodes.append(self._parse_impl())
+                nodes.append(self._parseImpl())
                 continue
 
             if self._tokens.peek().type == TokenType.EOF:
@@ -45,26 +45,26 @@ class Parser:
         return Node.Program(nodes)
 
 
-    def _eat_stmt_enders(self):
+    def _eatStmtEnders(self):
         """Consume trailing newlines or semicolons."""
         
-        while self._tokens.peek().type == TokenType.EOL or self._tokens.expect_symbol(SymbolType.Semicolon):
+        while self._tokens.peek().type == TokenType.EOL or self._tokens.expectSymbol(SymbolType.Semicolon):
             self._tokens.advance()
 
 
     def _parse_statement(self) -> Node.Statement:
         """Parse an individual statement or expression statement."""
         
-        self._eat_stmt_enders()
+        self._eatStmtEnders()
 
         handlers: dict = {
-            KeywordType.Let:     self._parse_decl,
-            KeywordType.If:      self._parse_if,
-            KeywordType.While:   self._parse_while,
-            KeywordType.For:     self._parse_for,
-            KeywordType.Return:  self._parse_return,
-            KeywordType.Builtin: self._parse_builtin,
-            SymbolType.LBrace:   self._parse_block,
+            KeywordType.Let:     self._parseDecl,
+            KeywordType.If:      self._parseIf,
+            KeywordType.While:   self._parseWhile,
+            KeywordType.For:     self._parseFor,
+            KeywordType.Return:  self._parseReturn,
+            KeywordType.Builtin: self._parseBuiltin,
+            SymbolType.LBrace:   self._parseBlock,
         }
 
         current_token = self._tokens.peek()
@@ -72,42 +72,42 @@ class Parser:
         if current_token.value in handlers:
             node = handlers[current_token.value]()
         else:
-            node = self._parse_expression()
+            node = self._parseExpression()
 
-        self._eat_stmt_enders()
+        self._eatStmtEnders()
         return node
 
 
-    def _parse_expression(self, prev_bp: float = 0) -> Node.Expression:
+    def _parseExpression(self, prev_bp: float = 0) -> Node.Expression:
         """Parse expressions using Pratt parsing (binding powers)."""
         
-        symbol_token = self._tokens.expect_token(TokenType.Symbol)
+        symbol_token = self._tokens.expectToken(TokenType.Symbol)
 
         # Handle prefix / atomic expressions
         if symbol_token is None:
-            lhs = self._parse_atom()
+            lhs = self._parseAtom()
         elif symbol_token.value == SymbolType.LParen:
-            lhs = self._parse_expression()
-            if self._tokens.expect_symbol(SymbolType.RParen) is None:
+            lhs = self._parseExpression()
+            if self._tokens.expectSymbol(SymbolType.RParen) is None:
                 raise ValueError("Unterminated paran.")
         elif symbol_token.value in Rules.UNARY_OP_MAPPING:
             unary = Rules.UNARY_OP_MAPPING[symbol_token.value]
             l_bp, r_bp = Rules.OPERATOR_BINDING_POWER[unary]
-            lhs = self._parse_expression(r_bp)
+            lhs = self._parseExpression(r_bp)
             lhs = Node.UnaryOp(unary, lhs)
         else:
             raise ValueError(f"Unexpected token {self._tokens.peek()}")
 
         # Handle infix / postfix operators
         while True:
-            if self._tokens.expect_token(TokenType.EOL) or self._tokens.expect_token(TokenType.EOF):
+            if self._tokens.expectToken(TokenType.EOL) or self._tokens.expectToken(TokenType.EOF):
                 self._tokens.backtrack()
                 return lhs
 
             if self._tokens.peek().value in Rules.STATEMENT_ENDERS:
                 return lhs
 
-            symbol_token = self._tokens.expect_token(TokenType.Symbol)
+            symbol_token = self._tokens.expectToken(TokenType.Symbol)
             if symbol_token is None:
                 raise ValueError("Expected symbol.")
 
@@ -115,7 +115,7 @@ class Parser:
                 self._tokens.backtrack()
                 if prev_bp >= Rules.PARENTHESIS_INFIX_BP:
                     return lhs
-                lhs = self._parse_call(lhs)
+                lhs = self._parseCall(lhs)
                 continue
 
             operation = Rules.BINARY_OPERATOR_MAPPING.get(symbol_token.extract(SymbolType))
@@ -127,10 +127,10 @@ class Parser:
                 self._tokens.backtrack()
                 return lhs
 
-            lhs = Node.BinaryOp(operation, lhs, self._parse_expression(r_bp))
+            lhs = Node.BinaryOp(operation, lhs, self._parseExpression(r_bp))
 
 
-    def _parse_atom(self) -> Node.Expression:
+    def _parseAtom(self) -> Node.Expression:
         """Parse literals and identifiers."""
         
         token = self._tokens.advance()
@@ -151,50 +151,50 @@ class Parser:
             raise ValueError(f"Expected atomic expression! Got {token}")
 
 
-    def _parse_call(self, callee: Node.Expression) -> Node.Call:
+    def _parseCall(self, callee: Node.Expression) -> Node.Call:
         """Parse function call expressions and arguments."""
         
-        if self._tokens.expect_symbol(SymbolType.LParen) is None:
+        if self._tokens.expectSymbol(SymbolType.LParen) is None:
             raise ValueError("Expected Left Paren")
 
         args = []
-        while self._tokens.expect_symbol(SymbolType.RParen) is None:
-            args.append(self._parse_expression())
-            if not self._tokens.expect_symbol(SymbolType.Comma):
-                if self._tokens.expect_symbol(SymbolType.RParen) is None:
+        while self._tokens.expectSymbol(SymbolType.RParen) is None:
+            args.append(self._parseExpression())
+            if not self._tokens.expectSymbol(SymbolType.Comma):
+                if self._tokens.expectSymbol(SymbolType.RParen) is None:
                     raise ValueError("Expected Right Paren")
                 break
 
         return Node.Call(callee, args)
 
 
-    def _parse_block(self) -> Node.Block:
+    def _parseBlock(self) -> Node.Block:
         """Parse a block of statements enclosed in curly braces."""
         
-        if self._tokens.expect_symbol(SymbolType.LBrace) is None:
+        if self._tokens.expectSymbol(SymbolType.LBrace) is None:
             raise ValueError("Expected Left Brace")
 
         stmts = []
-        while self._tokens.expect_symbol(SymbolType.RBrace) is None:
+        while self._tokens.expectSymbol(SymbolType.RBrace) is None:
             stmts.append(self._parse_statement())
 
         return Node.Block(stmts)
 
 
-    def _parse_decl(self, *, type_must_be_specified: bool = False, let_required: bool = True, no_value: bool = False) -> Node.Declaration:
+    def _parseDecl(self, *, type_must_be_specified: bool = False, let_required: bool = True, no_value: bool = False) -> Node.Declaration:
         """Parse variable declarations."""
         
-        token = self._tokens.expect_keyword(KeywordType.Let)
+        token = self._tokens.expectKeyword(KeywordType.Let)
         if let_required and token is None:
             raise ValueError("Expected keyword Let")
 
-        name_token = self._tokens.expect_token(TokenType.Word)
+        name_token = self._tokens.expectToken(TokenType.Word)
         if name_token is None:
             raise ValueError("Expected identifier name")
         name = name_token.extract(str)
 
-        if self._tokens.expect_symbol(SymbolType.Colon):
-            decl_type_token = self._tokens.expect_token(TokenType.Word)
+        if self._tokens.expectSymbol(SymbolType.Colon):
+            decl_type_token = self._tokens.expectToken(TokenType.Word)
             if decl_type_token is None:
                 raise ValueError("Expected type annotation")
             decl_type = decl_type_token.extract(str)
@@ -203,113 +203,113 @@ class Parser:
                 raise ValueError("Type must be specified for this declaration.")
             decl_type = None
 
-        value = self._parse_expression() if (self._tokens.expect_symbol(SymbolType.Equal) and not no_value) else None
+        value = self._parseExpression() if (self._tokens.expectSymbol(SymbolType.Equal) and not no_value) else None
 
         return Node.Declaration(name, Node.Identifier(decl_type) if decl_type else None, value)
 
 
-    def _parse_if(self) -> Node.If:
+    def _parseIf(self) -> Node.If:
         """Parse conditional if-else statements."""
         
-        if self._tokens.expect_keyword(KeywordType.If) is None:
+        if self._tokens.expectKeyword(KeywordType.If) is None:
             raise ValueError("Expected keyword If")
 
-        condition = self._parse_expression()
-        then_block = self._parse_block()
-        else_stmt = self._parse_statement() if self._tokens.expect_keyword(KeywordType.Else) is not None else None
+        condition = self._parseExpression()
+        then_block = self._parseBlock()
+        else_stmt = self._parse_statement() if self._tokens.expectKeyword(KeywordType.Else) is not None else None
 
         return Node.If(condition, then_block, else_stmt)
 
 
-    def _parse_while(self) -> Node.While:
+    def _parseWhile(self) -> Node.While:
         """Parse while loops."""
         
-        if self._tokens.expect_keyword(KeywordType.While) is None:
+        if self._tokens.expectKeyword(KeywordType.While) is None:
             raise ValueError("Expected keyword While")
 
-        condition = self._parse_expression()
-        block = self._parse_block()
+        condition = self._parseExpression()
+        block = self._parseBlock()
 
         return Node.While(condition, block)
 
 
-    def _parse_for(self) -> Node.For:
+    def _parseFor(self) -> Node.For:
         """Parse for loops."""
         
-        if self._tokens.expect_keyword(KeywordType.For) is None:
+        if self._tokens.expectKeyword(KeywordType.For) is None:
             raise ValueError("Expected keyword For")
 
         init = self._parse_statement()
-        if self._tokens.expect_symbol(SymbolType.Comma) is None:
+        if self._tokens.expectSymbol(SymbolType.Comma) is None:
             raise ValueError("Expected comma after init")
 
-        condition = self._parse_expression()
-        if self._tokens.expect_symbol(SymbolType.Comma) is None:
+        condition = self._parseExpression()
+        if self._tokens.expectSymbol(SymbolType.Comma) is None:
             raise ValueError("Expected comma after condition")
 
-        step = self._parse_expression()
-        block = self._parse_block()
+        step = self._parseExpression()
+        block = self._parseBlock()
 
         return Node.For(init, condition, step, block)
 
 
-    def _parse_return(self) -> Node.Return:
+    def _parseReturn(self) -> Node.Return:
         """Parse return statements."""
         
-        if self._tokens.expect_keyword(KeywordType.Return) is None:
+        if self._tokens.expectKeyword(KeywordType.Return) is None:
             raise ValueError("Expected keyword Return")
 
-        if self._tokens.expect_symbol(SymbolType.Semicolon) or self._tokens.peek().type == TokenType.EOL:
+        if self._tokens.expectSymbol(SymbolType.Semicolon) or self._tokens.peek().type == TokenType.EOL:
             return Node.Return()
 
-        value = self._parse_expression()
+        value = self._parseExpression()
         return Node.Return(value)
 
 
-    def _parse_func(self) -> Node.Function:
+    def _parseFunc(self) -> Node.Function:
         """Parse function definitions."""
         
-        if self._tokens.expect_keyword(KeywordType.Func) is None:
+        if self._tokens.expectKeyword(KeywordType.Func) is None:
             raise ValueError("Expected keyword Func")
 
-        name_token = self._tokens.expect_token(TokenType.Word)
+        name_token = self._tokens.expectToken(TokenType.Word)
         if name_token is None:
             raise ValueError("Expected function name")
         name = name_token.extract(str)
 
-        if self._tokens.expect_symbol(SymbolType.LParen) is None:
+        if self._tokens.expectSymbol(SymbolType.LParen) is None:
             raise ValueError("Expected left parenthesis")
 
         params = []
         while True:
-            if self._tokens.expect_symbol(SymbolType.RParen):
+            if self._tokens.expectSymbol(SymbolType.RParen):
                 break
-            params.append(self._parse_decl(type_must_be_specified=True, let_required=False))
-            self._tokens.expect_symbol(SymbolType.Comma)
+            params.append(self._parseDecl(type_must_be_specified=True, let_required=False))
+            self._tokens.expectSymbol(SymbolType.Comma)
 
-        if self._tokens.expect_symbol(SymbolType.Arrow) is None:
+        if self._tokens.expectSymbol(SymbolType.Arrow) is None:
             raise ValueError("Expected return type arrow")
 
-        return_type_token = self._tokens.expect_token(TokenType.Word)
+        return_type_token = self._tokens.expectToken(TokenType.Word)
         if return_type_token is None:
             raise ValueError("Expected return type")
         return_type = return_type_token.extract(str)
 
-        self._eat_stmt_enders()
-        body = self._parse_block()
+        self._eatStmtEnders()
+        body = self._parseBlock()
 
         return Node.Function(name, params, body, Node.Identifier(return_type))
 
 
-    def _parse_builtin(self) -> Node.BuiltinCommand:
+    def _parseBuiltin(self) -> Node.BuiltinCommand:
         """Parse builtin commands."""
         
-        if self._tokens.expect_keyword(KeywordType.Builtin) is None:
+        if self._tokens.expectKeyword(KeywordType.Builtin) is None:
             raise ValueError("Expected keyword Builtin")
 
         args: list[Node.Identifier] = []
-        while not (self._tokens.expect_symbol(SymbolType.Semicolon) or self._tokens.expect_token(TokenType.EOL)):
-            token = self._tokens.expect_token(TokenType.Word)
+        while not (self._tokens.expectSymbol(SymbolType.Semicolon) or self._tokens.expectToken(TokenType.EOL)):
+            token = self._tokens.expectToken(TokenType.Word)
             if token is None:
                 raise ValueError("Expected word argument")
             args.append(Node.Identifier(token.extract(str)))
@@ -317,56 +317,56 @@ class Parser:
         return Node.BuiltinCommand(args)
 
 
-    def _parse_container(self) -> Node.Container:
+    def _parseContainer(self) -> Node.Container:
         """Parse container struct definitions."""
         
-        if self._tokens.expect_keyword(KeywordType.Container) is None:
+        if self._tokens.expectKeyword(KeywordType.Container) is None:
             raise ValueError("Expected keyword Container")
 
-        name_token = self._tokens.expect_token(TokenType.Word)
+        name_token = self._tokens.expectToken(TokenType.Word)
         if name_token is None:
             raise ValueError("Expected container name")
         name = name_token.extract(str)
 
-        if self._tokens.expect_symbol(SymbolType.Star):
+        if self._tokens.expectSymbol(SymbolType.Star):
             return Node.Container(name, True, [])
 
-        if self._tokens.expect_symbol(SymbolType.LBrace) is None:
+        if self._tokens.expectSymbol(SymbolType.LBrace) is None:
             raise ValueError("Expected left brace")
 
         fields = []
-        while not self._tokens.expect_symbol(SymbolType.RBrace):
-            self._eat_stmt_enders()
-            fields.append(self._parse_decl(type_must_be_specified=True, let_required=False, no_value=True))
+        while not self._tokens.expectSymbol(SymbolType.RBrace):
+            self._eatStmtEnders()
+            fields.append(self._parseDecl(type_must_be_specified=True, let_required=False, no_value=True))
 
-            if self._tokens.expect_symbol(SymbolType.Comma):
+            if self._tokens.expectSymbol(SymbolType.Comma):
                 continue
 
-            self._eat_stmt_enders()
-            if self._tokens.expect_symbol(SymbolType.RBrace):
+            self._eatStmtEnders()
+            if self._tokens.expectSymbol(SymbolType.RBrace):
                 break
 
         return Node.Container(name, False, fields)
 
 
-    def _parse_impl(self) -> Node.ContainerImpl:
+    def _parseImpl(self) -> Node.ContainerImpl:
         """Parse container implementation blocks."""
 		
-        if self._tokens.expect_keyword(KeywordType.Impl) is None:
+        if self._tokens.expectKeyword(KeywordType.Impl) is None:
             raise ValueError("Expected keyword Impl")
 
-        name_token = self._tokens.expect_token(TokenType.Word)
+        name_token = self._tokens.expectToken(TokenType.Word)
         if name_token is None:
             raise ValueError("Expected implementation name")
         name = name_token.extract(str)
 
-        if self._tokens.expect_symbol(SymbolType.LBrace) is None:
+        if self._tokens.expectSymbol(SymbolType.LBrace) is None:
             raise ValueError("Expected left brace")
 
         methods = []
-        while not self._tokens.expect_symbol(SymbolType.RBrace):
-            self._eat_stmt_enders()
-            methods.append(self._parse_func())
-            self._eat_stmt_enders()
+        while not self._tokens.expectSymbol(SymbolType.RBrace):
+            self._eatStmtEnders()
+            methods.append(self._parseFunc())
+            self._eatStmtEnders()
 
         return Node.ContainerImpl(name, methods)
