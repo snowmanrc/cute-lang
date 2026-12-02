@@ -1,9 +1,39 @@
 
 # Stuff To Do
 
-## Engine
+## Multiple Files and Namespaces
 
-### Modules
+Can have something like:
+
+```
+load "app/ui" // automatically adds the the .ct at the end 
+
+startDashboard()
+```
+
+This loads all of the contents of app/ui.ct and merges the program nodes together.
+To make this cleaner, namespaces need to be added.
+
+```
+namepspace utils {
+
+	func square(x: int) -> int {return x * x}
+}
+
+func main() -> void {
+	utils::square()
+}
+```
+
+Then the above could be wrapped as:
+
+```
+load "app/ui" as ui
+
+ui::startDashboard()
+```
+
+## Modules
 
 Implement the module system and modcalls. Static built-in modules will do for now. Some needed modules:
 
@@ -14,9 +44,23 @@ Implement the module system and modcalls. Static built-in modules will do for no
 		- sys.gc.trigger()
 	- Binary names, command line arguments, image file currently running, version.
 	- Basically everything about the runtime that is controllable, can be controlled here.
+```
+sys:gc:disable()
+
+sys:version()
+sys:image()
+
+```
 
 - `Buffer` for byte manipulation. Internals will use this instead of string.
 	- This will be used internally instead of string.
+
+```
+let b: buffer = buffer()
+buffer.push('a')
+buffer.reserve(256)
+buffer.fill(0)
+```
 
 - `String` for character manipulation.
 	- Strings are just buffers with extended methods.
@@ -34,17 +78,40 @@ Implement the module system and modcalls. Static built-in modules will do for no
 	This means that the required type must implement an hash function but this is the compiler's responsibility.
 	For now: uint -> atom is enough.
 
-- `IO` for input/output.
+- `Console` for input/output.
 	- Two primary methods, print and input needed. But I don't think direct implementation is the right choice here.
 	- It maybe better to have methods and then have enums (0,1,2) for the three streams: stdout, stdin and stderr
+
+```
+console:write("Hello World") # writes string/buffer
+console:writeline() # automatically adds a new line
+console:readline() # reads a single 
+console:read(10) # reads 10 bytes
+console:clear() # clears the console
+console:error() # writes to stderr instead
+```
 
 - `File` for file IO.
 	- File object needed.
 	- Reading, writing, appending. We can borrow the operations C supports.
 
+```
+load "cute/file"
+
+let f: file = file("path.txt")
+file.open(filemode:w)
+
+file.write("Test")
+file.close()
+```
+
 - `Filesystem` for filesystem manipulation.
 	- Path handling
 	- Directory creation, deletion, iteration.
+
+```
+load "cute/filesystem" as fs
+```
 
 - `Sockets` / `Requests` / `Http` for network based tasks.
 	- Making http requests

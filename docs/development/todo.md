@@ -5,14 +5,14 @@ A list of stuff to do.
 
 ### Language & Compiler
 
-- Refactor the compiler!!!
-- Somehow make it so that access is not a binary operation but an actual node `Not needed as of now`
-- add proper resolution `DONE`
-- add type checking `DONE`
-- add containers
-- add container member access and method resolution
+- Rename containers to structs
+- Refactor the codegen (make a new imagen too)
+- Add object creation, access, methods. basically everything
+- Add namespaces
+- Add multiple file loading
+
 
 ### Runtime
 
-- Add an IO module.
-- Allow buffer module to load bytes from the data section. `removed modules entirely so not needed`
+- Add a console module
+- Ability to load n bytes from the data section directly into a container
