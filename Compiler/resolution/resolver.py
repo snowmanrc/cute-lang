@@ -9,40 +9,44 @@ import Compiler.resolution.symbols as sym
 
 
 class Resolver(NodeVisitor):
-
+	"Performs name resolution on the program."
 
 	def __init__(self) -> None:
 		super().__init__()
 		self.program: Node.Program
-		self.current_symtable: sym.SymbolTable
+		self.current_symtable: sym.SymbolTable = sym.SymbolTable()
 		self.first_pass: bool = True
 		self.in_builtin_context: bool = False
 		self.callee_context: bool = False
 
 
-	def visitProgram(self, node: Node.Program):
+	def resolve(self, program: Node.Program):
+		"Resolves all symbols inside program."
 
-		self.program = node
-		self.current_symtable = node.symtable
+		self.program = program
+
+		self.current_symtable = program.symtable
 
 		self.current_symtable.update(
 			{p.name:p for p in PRIMTIVES}
 		)
 
 		self.first_pass = True
-
-		for artif in node.artifacts:
-			self.visit(artif)
+		self._visitProgram(program)
 
 		self.first_pass = False
+		self._visitProgram(program)
+
+
+	def _visitProgram(self, node: Node.Program):
 
 		for artif in node.artifacts:
-			self.visit(artif)
+			self._visit(artif)
 
 		return node
 
 
-	def visitFunction(self, node: Node.Function):
+	def _visitFunction(self, node: Node.Function):
 
 		if self.first_pass:
 
@@ -60,25 +64,25 @@ class Resolver(NodeVisitor):
 		self.current_symtable = node.symtable.set_parent(self.current_symtable)
 
 		for decl in node.params:
-			self.visit(decl)
+			self._visit(decl)
 
 		if self.first_pass:
 			assert node.symbol
 			node.symbol.arguments = [decl.symbol for decl in node.params if decl.symbol]
 
-		self.visit(node.return_type)
-		self.visit(node.body)
+		self._visit(node.return_type)
+		self._visit(node.body)
 
 		self.current_symtable = self.current_symtable.get_parent()
 
 		return node
 
 
-	def visitLiteral(self, node: Node.Literal):
+	def _visitLiteral(self, node: Node.Literal):
 		return node
 
 
-	def visitIdentifier(self, node: Node.Identifier):
+	def _visitIdentifier(self, node: Node.Identifier):
 		if not self.first_pass:
 			symbol = self.current_symtable.recursive_get(node.value, default=None)
 			if symbol is None and not self.in_builtin_context:
@@ -87,43 +91,43 @@ class Resolver(NodeVisitor):
 		return node
 
 
-	def visitBlock(self, node: Node.Block):
+	def _visitBlock(self, node: Node.Block):
 
 		self.current_symtable = node.symtable.set_parent(self.current_symtable)
 
 		for stmt in node.statements:
-			self.visit(stmt)
+			self._visit(stmt)
 
 		self.current_symtable = self.current_symtable.get_parent()
 
 		return node
 
 
-	def visitIf(self, node: Node.If):
-		self.visit(node.condition)
-		self.visit(node.then_branch)
+	def _visitIf(self, node: Node.If):
+		self._visit(node.condition)
+		self._visit(node.then_branch)
 		if node.else_branch:
-			self.visit(node.else_branch)
+			self._visit(node.else_branch)
 		return node
 
 
-	def visitWhile(self, node: Node.While):
-		self.visit(node.condition)
-		self.visit(node.body)
+	def _visitWhile(self, node: Node.While):
+		self._visit(node.condition)
+		self._visit(node.body)
 		return node
 
 
-	def visitFor(self, node: Node.For):
+	def _visitFor(self, node: Node.For):
 		self.current_symtable = node.symtable.set_parent(self.current_symtable)
-		self.visit(node.init)
-		self.visit(node.condition)
-		self.visit(node.step)
-		self.visit(node.body)
+		self._visit(node.init)
+		self._visit(node.condition)
+		self._visit(node.step)
+		self._visit(node.body)
 		self.current_symtable = node.symtable.get_parent()
 		return node
 
 
-	def visitDeclaration(self, node: Node.Declaration):
+	def _visitDeclaration(self, node: Node.Declaration):
 
 		if self.first_pass:
 
@@ -136,50 +140,50 @@ class Resolver(NodeVisitor):
 			self.current_symtable[node.name] = node.symbol
 
 		if node.type is not None:
-			self.visit(node.type)
+			self._visit(node.type)
 
 		if node.value is not None:
-			self.visit(node.value)
+			self._visit(node.value)
 
 		return node
 
 
-	def visitBinaryOp(self, node: Node.BinaryOp):
-		self.visit(node.left)
-		self.visit(node.right)
+	def _visitBinaryOp(self, node: Node.BinaryOp):
+		self._visit(node.left)
+		self._visit(node.right)
 		return node
 
 
-	def visitUnaryOp(self, node: Node.UnaryOp):
-		self.visit(node.operand)
+	def _visitUnaryOp(self, node: Node.UnaryOp):
+		self._visit(node.operand)
 		return node
 
 
-	def visitCall(self, node: Node.Call):
-		self.visit(node.callee)
+	def _visitCall(self, node: Node.Call):
+		self._visit(node.callee)
 
 		for arg in node.args:
-			self.visit(arg)
+			self._visit(arg)
 
 		return node
 
 
-	def visitReturn(self, node: Node.Return):
+	def _visitReturn(self, node: Node.Return):
 		if node.value is not None:
-			self.visit(node.value)
+			self._visit(node.value)
 		return node
 
 
-	def visitBuiltinCommand(self, node: Node.BuiltinCommand):
+	def _visitBuiltinCommand(self, node: Node.BuiltinCommand):
 		# fix for now, we want the builtin handler to handle errors
 		self.in_builtin_context = True
 		for arg in node.args:
-			self.visit(arg)
+			self._visit(arg)
 		self.in_builtin_context = False
 		return node
 
 
-	def visitContainer(self, node: Node.Container):
+	def _visitContainer(self, node: Node.Container):
 
 		if self.first_pass:
 
@@ -195,14 +199,14 @@ class Resolver(NodeVisitor):
 		assert node.symbol
 
 		for member in node.fields:
-			self.visit(member)
+			self._visit(member)
 			assert member.symbol
 			node.symbol.fields[member.symbol.name] = member.symbol
 
 		return node
 
 
-	def visitContainerImpl(self, node: Node.ContainerImpl):
+	def _visitContainerImpl(self, node: Node.ContainerImpl):
 
 		container_symbol = self.current_symtable.recursive_get(node.name, default=None)
 		if container_symbol is None:
@@ -215,7 +219,7 @@ class Resolver(NodeVisitor):
 
 		for method in node.methods:
 			# we also need to make sure here that any method name is not a field name
-			self.visit(method)
+			self._visit(method)
 			assert method.symbol
 			container_symbol.methods[method.symbol.name] = method.symbol
 

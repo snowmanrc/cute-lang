@@ -134,7 +134,7 @@ class Node:
 
 class NodeVisitor(ABC):
 
-	def visit(self, node: NodeType) -> NodeType:
+	def _visit(self, node: NodeType) -> NodeType:
 		method_name = f"visit{node.__class__.__name__}"
 		visitor_method = getattr(self, method_name, self._genericVisit)
 		return visitor_method(node)  # type: ignore[return-value]
@@ -146,65 +146,65 @@ class NodeVisitor(ABC):
 		)
 
 	@abstractmethod
-	def visitProgram(self, node: Node.Program) -> NodeBase:
+	def _visitProgram(self, node: Node.Program) -> NodeBase:
 		pass
 
 	@abstractmethod
-	def visitFunction(self, node: Node.Function) -> NodeBase:
+	def _visitFunction(self, node: Node.Function) -> NodeBase:
 		pass
 
 	@abstractmethod
-	def visitLiteral(self, node: Node.Literal) -> NodeBase:
+	def _visitLiteral(self, node: Node.Literal) -> NodeBase:
 		pass
 
 	@abstractmethod
-	def visitIdentifier(self, node: Node.Identifier) -> NodeBase:
+	def _visitIdentifier(self, node: Node.Identifier) -> NodeBase:
 		pass
 
 	@abstractmethod
-	def visitBlock(self, node: Node.Block) -> NodeBase:
+	def _visitBlock(self, node: Node.Block) -> NodeBase:
 		pass
 
 	@abstractmethod
-	def visitIf(self, node: Node.If) -> NodeBase:
+	def _visitIf(self, node: Node.If) -> NodeBase:
 		pass
 
 	@abstractmethod
-	def visitWhile(self, node: Node.While) -> NodeBase:
+	def _visitWhile(self, node: Node.While) -> NodeBase:
 		pass
 
 	@abstractmethod
-	def visitFor(self, node: Node.For) -> NodeBase:
+	def _visitFor(self, node: Node.For) -> NodeBase:
 		pass
 
 	@abstractmethod
-	def visitDeclaration(self, node: Node.Declaration) -> NodeBase:
+	def _visitDeclaration(self, node: Node.Declaration) -> NodeBase:
 		pass
 
 	@abstractmethod
-	def visitBinaryOp(self, node: Node.BinaryOp) -> NodeBase:
+	def _visitBinaryOp(self, node: Node.BinaryOp) -> NodeBase:
 		pass
 
 	@abstractmethod
-	def visitUnaryOp(self, node: Node.UnaryOp) -> NodeBase:
+	def _visitUnaryOp(self, node: Node.UnaryOp) -> NodeBase:
 		pass
 
 	@abstractmethod
-	def visitCall(self, node: Node.Call) -> NodeBase:
+	def _visitCall(self, node: Node.Call) -> NodeBase:
 		pass
 
 	@abstractmethod
-	def visitReturn(self, node: Node.Return) -> NodeBase:
+	def _visitReturn(self, node: Node.Return) -> NodeBase:
 		pass
 
 	@abstractmethod
-	def visitBuiltinCommand(self, node: Node.BuiltinCommand) -> NodeBase:
+	def _visitBuiltinCommand(self, node: Node.BuiltinCommand) -> NodeBase:
 		pass
 
 	@abstractmethod
-	def visitContainer(self, node: Node.Container) -> NodeBase:
+	def _visitContainer(self, node: Node.Container) -> NodeBase:
 		pass
 
 	@abstractmethod
-	def visitContainerImpl(self, node: Node.ContainerImpl) -> NodeBase:
+	def _visitContainerImpl(self, node: Node.ContainerImpl) -> NodeBase:
 		pass
