@@ -1,10 +1,10 @@
 from Compiler.codegen.state import GeneratorState
-from Compiler.defs.nodes import NodeVisitor, Node
+from Compiler.parsing.nodes import NodeVisitor, Node
 from Compiler.codegen.image import ImageBuilder
 from Compiler.codegen.program import Program, Procedure, Label, Constant, Instruction, InstrSet
 from Compiler.codegen.image import Format
 
-import Compiler.defs.symbols as syms
+import Compiler.resolution.symbols as syms
 
 OUT_FMT: dict[str, int] = {
 	"binary": 0,

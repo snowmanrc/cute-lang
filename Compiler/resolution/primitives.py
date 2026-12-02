@@ -1,4 +1,4 @@
-from Compiler.defs.symbols import Container
+from Compiler.resolution.symbols import Container
 
 UNK_CONTAINER    = Container("unknown", True)
 NONE_CONTAINER   = Container("none", True)

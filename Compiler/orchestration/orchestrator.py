@@ -7,16 +7,26 @@ from Compiler.codegen.generator import CodeGenerator
 
 
 class Orchestrator:
-
+	"""
+	Orchestrates the compilation process.
+	"""
 
 	def __init__(self) -> None:
 		pass
 
 
-	def compile(self, filepath: str, outpath: str):
+	def getDefaultOutpath(self, srcfile: str) -> str:
+		"Get the default outfile of the compiled source file."
+		return srcfile.removesuffix(".ct") + ".cute"
+
+
+	def compile(self, srcfile: str, outfile: str):
+		"""
+		Compiles a source file into a cute file
+		"""
 
 		loader = Loader()
-		program = loader.load(filepath)
+		program = loader.load(srcfile)
 
 		resolver = Resolver()
 		resolver.visit(program)
@@ -26,17 +36,18 @@ class Orchestrator:
 
 		print(program.dump())
 
-		gen = CodeGenerator(outpath)
+		gen = CodeGenerator(outfile)
 		gen.visit(program)
 
 
 	def run(self):
-
-		if len(sys.argv) <= 1:
+		"Run the orchestrator."
+		
+		if len(sys.argv) <= 1 or len(sys.argv) > 3:
 			print("usage: cute [filepath] (outpath)")
 		elif len(sys.argv) == 2:
 			filepath = sys.argv[1]
-			outpath = filepath.removesuffix(".ct") + ".cute"
+			outpath = self.getDefaultOutpath(filepath)
 		else:
 			filepath = sys.argv[1]
 			outpath = sys.argv[2]

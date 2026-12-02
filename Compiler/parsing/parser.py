@@ -2,7 +2,7 @@ from Compiler.lexing.lexer import Lexer
 from Compiler.lexing.stream import TokenStream
 from Compiler.lexing.tokens import KeywordType, SymbolType, Token, TokenType
 
-from Compiler.defs.nodes import Node
+from Compiler.parsing.nodes import Node
 from Compiler.parsing.rules import Rules
 
 

@@ -2,6 +2,7 @@ from enum import Enum, auto
 
 
 class BinaryOpType(Enum):
+	"List of possible binary operations in the lang"
 	Access = auto()
 	Assign = auto()
 	Add = auto()
@@ -25,6 +26,7 @@ class BinaryOpType(Enum):
 
 
 class UnaryOpType(Enum):
+	"List of possible unary operations in the lang"
 	Negate = auto()
 	Not = auto()
 	BitNot = auto()

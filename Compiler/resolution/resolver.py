@@ -1,11 +1,11 @@
 from typing import Optional
 
-from Compiler.defs.node_base import NodeBase
-from Compiler.defs.nodes import Node, NodeVisitor
-from Compiler.defs.op import BinaryOpType
-from Compiler.defs import var
-from Compiler.defs.primitives import PRIMTIVES
-import Compiler.defs.symbols as sym
+from Compiler.parsing.basenode import NodeBase
+from Compiler.parsing.nodes import Node, NodeVisitor
+from Compiler.parsing.op import BinaryOpType
+from Compiler.resolution import var
+from Compiler.resolution.primitives import PRIMTIVES
+import Compiler.resolution.symbols as sym
 
 
 class Resolver(NodeVisitor):

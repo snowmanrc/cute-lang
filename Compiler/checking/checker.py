@@ -1,9 +1,9 @@
 from typing import Optional
 
-from Compiler.defs.nodes import Node, NodeVisitor
-from Compiler.defs.op import BinaryOpType, UnaryOpType
-import Compiler.defs.primitives as prim
-import Compiler.defs.symbols as sym
+from Compiler.parsing.nodes import Node, NodeVisitor
+from Compiler.parsing.op import BinaryOpType, UnaryOpType
+import Compiler.resolution.primitives as prim
+import Compiler.resolution.symbols as sym
 
 
 class TypeChecker(NodeVisitor):

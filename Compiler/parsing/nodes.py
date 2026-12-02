@@ -2,27 +2,34 @@ from dataclasses import dataclass, field
 from typing import List, Literal, Optional, TypeVar, Union
 from abc import ABC, abstractmethod
 
-from Compiler.defs.op import BinaryOpType, UnaryOpType
-from Compiler.defs.node_base import NodeBase
-import Compiler.defs.symbols as sym
+from Compiler.parsing.op import BinaryOpType, UnaryOpType
+from Compiler.parsing.basenode import NodeBase
+import Compiler.resolution.symbols as sym
 
 
 NodeType = TypeVar("NodeType", bound=NodeBase)
 
 
 class Node:
+	"Contains all node types."
+
 
 	@dataclass
 	class Program(NodeBase):
+		"Contains all artifacts of the program and acts as the root node of the AST"
 		artifacts: List[Node.Artifact]
 		symtable: sym.SymbolTable = field(default_factory=sym.SymbolTable)
 
+
 	@dataclass
 	class Artifact(NodeBase):
+		"Anything that exists as language entity"
 		pass
+
 
 	@dataclass
 	class Function(Artifact):
+		"Represents a function defintion and implementation"
 		name: str
 		params: List[Node.Declaration]
 		body: Node.Block
@@ -30,18 +37,23 @@ class Node:
 		symbol: Optional[sym.Function] = None
 		symtable: sym.SymbolTable = field(default_factory=sym.SymbolTable)
 
+
 	@dataclass
 	class Container(Artifact):
+		"Represents a container defintion"
 		name: str
 		virtual: bool
 		fields: list[Node.Declaration]
 		symbol: Optional[sym.Container] = None
 
+
 	@dataclass
 	class ContainerImpl(Artifact):
+		"Represents a container implementation"
 		name: str
 		methods: list["Node.Function"]
 		symbol: Optional[sym.Container] = None
+
 
 	class Statement(NodeBase):
 		pass
@@ -119,16 +131,16 @@ class Node:
 		value: Optional[Node.Expression] = None
 
 
-class NodeVisitor(ABC):
 
+class NodeVisitor(ABC):
 
 	def visit(self, node: NodeType) -> NodeType:
 		method_name = f"visit{node.__class__.__name__}"
-		visitor_method = getattr(self, method_name, self._generic_visit)
+		visitor_method = getattr(self, method_name, self._genericVisit)
 		return visitor_method(node)  # type: ignore[return-value]
 
 
-	def _generic_visit(self, node: NodeBase):
+	def _genericVisit(self, node: NodeBase):
 		raise NotImplementedError(
 			f"No visit{node.__class__.__name__} method defined in {self.__class__.__name__}"
 		)

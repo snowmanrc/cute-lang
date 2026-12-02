@@ -1,11 +1,11 @@
 from Compiler.codegen.state import GeneratorState
-from Compiler.defs.op import BinaryOpType, UnaryOpType
-from Compiler.defs.nodes import Node, NodeVisitor
+from Compiler.parsing.op import BinaryOpType, UnaryOpType
+from Compiler.parsing.nodes import Node, NodeVisitor
 from Compiler.codegen.image import ImageBuilder
 from Compiler.codegen.program import Program, Procedure, Label, Constant, Instruction, InstrSet
 from Compiler.codegen.builtin import BuiltinHandler
 
-import Compiler.defs.symbols as syms
+import Compiler.resolution.symbols as syms
 
 INSTRUCTION_ENCODING_TABLE: dict[BinaryOpType, InstrSet] = {
 	BinaryOpType.Add: InstrSet.addi,

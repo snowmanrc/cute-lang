@@ -3,7 +3,7 @@ from typing import List, Union
 
 
 class NodeBase:
-
+	"The base node type"
 
 	def dump(self, level: int = 0) -> str:
 		indent = "  " * level

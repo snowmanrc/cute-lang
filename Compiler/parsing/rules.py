@@ -1,7 +1,7 @@
 from typing import Union
 
 from Compiler.lexing.tokens import SymbolType
-from Compiler.defs.op import BinaryOpType, UnaryOpType
+from Compiler.parsing.op import BinaryOpType, UnaryOpType
 
 
 class Rules:
