@@ -7,7 +7,7 @@ class KeywordType(Enum):
 	Func = "func"
 	Return = "return"
 	Let = "let"
-	Container = "container"
+	Struct = "struct"
 	Impl = "impl"
 	BoolTrue = "true"
 	BoolFalse = "false"

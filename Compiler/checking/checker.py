@@ -36,16 +36,16 @@ class TypeChecker(NodeVisitor):
 		return self.symbol_stack.pop()
 
 
-	def _getExpressionType(self, expression: Node.Expression, context: str) -> sym.Container:
+	def _getExpressionType(self, expression: Node.Expression, context: str) -> sym.Struct:
 		if not isinstance(expression, Node.Identifier):
-			raise TypeError(f"{context} must name a container type.")
+			raise TypeError(f"{context} must name a struct type.")
 		type_symbol = expression.refers
-		if not isinstance(type_symbol, sym.Container):
+		if not isinstance(type_symbol, sym.Struct):
 			raise TypeError(f"{expression.value} is not a valid {context}.")
 		return type_symbol
 
 
-	def typeof(self, symbol: sym.Symbol) -> sym.Container:
+	def typeof(self, symbol: sym.Symbol) -> sym.Struct:
 		"Returns the 'type' of any symbol."
 		if isinstance(symbol, sym.Function):
 			assert symbol.returns
@@ -54,7 +54,7 @@ class TypeChecker(NodeVisitor):
 			assert symbol.type
 			return symbol.type
 		else:
-			assert isinstance(symbol, sym.Container)
+			assert isinstance(symbol, sym.Struct)
 			return symbol
 
 
@@ -101,7 +101,7 @@ class TypeChecker(NodeVisitor):
 		node.return_type = self._visit(node.return_type)
 		symbol = self._popSymbol()
 
-		if not isinstance(symbol, sym.Container):
+		if not isinstance(symbol, sym.Struct):
 			raise TypeError(f"{symbol} is not a valid type.")
 
 		self.current_func_sym.returns = symbol
@@ -116,13 +116,13 @@ class TypeChecker(NodeVisitor):
 	def _visitLiteral(self, node: Node.Literal):
 		match node.type:
 			case "int":
-				self.symbol_stack.append(prim.INT_CONTAINER)
+				self.symbol_stack.append(prim.INT_STRUCT)
 			case "float":
-				self.symbol_stack.append(prim.FLOAT_CONTAINER)
+				self.symbol_stack.append(prim.FLOAT_STRUCT)
 			case "bool":
-				self.symbol_stack.append(prim.BOOL_CONTAINER)
+				self.symbol_stack.append(prim.BOOL_STRUCT)
 			case "char":
-				self.symbol_stack.append(prim.CHAR_CONTAINER)
+				self.symbol_stack.append(prim.CHAR_STRUCT)
 			case "string":
 				raise ValueError("String literals do not have a supported type.")
 		return node
@@ -153,7 +153,7 @@ class TypeChecker(NodeVisitor):
 		node.condition = self._visit(node.condition)
 		condition = self.typeof(self._popSymbol())
 
-		if condition is not prim.BOOL_CONTAINER:
+		if condition is not prim.BOOL_STRUCT:
 			raise ValueError("if condition must be bool.")
 
 		node.then_branch = self._visit(node.then_branch)
@@ -166,7 +166,7 @@ class TypeChecker(NodeVisitor):
 		node.condition = self._visit(node.condition)
 		condition = self.typeof(self._popSymbol())
 
-		if condition is not prim.BOOL_CONTAINER:
+		if condition is not prim.BOOL_STRUCT:
 			raise ValueError("while condition must be bool.")
 
 		node.body = self._visit(node.body)
@@ -179,7 +179,7 @@ class TypeChecker(NodeVisitor):
 		node.condition = self._visit(node.condition)
 		condition = self.typeof(self._popSymbol())
 
-		if condition is not prim.BOOL_CONTAINER:
+		if condition is not prim.BOOL_STRUCT:
 			raise ValueError("for condition must be bool.")
 
 		node.step = self._visit(node.step)
@@ -194,8 +194,8 @@ class TypeChecker(NodeVisitor):
 		if node.type is not None:
 			node.type = self._visit(node.type)
 			type_sym = self._popSymbol()
-			if not isinstance(type_sym, sym.Container):
-				raise ValueError(f"Expected type to be a container, not {type_sym}.")
+			if not isinstance(type_sym, sym.Struct):
+				raise ValueError(f"Expected type to be a Struct, not {type_sym}.")
 			node.symbol.type = type_sym
 
 		if node.value is not None:
@@ -242,15 +242,15 @@ class TypeChecker(NodeVisitor):
 			BinaryOpType.Gt,
 			BinaryOpType.Gte,
 		):
-			self.symbol_stack.append(prim.BOOL_CONTAINER)
+			self.symbol_stack.append(prim.BOOL_STRUCT)
 
 		elif node.op in (BinaryOpType.And, BinaryOpType.Or):
-			if left_type is not prim.BOOL_CONTAINER or right_type is not prim.BOOL_CONTAINER:
+			if left_type is not prim.BOOL_STRUCT or right_type is not prim.BOOL_STRUCT:
 				raise ValueError(f"{node.op} requires bool operands.")
-			self.symbol_stack.append(prim.BOOL_CONTAINER)
+			self.symbol_stack.append(prim.BOOL_STRUCT)
 
 		else:
-			if left_type not in (prim.INT_CONTAINER, prim.FLOAT_CONTAINER):
+			if left_type not in (prim.INT_STRUCT, prim.FLOAT_STRUCT):
 				raise ValueError(f"{node.op} requires numeric operands.")
 			self.symbol_stack.append(left_type)
 
@@ -263,19 +263,19 @@ class TypeChecker(NodeVisitor):
 
 		operand_type = self.typeof(operand)
 
-		if node.op is UnaryOpType.Not and operand_type is not prim.BOOL_CONTAINER:
+		if node.op is UnaryOpType.Not and operand_type is not prim.BOOL_STRUCT:
 			raise ValueError(f"Unary {node.op} requires a bool operand.")
 
-		if node.op is UnaryOpType.BitNot and operand_type is not prim.INT_CONTAINER:
+		if node.op is UnaryOpType.BitNot and operand_type is not prim.INT_STRUCT:
 			raise ValueError(f"Unary {node.op} requires an int operand.")
 
 		if node.op is UnaryOpType.Negate and operand_type not in (
-			prim.INT_CONTAINER,
-			prim.FLOAT_CONTAINER,
+			prim.INT_STRUCT,
+			prim.FLOAT_STRUCT,
 		):
 			raise ValueError(f"Unary {node.op} requires a numeric operand.")
 
-		self.symbol_stack.append(prim.BOOL_CONTAINER if node.op is UnaryOpType.Not else operand_type)
+		self.symbol_stack.append(prim.BOOL_STRUCT if node.op is UnaryOpType.Not else operand_type)
 
 		return node
 
@@ -320,7 +320,7 @@ class TypeChecker(NodeVisitor):
 		assert self.current_func_sym.returns
 
 		if node.value is None:
-			if self.current_func_sym.returns is not prim.NONE_CONTAINER:
+			if self.current_func_sym.returns is not prim.NONE_STRUCT:
 				raise ValueError(f"Function {self.current_func_sym.name} must return a value.")
 
 		else:
@@ -340,7 +340,7 @@ class TypeChecker(NodeVisitor):
 		return node
 
 
-	def _visitContainer(self, node: Node.Container):
+	def _visitStruct(self, node: Node.Struct):
 
 		assert node.symbol
 
@@ -350,15 +350,15 @@ class TypeChecker(NodeVisitor):
 		return node
 
 
-	def _visitContainerImpl(self, node: Node.ContainerImpl):
-		container = node.symbol
+	def _visitStructImpl(self, node: Node.StructImpl):
+		struct = node.symbol
 
-		if container is None:
-			container_symbol = self.current_symtable.recursive_get(node.name, default=None)
-			if not isinstance(container_symbol, sym.Container):
-				raise ValueError(f"Container not found so can not be implemented: {node.name}")
-			container = container_symbol
-			node.symbol = container
+		if struct is None:
+			struct_sym = self.current_symtable.recursive_get(node.name, default=None)
+			if not isinstance(struct_sym, sym.Struct):
+				raise ValueError(f"Struct not found so can not be implemented: {node.name}")
+			struct = struct_sym
+			node.symbol = struct
 
 		for index, method in enumerate(node.methods):
 			node.methods[index] = self._visit(method)

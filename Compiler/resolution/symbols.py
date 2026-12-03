@@ -49,20 +49,20 @@ class SymbolTable(dict[str, Symbol]):
 @dataclass
 class Variable(Symbol):
 	name: str = field(default_factory=str)
-	type: Optional["Container"] = None
+	type: Optional["Struct"] = None
 
 
 @dataclass
 class Function(Symbol):
 	name: str = field(default_factory=str)
 	arguments: list[Variable] = field(default_factory=list)
-	returns: Optional["Container"] = None
+	returns: Optional["Struct"] = None
 	is_entrypoint: bool = False
 
 
 @dataclass
-class Container(Symbol):
+class Struct(Symbol):
 	name: str = field(default_factory=str)
-	virtual: bool = False
+	primitive: bool = False
 	fields: dict[str, Variable] = field(default_factory=dict)
 	methods: dict[str, Function] = field(default_factory=dict)

@@ -183,16 +183,16 @@ class Resolver(NodeVisitor):
 		return node
 
 
-	def _visitContainer(self, node: Node.Container):
+	def _visitStruct(self, node: Node.Struct):
 
 		if self.first_pass:
 
 			if node.name in self.current_symtable:
 				raise ValueError(f"Identifier already defined within scope: {node.name}")
 
-			node.symbol = sym.Container()
+			node.symbol = sym.Struct()
 			node.symbol.name = node.name
-			node.symbol.virtual = node.virtual
+			node.symbol.primitive = node.virtual
 
 			self.current_symtable[node.symbol.name] = node.symbol
 
@@ -206,21 +206,21 @@ class Resolver(NodeVisitor):
 		return node
 
 
-	def _visitContainerImpl(self, node: Node.ContainerImpl):
+	def _visitStructImpl(self, node: Node.StructImpl):
 
-		container_symbol = self.current_symtable.recursive_get(node.name, default=None)
-		if container_symbol is None:
-			raise ValueError(f"Container not found so can not be implemented: {node.name}")
+		Struct_symbol = self.current_symtable.recursive_get(node.name, default=None)
+		if Struct_symbol is None:
+			raise ValueError(f"Struct not found so can not be implemented: {node.name}")
 
-		if not isinstance(container_symbol, sym.Container):
-			raise TypeError(f"{node.name} is not a container and cannot be implemented")
+		if not isinstance(Struct_symbol, sym.Struct):
+			raise TypeError(f"{node.name} is not a Struct and cannot be implemented")
 
-		node.symbol = container_symbol
+		node.symbol = Struct_symbol
 
 		for method in node.methods:
 			# we also need to make sure here that any method name is not a field name
 			self._visit(method)
 			assert method.symbol
-			container_symbol.methods[method.symbol.name] = method.symbol
+			Struct_symbol.methods[method.symbol.name] = method.symbol
 
 		return node

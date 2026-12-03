@@ -27,9 +27,9 @@ class Parser:
                 nodes.append(self._parseFunc())
                 continue
 
-            if self._tokens.expectKeyword(KeywordType.Container):
+            if self._tokens.expectKeyword(KeywordType.Struct):
                 self._tokens.backtrack()
-                nodes.append(self._parseContainer())
+                nodes.append(self._parseStruct())
                 continue
 
             if self._tokens.expectKeyword(KeywordType.Impl):
@@ -317,19 +317,19 @@ class Parser:
         return Node.BuiltinCommand(args)
 
 
-    def _parseContainer(self) -> Node.Container:
-        """Parse container struct definitions."""
+    def _parseStruct(self) -> Node.Struct:
+        """Parse Struct struct definitions."""
         
-        if self._tokens.expectKeyword(KeywordType.Container) is None:
-            raise ValueError("Expected keyword Container")
+        if self._tokens.expectKeyword(KeywordType.Struct) is None:
+            raise ValueError("Expected keyword Struct")
 
         name_token = self._tokens.expectToken(TokenType.Word)
         if name_token is None:
-            raise ValueError("Expected container name")
+            raise ValueError("Expected Struct name")
         name = name_token.extract(str)
 
         if self._tokens.expectSymbol(SymbolType.Star):
-            return Node.Container(name, True, [])
+            return Node.Struct(name, True, [])
 
         if self._tokens.expectSymbol(SymbolType.LBrace) is None:
             raise ValueError("Expected left brace")
@@ -346,11 +346,11 @@ class Parser:
             if self._tokens.expectSymbol(SymbolType.RBrace):
                 break
 
-        return Node.Container(name, False, fields)
+        return Node.Struct(name, False, fields)
 
 
-    def _parseImpl(self) -> Node.ContainerImpl:
-        """Parse container implementation blocks."""
+    def _parseImpl(self) -> Node.StructImpl:
+        """Parse Struct implementation blocks."""
 		
         if self._tokens.expectKeyword(KeywordType.Impl) is None:
             raise ValueError("Expected keyword Impl")
@@ -369,4 +369,4 @@ class Parser:
             methods.append(self._parseFunc())
             self._eatStmtEnders()
 
-        return Node.ContainerImpl(name, methods)
+        return Node.StructImpl(name, methods)

@@ -39,20 +39,20 @@ class Node:
 
 
 	@dataclass
-	class Container(Artifact):
-		"Represents a container defintion"
+	class Struct(Artifact):
+		"Represents a Struct defintion"
 		name: str
 		virtual: bool
 		fields: list[Node.Declaration]
-		symbol: Optional[sym.Container] = None
+		symbol: Optional[sym.Struct] = None
 
 
 	@dataclass
-	class ContainerImpl(Artifact):
-		"Represents a container implementation"
+	class StructImpl(Artifact):
+		"Represents a Struct implementation"
 		name: str
 		methods: list["Node.Function"]
-		symbol: Optional[sym.Container] = None
+		symbol: Optional[sym.Struct] = None
 
 
 	class Statement(NodeBase):
@@ -202,9 +202,9 @@ class NodeVisitor(ABC):
 		pass
 
 	@abstractmethod
-	def _visitContainer(self, node: Node.Container) -> NodeBase:
+	def _visitStruct(self, node: Node.Struct) -> NodeBase:
 		pass
 
 	@abstractmethod
-	def _visitContainerImpl(self, node: Node.ContainerImpl) -> NodeBase:
+	def _visitStructImpl(self, node: Node.StructImpl) -> NodeBase:
 		pass
