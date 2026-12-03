@@ -7,7 +7,6 @@ It will be kinda cool if EVERYTHING about the language is implemented in the sta
 ///
 
 
-
 func exit(code: int) -> none {
 	__builtin__ instr halt code
 }
