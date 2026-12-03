@@ -6,7 +6,8 @@ A list of stuff to do.
 ### Language & Compiler
 
 - ~~Rename containers to structs~~
-- Refactor the codegen (make a new imagen too)
+- ~~Seperated codegen and imagen~~
+- Refactor the codegen
 - Add object creation, access, methods. basically everything
 - Add namespaces
 - Add multiple file loading

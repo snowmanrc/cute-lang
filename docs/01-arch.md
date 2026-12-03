@@ -3,7 +3,7 @@
 
 ### Overview
 
-`Cute` is a 64-bit register-based virtual machine toolchain consisting of two components:
+`cute` is a 64-bit register-based virtual machine toolchain consisting of two components:
 
 1. `compiler`: Compiles `.ct` text files into `.cute` executable images.
 2. `engine`: The runtime that loads and executes `.cute` images.
@@ -31,13 +31,13 @@ Executable Image (.cute)
 ``` bash
 .
 ├── Compiler # Main Cute Compiler
-│   ├── defs # common definitions required by the compiler
 │   ├── lexing  # converts source code into tokens
 │   ├── parsing # parses tokens to construct an ast
 │   ├── loading # manages lexer and parser calls to make an ast for multiple files
 │   ├── resolution # name resolution and operation resolution
 │   ├── checking # type checking
 │   ├── codegen # converting AST to bytecode
+│   ├── imagen # writing and managing the image
 │   └── orchestrating # sets up and calls everything
 │
 ├── Engine # Main Engine Source Code
