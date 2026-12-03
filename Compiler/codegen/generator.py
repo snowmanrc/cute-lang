@@ -1,35 +1,12 @@
+from Compiler.codegen.defintions import CMP_INSTRUCTION_ENCODING_TABLE, INSTRUCTION_ENCODING_TABLE
 from Compiler.codegen.state import GeneratorState
 from Compiler.parsing.op import BinaryOpType, UnaryOpType
 from Compiler.parsing.nodes import Node, NodeVisitor
-from Compiler.codegen.image import ImageBuilder
-from Compiler.codegen.program import Program, Procedure, Label, Constant, Instruction, InstrSet
+from Compiler.imagen.image import ImageBuilder
+from Compiler.codegen.units import Program, Procedure, Label, Constant, Instruction, InstrSet
 from Compiler.codegen.builtin import BuiltinHandler
 
 import Compiler.resolution.symbols as syms
-
-INSTRUCTION_ENCODING_TABLE: dict[BinaryOpType, InstrSet] = {
-	BinaryOpType.Add: InstrSet.addi,
-	BinaryOpType.Sub: InstrSet.subi,
-	BinaryOpType.Mul: InstrSet.muli,
-	BinaryOpType.Div: InstrSet.divi,
-	BinaryOpType.Mod: InstrSet.modi,
-	BinaryOpType.And: InstrSet.and_,
-	BinaryOpType.Or: InstrSet.or_,
-	BinaryOpType.BitAnd: InstrSet.band,
-	BinaryOpType.BitOr: InstrSet.bor,
-	BinaryOpType.BitXor: InstrSet.bxor,
-	BinaryOpType.Shl: InstrSet.bshl,
-	BinaryOpType.Shr: InstrSet.bshr
-}
-
-CMP_INSTRUCTION_ENCODING_TABLE: dict[BinaryOpType, InstrSet] = {
-	BinaryOpType.Eq: InstrSet.eq,
-	BinaryOpType.Neq: InstrSet.ne,
-	BinaryOpType.Lt: InstrSet.lt,
-	BinaryOpType.Lte: InstrSet.le,
-	BinaryOpType.Gt: InstrSet.gt,
-	BinaryOpType.Gte: InstrSet.ge,
-}
 
 
 class CodeGenerator(NodeVisitor):
@@ -55,7 +32,7 @@ class CodeGenerator(NodeVisitor):
 		# generator state and other stuff needs to be reset here too # todo
 
 		self.program.assemble(self.builder)
-		image = self.builder.compile()
+		image = self.builder.generate()
 
 		with open(outpath, "wb") as file:
 			file.write(image)

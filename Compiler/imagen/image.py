@@ -1,30 +1,14 @@
 import struct
-from enum import Enum
-
-MAGIC_ID = 0x63757465 # spells out cute
-HEADER_FORMAT = "<7I"
-
-
-class Format(Enum):
-	i8 = "<b"
-	u8 = "<B"
-	i16 = "<h"
-	u16 = "<H"
-	i32 = "<i"
-	u32 = "<I"
-	f32 = "<f"
-	i64 = "<q"
-	u64 = "<Q"
-	f64 = "<d"
+from Compiler.imagen.definitions import MAGIC_ID, HEADER_FORMAT, Format
 
 
 class ImageBuilder:
-
+	"Builder for manually building a cute image file."
 
 	def __init__(self):
 
 		self.magic = MAGIC_ID
-		self.version: tuple[int, int, int] = (1, 0, 0)
+		self.version = (1,0,0)
 
 		self.data_blob = bytearray()
 		self.procedure_table = bytearray()
@@ -43,6 +27,8 @@ class ImageBuilder:
 		Returns the bytecode address of the procedure.
 		"""
 
+		self._clear_labels()
+		
 		procedure_size = 8
 
 		if procedure_id < 0:
@@ -61,8 +47,7 @@ class ImageBuilder:
 
 	def end_procedure(self):
 		"End the current procedure, resolving all label references."
-		self.resolve_labels()
-		self.clear_labels()
+		self._resolve_labels()
 
 
 	def get_address(self) -> int:
@@ -78,7 +63,7 @@ class ImageBuilder:
 
 
 	def insert_to_instr_pool(self, fmt: Format, value: int | float, address: int) -> None:
-		"Insert an int/float to the instruction pool with the given format."
+		"Insert an int/float to the instruction pool with the given format. Note that this writes at the index, does not move anything."
 		packed_bytes = struct.pack(fmt.value, value)
 		for i in range(len(packed_bytes)):
 			self.instruction_pool[address + i] = packed_bytes[i]
@@ -96,26 +81,6 @@ class ImageBuilder:
 		self.label_references[self.get_address()] = label_id
 
 
-	def resolve_labels(self):
-		"Resolve all label references"
-
-		for refr_address, label in self.label_references.items():
-			if label not in self.label_addresses:
-				raise ValueError(f"Label {label} not found.")
-
-			label_address = self.label_addresses[label]
-
-			offset = label_address - (refr_address + 4)
-
-			self.insert_to_instr_pool(Format.i32, offset, refr_address)
-
-
-	def clear_labels(self):
-		"Clear all labels and label references."
-		self.label_addresses.clear()
-		self.label_references.clear()
-
-
 	def add_to_data_blob(self, fmt: Format, value: int | float | bytes) -> int:
 		"Add something to the data blob with a given format"
 		offset = len(self.data_blob)
@@ -123,7 +88,7 @@ class ImageBuilder:
 		return offset
 
 
-	def compile(self) -> bytes:
+	def generate(self) -> bytes:
 		"Stitch the image segments together to make a complete image."
 		major, minor, patch = self.version
 		header = struct.pack(
@@ -137,3 +102,23 @@ class ImageBuilder:
 			len(self.instruction_pool),
 		)
 		return b"".join((header, self.data_blob, self.procedure_table, self.instruction_pool))
+
+
+	def _resolve_labels(self):
+		"Resolve all label references"
+
+		for refr_address, label in self.label_references.items():
+			if label not in self.label_addresses:
+				raise ValueError(f"Label {label} not found.")
+
+			label_address = self.label_addresses[label]
+
+			offset = label_address - (refr_address + 4)
+
+			self.insert_to_instr_pool(Format.i32, offset, refr_address)
+
+
+	def _clear_labels(self):
+		"Clear all labels and label references."
+		self.label_addresses.clear()
+		self.label_references.clear()

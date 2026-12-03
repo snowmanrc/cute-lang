@@ -1,7 +1,6 @@
-from Compiler.codegen.program import Procedure
+from Compiler.codegen.units import Procedure
 
 SLOT_COUNT = 256
-
 
 class ProcedureState:
 

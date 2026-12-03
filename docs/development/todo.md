@@ -5,7 +5,7 @@ A list of stuff to do.
 
 ### Language & Compiler
 
-- Rename containers to structs
+- ~~Rename containers to structs~~
 - Refactor the codegen (make a new imagen too)
 - Add object creation, access, methods. basically everything
 - Add namespaces
