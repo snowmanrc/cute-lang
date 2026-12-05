@@ -17,9 +17,24 @@
 
 
 void
-ct_engine_init(CtEngine* engine) {
+ct_engine_init(CtEngine* engine, int argc, char** argv) {
 	CT_LOG("engine", "vroom vroom\n");
-	engine->exit_code = 0;
+	*engine = (CtEngine) {
+		.argc = argc,
+		.argv = argv,
+		.image = {},
+		.error = {},
+		.is_image_loaded = false,
+		.has_error = false,
+		.exit_code = false
+	};
+
+	if (argc <= 1) {
+		printf("usage: cute <image>\n");
+		exit(2);
+	}
+
+	ct_engine_load(engine, argv[1]);
 }
 
 
@@ -117,24 +132,11 @@ ct_engine_run_context(CtEngine* engine, CtContext* ctx) {
 }
 
 void
-ct_engine_run(int argc, char** argv) {
+ct_engine_run(CtEngine* engine) {
 
-	if (argc <= 1) {
-		printf("usage: cute <image>\n");
-		exit(2);
-	}
-
-	CtEngine engine;
-	ct_engine_init(&engine);
-	ct_engine_load(&engine, argv[1]);
-
-	CtContext* ctx = ct_ctx_new(&engine.image, 0);
+	CtContext* ctx = ct_ctx_new(&engine->image, 0);
 	
-	ct_engine_run_context(
-		&engine,
-		ctx
-	);
+	ct_engine_run_context(engine, ctx);
 
-	ct_engine_end(&engine);
-
+	ct_engine_end(engine);
 }
