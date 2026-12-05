@@ -11,8 +11,9 @@
 #include "objects/object.h"
 #include "utils/utils.h"
 
-#include "core/core.h"
+#include "core/engine.h"
 #include "core/context.h"
+#include "core/exec.h"
 
 
 void

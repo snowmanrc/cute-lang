@@ -1,5 +1,5 @@
-#ifndef CUTE_CORE_H
-#define CUTE_CORE_H
+#ifndef CUTE_ENGINE_H
+#define CUTE_ENGINE_H
 
 #include <stdint.h>
 
@@ -32,13 +32,9 @@ ct_engine_load(CtEngine* engine, const char* filepath);
 void
 ct_engine_run_context(CtEngine* engine, CtContext* ctx);
 
-// Executes a context, the heart of the engine.
-void
-ct_engine_exec(CtEngine* engine, CtContext* ctx);
-
 // Run an image file from the command line.
 void
 ct_engine_run(int argc, char** argv);
 
 
-#endif // CUTE_CORE_H
+#endif // CUTE_ENGINE_H

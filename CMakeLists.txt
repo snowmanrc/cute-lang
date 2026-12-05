@@ -20,7 +20,7 @@ endif()
 
 add_executable(cute
 	Engine/main/main.c
-	Engine/core/core.c
+	Engine/core/engine.c
 	Engine/core/exec.c
 	Engine/core/context.c
 	Engine/image/image.c

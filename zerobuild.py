@@ -28,7 +28,7 @@ cute.headers.private = src
 
 cute.source = Source(
 	src / "main" / "main.c",
-	src / "core" / "core.c",
+	src / "core" / "engine.c",
 	src / "core" / "exec.c",
 	src / "core" / "context.c",
 	src / "image" / "image.c",

@@ -12,7 +12,7 @@
 #include "common/error.h"
 
 
-#include "core/core.h"
+#include "core/engine.h"
 #include "core/context.h"
 
 #include "objects/object.h"
