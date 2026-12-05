@@ -7,7 +7,7 @@ A list of stuff to do.
 
 - ~~Rename containers to structs~~
 - ~~Seperated codegen and imagen~~
-- Refactor the codegen
+- ~~Refactor the codegen~~
 - Add object creation, access, methods. basically everything
 - Add namespaces
 - Add multiple file loading

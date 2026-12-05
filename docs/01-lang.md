@@ -16,14 +16,14 @@
 ### Variables
 
 Variables are declared with the `let` keyword.
-```
+```c
 let NAME: TYPE
 
 let num: int
 let flag: bool
 ```
 Variables can be assigned with the `=` operator.
-```
+```c
 let flag: bool = false
 
 flag = true
@@ -46,7 +46,7 @@ Supported unary operators:
 ### Conditionals
 
 Conditionals can be made with the `if` and `else` keywords
-```
+```c
 if CONDITION {
     ...
 }
@@ -67,7 +67,7 @@ else {
 ### Loops
 
 Loops can be made with the `while` and `for` keywords.
-```
+```c
 while CONDITION {
     ...
 }
@@ -76,7 +76,7 @@ while flag {
     num = num + 1
 }
 ```
-```
+```c
 for INIT, CONDITION, STEP {
 
 }
@@ -89,7 +89,7 @@ for let i = 0, i < 10, i = i + 1 {
 ### Functions
 
 Functions are declared with the `func` keyword.
-```
+```c
 func NAME(PARAMETER: TYPE, ...) -> TYPE {
     ...
 }

@@ -1,12 +1,18 @@
 
-# Architecture
+# The *Cute* Project
 
 ### Overview
 
-`cute` is a 64-bit register-based virtual machine toolchain consisting of two components:
+`Cute` is a little statically typed, register based and garbage collected programming language that gets compiled to its own instruction set which is executed by a runtime.
 
-1. `compiler`: Compiles `.ct` text files into `.cute` executable images.
-2. `engine`: The runtime that loads and executes `.cute` images.
+### Defintions
+
+The `Cute` project defines and implements:
+1. *Language Spec*: How the language works and what should be expected. How `.ct` files should be arranged.
+2. *Instruction Set*: The low level and feature-ful instruction set
+3. *Image*: `.cute` file which contains the instructions and other details about the program.
+4. *Compiler*: Program that compiles `.ct` source files instructions.
+5. *Engine*: Program which executes image files.
 
 
 ### Toolchain Pipeline
@@ -27,7 +33,11 @@ Executable Image (.cute)
 └────────────────────┘
 ```
 
+
 ### Project Structure
+
+The structure of this repository.
+
 ``` bash
 .
 ├── Compiler # Main Cute Compiler
