@@ -173,7 +173,7 @@ ct_ctx_call_procedure(CtContext* ctx, uint32_t procedure_id, uint8_t arg_start_s
 	CT_LOG(
 		"context", 
 		"Called procedure(%u) with %u arguments passed from previous frame's slot %d. Jumped to address %u.\n", 
-		procedure_id, arg_count, arg_start_slot, proc.bytecode_index
+		procedure_id, proc.arg_count, arg_start_slot, proc.bytecode_index
 	);
 }
 
