@@ -7,6 +7,7 @@
     { "include": "#strings" },
     { "include": "#numbers" },
     { "include": "#declarations" },
+    { "include": "#casts" },
     { "include": "#types" },
     { "include": "#builtins" },
     { "include": "#keywords" },
@@ -75,6 +76,17 @@
         }
       ]
     },
+    "casts": {
+      "patterns": [
+        {
+          "match": "\\b(as)\\b[ \\t]+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "keyword.control.cute" },
+            "2": { "name": "entity.name.type.cute" }
+          }
+        }
+      ]
+    },
     "types": {
       "patterns": [
         {
@@ -94,7 +106,7 @@
     },
     "keywords": {
       "patterns": [
-        { "name": "keyword.control.cute", "match": "\\b(?:return|if|else|while|for)\\b" },
+        { "name": "keyword.control.cute", "match": "\\b(?:return|if|else|while|for|as)\\b" },
         { "name": "storage.modifier.cute", "match": "\\b(?:let|raw|inline)\\b" },
         { "name": "constant.language.boolean.cute", "match": "\\b(?:true|false)\\b" }
       ]
