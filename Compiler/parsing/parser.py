@@ -100,6 +100,7 @@ class Parser:
 
         # Handle infix / postfix operators
         while True:
+
             if self._tokens.expectToken(TokenType.EOL) or self._tokens.expectToken(TokenType.EOF):
                 self._tokens.backtrack()
                 return lhs
@@ -107,7 +108,12 @@ class Parser:
             if self._tokens.peek().value in Rules.STATEMENT_ENDERS:
                 return lhs
 
+            if self._tokens.expectKeyword(KeywordType.As):
+                lhs = self._parseTypeCast(lhs)
+                continue
+
             symbol_token = self._tokens.expectToken(TokenType.Symbol)
+
             if symbol_token is None:
                 raise ValueError("Expected symbol.")
 
@@ -168,6 +174,16 @@ class Parser:
         return Node.Call(callee, args)
 
 
+    def _parseTypeCast(self, value: Node.Expression) -> Node.TypeCast:
+        """Parse a type cast"""
+
+        type_token = self._tokens.expectToken(TokenType.Word)
+        if type_token is None:
+            raise ValueError("Expected type after 'as'")
+
+        return Node.TypeCast(value, Node.Identifier(type_token.extract(str)))
+
+    
     def _parseBlock(self) -> Node.Block:
         """Parse a block of statements enclosed in curly braces."""
         

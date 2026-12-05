@@ -1,9 +1,11 @@
 from typing import Optional
 
-from Compiler.parsing.nodes import Node, NodeVisitor
+from Compiler.parsing.nodes import Node, NodeType, NodeVisitor
 from Compiler.parsing.op import BinaryOpType, UnaryOpType
 import Compiler.resolution.primitives as prim
 import Compiler.resolution.symbols as sym
+
+from Compiler.checking.conversions import CastKind, classify_conversion
 
 
 class TypeChecker(NodeVisitor):
@@ -29,6 +31,11 @@ class TypeChecker(NodeVisitor):
 		self.first_pass = False
 		self._visitProgram(self.program)
 
+	def _visit(self, node: NodeType) -> NodeType:
+		print()
+		print(node.dump())
+		print(self.symbol_stack)
+		return super()._visit(node)
 
 	def _popSymbol(self) -> sym.Symbol:
 		if not self.symbol_stack:
@@ -336,6 +343,27 @@ class TypeChecker(NodeVisitor):
 		return node
 
 
+	def _visitTypeCast(self, node: Node.TypeCast):
+		self._visit(node.value)
+		expr_sym = self._popSymbol()
+		expr_type = self.typeof(expr_sym)
+
+		self._visit(node.to_type)
+		to_type_sym = self._popSymbol()
+		to_type = self.typeof(to_type_sym)
+		
+		kind = classify_conversion(expr_type, to_type)
+
+		if kind is None:
+			raise ValueError(
+				f"{expr_type.name} is not assignable to {to_type.name}."
+			)
+
+		node.kind = kind
+		self.symbol_stack.append(to_type_sym)
+		return node
+
+	
 	def _visitBuiltinCommand(self, node: Node.BuiltinCommand):
 		return node
 

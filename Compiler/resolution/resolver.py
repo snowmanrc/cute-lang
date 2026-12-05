@@ -174,6 +174,12 @@ class Resolver(NodeVisitor):
 		return node
 
 
+	def _visitTypeCast(self, node: Node.TypeCast):
+		self._visit(node.value)
+		self._visit(node.to_type)
+		return node
+
+
 	def _visitBuiltinCommand(self, node: Node.BuiltinCommand):
 		# fix for now, we want the builtin handler to handle errors
 		self.in_builtin_context = True

@@ -27,13 +27,14 @@ class Orchestrator:
 
 		loader = Loader()
 		program = loader.load(srcfile)
-
+		
 		resolver = Resolver()
 		resolver.resolve(program)
 			
 		checker = TypeChecker()
 		checker.check(program)
 
+		print(program.dump())
 		gen = CodeGenerator()
 		gen.generate(program, outfile)
 

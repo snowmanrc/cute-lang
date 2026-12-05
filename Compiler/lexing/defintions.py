@@ -15,6 +15,7 @@ class KeywordType(Enum):
 	For = "for"
 	If = "if"
 	Else = "else"
+	As = "as"
 	Builtin = "__builtin__"
 
 

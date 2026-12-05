@@ -2,6 +2,7 @@ from dataclasses import dataclass, field
 from typing import List, Literal, Optional, TypeVar, Union
 from abc import ABC, abstractmethod
 
+from Compiler.checking.conversions import CastKind
 from Compiler.parsing.op import BinaryOpType, UnaryOpType
 from Compiler.parsing.basenode import NodeBase
 import Compiler.resolution.symbols as sym
@@ -130,6 +131,12 @@ class Node:
 	class Return(Expression):
 		value: Optional[Node.Expression] = None
 
+	@dataclass
+	class TypeCast(Expression):
+		value: Node.Expression
+		to_type: Node.Identifier
+		kind: CastKind | None = None
+
 
 
 class NodeVisitor(ABC):
@@ -195,6 +202,10 @@ class NodeVisitor(ABC):
 
 	@abstractmethod
 	def _visitReturn(self, node: Node.Return) -> NodeBase:
+		pass
+
+	@abstractmethod
+	def _visitTypeCast(self, node: Node.TypeCast) -> NodeBase:
 		pass
 
 	@abstractmethod

@@ -6,6 +6,8 @@ from Compiler.imagen.image import ImageBuilder
 from Compiler.codegen.units import Program, Procedure, Label, Constant, Instruction, InstrSet
 from Compiler.codegen.builtin import BuiltinHandler
 
+from Compiler.checking.conversions import CastKind
+
 import Compiler.resolution.symbols as syms
 
 
@@ -31,6 +33,7 @@ class CodeGenerator(NodeVisitor):
 		if not self._entrypoint_found:
 			raise ValueError("main not defined in root scope.")
 
+		print(self._program)
 		self._program.assemble(self._image_builder)
 		image = self._image_builder.generate()
 
@@ -292,6 +295,39 @@ class CodeGenerator(NodeVisitor):
 				Instruction(InstrSet.ret, [])
 			)
 
+		return node
+
+
+	def _visitTypeCast(self, node: Node.TypeCast):
+
+		self._visit(node.value)
+		src_slot = self._state.popSlot()
+
+		assert node.kind is not None
+
+		match node.kind:
+			case CastKind.NoOp | CastKind.BitCast | CastKind.I2U | CastKind.U2I:
+				self._state.pushSlot(src_slot)
+				return node
+			case CastKind.I2F:
+				instr = InstrSet.i2f
+			case CastKind.F2I:
+				instr = InstrSet.f2i
+			case CastKind.U2F:
+				instr = InstrSet.u2f
+			case CastKind.F2U:
+				instr = InstrSet.f2u
+			case _:
+				raise ValueError("unsupported cast kind")
+
+		slot = self._state.getTempSlot()
+		assert slot is not None
+
+		self._state.getCurrentProcedure().instructions.append(
+			Instruction(instr, [slot, src_slot])
+		)
+
+		self._state.pushSlot(slot)
 		return node
 
 

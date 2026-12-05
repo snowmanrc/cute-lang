@@ -77,7 +77,8 @@ class Rules:
 		BinaryOpType.Access: (12.0, 12.1),
 	}
 
-	PARENTHESIS_INFIX_BP = 11.9
+	PARENTHESIS_INFIX_BP = 11.2
+	TYPECAST_BP = 11.3
 
 	STATEMENT_ENDERS = [
 		SymbolType.RParen,

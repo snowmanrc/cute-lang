@@ -1,3 +1,4 @@
+
 ///
 This file will be upgraded as time goes on, it will show how far the language has made it.
 
@@ -6,40 +7,83 @@ As you can see, there is a lot of stuff that can be improved here, namely how "o
 It will be kinda cool if EVERYTHING about the language is implemented in the standard library
 ///
 
+// General Functions
 
 func exit(code: int) -> none {
 	__builtin__ instr halt code
 }
 
+func print(val: unknown, fmt: int) -> none {
 
-func create(s: int) -> object {
+	if fmt == 0 {
+		__builtin__ out binary val
+	} else if fmt == 1 {
+		__builtin__ out hexadecimal val
+	} else if fmt == 2 {
+		__builtin__ out int val
+	} else if fmt == 3 {
+		__builtin__ out uint val
+	} else if fmt == 4 {
+		__builtin__ out float val
+	} else if fmt == 5 {
+		__builtin__ out bool val
+	} else if fmt == 6 {
+		__builtin__ out object val
+	} else {
+		__builtin__ out hexadecimal val
+	}
+	
+	return
+}
+
+
+// Object Related Functions
+
+func objNew(s: int) -> object {
 	let o: object
 	__builtin__ instr objcreate o s
 	return o
 }
 
 
-func size(o: object) -> int {
-	let s: int
-	__builtin__ instr objsize s o
+func objSet(obj: object, idx: int, val: unknown) -> none {
+	__builtin__ instr objset obj idx val
+	return
+}
+
+
+func objGet(obj: object, idx: int) -> unknown {
+	let val: unknown
+	__builtin__ instr objget val obj idx
+	return val
+}
+
+
+func objSize(obj: object) -> uint {
+	let s: uint
+	__builtin__ instr objsize s obj
 	return s
 }
 
 
-func resize(o: object, s: int) -> none {
-	__builtin__ instr objresize o s
-	return
+func objCopy(obj: object) -> object {
+	let copy: object
+	__builtin__ instr objcopy copy obj
+	return copy
 }
 
-func copy(o: object) -> object {
-	let c: object
-	__builtin__ instr objcopy c o
-	return c
-}
 
+// Testing
 
 func main() -> none {
-	let o1: object = create(10)
-	let o2 = copy(o1)
+	let a: int = 10
+	let b: int = 12
+
+	let result: float = (a + b) as float
+
+	let obj = objNew(10)
+	objSet(obj, 0, obj as unknown)
+
+	print(result as unknown, 4)
 	exit(0)
 }
