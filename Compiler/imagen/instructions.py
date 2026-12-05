@@ -10,6 +10,7 @@ class InstrSet(Enum):
 	where opcode is the opcode duh
 	and the second element is a list with the number of arguments with their formats
 	"""
+
 	null     = (0x00, [])
 	halt     = (0x01, [Format.u8])
 	out      = (0x02, [Format.u8, Format.u8])

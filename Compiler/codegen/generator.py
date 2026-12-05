@@ -10,29 +10,29 @@ import Compiler.resolution.symbols as syms
 
 
 class CodeGenerator(NodeVisitor):
-
+	"""
+	Converts the fully resolved and checked program into a bytecode.
+	"""
 
 	def __init__(self) -> None:
 		super().__init__()
-		self.state = GeneratorState()
-		self.builder = ImageBuilder()
-		self.program = Program([], [])
-		self.builtin = BuiltinHandler(self.state, self.builder, self.program)
+		self._state = GeneratorState()
+		self._image_builder = ImageBuilder()
+		self._program = Program([], [])
+		self._builtin_handler = BuiltinHandler(self._state, self._image_builder, self._program)
 
-		self.entrypoint_found = False
+		self._entrypoint_found = False
 
 
 	def generate(self, program: Node.Program, outpath: str):
 
 		self._visitProgram(program)
 
-		if not self.entrypoint_found:
+		if not self._entrypoint_found:
 			raise ValueError("main not defined in root scope.")
 
-		# generator state and other stuff needs to be reset here too # todo
-
-		self.program.assemble(self.builder)
-		image = self.builder.generate()
+		self._program.assemble(self._image_builder)
+		image = self._image_builder.generate()
 
 		with open(outpath, "wb") as file:
 			file.write(image)
@@ -41,11 +41,11 @@ class CodeGenerator(NodeVisitor):
 	def _assignProcedureId(self, func: syms.Function):
 		if func.is_entrypoint:
 			proc_id = 0
-			self.entrypoint_found = True
+			self._entrypoint_found = True
 		else:
-			proc_id = self.state.get_procedure_id()
+			proc_id = self._state.generateProcedureId()
 
-		self.state.assign_proc_id(id(func), proc_id)
+		self._state.assignProcId(id(func), proc_id)
 
 
 	def _visitProgram(self, node: Node.Program):
@@ -59,32 +59,33 @@ class CodeGenerator(NodeVisitor):
 	def _visitFunction(self, node: Node.Function):
 
 		assert node.symbol
+
 		try:
-			proc_id = self.state.get_assigned_proc_id(id(node.symbol))
+			proc_id = self._state.getAssignedProcId(id(node.symbol))
 		except KeyError:
 			self._assignProcedureId(node.symbol)
-			proc_id = self.state.get_assigned_proc_id(id(node.symbol))
+			proc_id = self._state.getAssignedProcId(id(node.symbol))
 
 		proc = Procedure(proc_id, len(node.params), [])
 
-		self.state.new_procedure(proc)
+		self._state.newProcedure(proc)
 
 		for param in node.params:
 			self._visit(param)
 
 		self._visit(node.body)
 
-		self.program.procedures.append(proc)
+		self._program.procedures.append(proc)
 
-		self.state.end_procedure()
+		self._state.endProcedure()
 
 		return node
 
 
 	def _visitLiteral(self, node: Node.Literal):
-		slot = self.state.get_tmp_slot()
+		slot = self._state.getTempSlot()
 
-		value: int | float
+		value: int | float = 0
 
 		if slot is None:
 			raise ValueError()
@@ -105,11 +106,9 @@ class CodeGenerator(NodeVisitor):
 			case "string":
 				raise ValueError("String literals are not supported yet.")
 
-		self.state.current_procedure().instructions.append(
-			Instruction(instr, [slot, value])
-		)
+		self._state.getCurrentProcedure().instructions.append(Instruction(instr, [slot, value]))
+		self._state.pushSlot(slot)
 
-		self.state.push_slot(slot)
 		return node
 
 
@@ -118,25 +117,28 @@ class CodeGenerator(NodeVisitor):
 		referred_sym = node.refers
 		assert referred_sym is not None
 
+		# todo: bad approach
+		# identifier should not here maybe?
+
 		if isinstance(referred_sym, syms.Variable):
-			self.state.push_slot(self.state.get_assigned_slot(id(referred_sym)))
+			self._state.pushSlot(self._state.getAssignedSlot(id(referred_sym)))
 
 		elif isinstance(referred_sym, syms.Function):
 			try:
-				proc_id = self.state.get_assigned_proc_id(id(referred_sym))
+				proc_id = self._state.getAssignedProcId(id(referred_sym))
 			except KeyError:
 				self._assignProcedureId(referred_sym)
-				proc_id = self.state.get_assigned_proc_id(id(referred_sym))
+				proc_id = self._state.getAssignedProcId(id(referred_sym))
 
-			slot = self.state.get_tmp_slot()
+			slot = self._state.getTempSlot()
 
 			assert slot is not None
 
-			self.state.current_procedure().instructions.append(
+			self._state.getCurrentProcedure().instructions.append(
 				Instruction(InstrSet.loadu32, [slot, proc_id])
 			)
 
-			self.state.push_slot(slot)
+			self._state.pushSlot(slot)
 
 		else:
 			raise RuntimeWarning(f"Identifier {node.value} refers to {node.refers} which cannot be converted into any bytecode representative.")
@@ -152,87 +154,87 @@ class CodeGenerator(NodeVisitor):
 
 	def _visitIf(self, node: Node.If):
 
-		end_if_label = Label(self.state.label())
-		else_branch_label = Label(self.state.label())
+		end_if_label = Label(self._state.label())
+		else_branch_label = Label(self._state.label())
 
 		self._visit(node.condition)
-		condition_slot = self.state.pop_slot()
-		self.state.free_slot_if_tmp(condition_slot)
+		condition_slot = self._state.popSlot()
+		self._state.freeSlotIfTemp(condition_slot)
 
-		self.state.current_procedure().instructions.append(
+		self._state.getCurrentProcedure().instructions.append(
 			Instruction(InstrSet.jmpifn, [condition_slot, else_branch_label if node.else_branch else end_if_label])
 		)
 		self._visit(node.then_branch)
 
 		if node.else_branch:
-			self.state.current_procedure().instructions.append(Instruction(InstrSet.jmp, [end_if_label]))
-			self.state.current_procedure().instructions.append(else_branch_label)
+			self._state.getCurrentProcedure().instructions.append(Instruction(InstrSet.jmp, [end_if_label]))
+			self._state.getCurrentProcedure().instructions.append(else_branch_label)
 			self._visit(node.else_branch)
 
-		self.state.current_procedure().instructions.append(end_if_label)
+		self._state.getCurrentProcedure().instructions.append(end_if_label)
 
 		return node
 
 
 	def _visitWhile(self, node: Node.While):
 
-		loop_start = Label(self.state.label())
-		loop_end = Label(self.state.label())
-		self.state.current_procedure().instructions.append(loop_start)
+		loop_start = Label(self._state.label())
+		loop_end = Label(self._state.label())
+		self._state.getCurrentProcedure().instructions.append(loop_start)
 
 		self._visit(node.condition)
-		t1 = self.state.pop_slot()
-		self.state.free_slot_if_tmp(t1)
-		self.state.current_procedure().instructions.append(
+		t1 = self._state.popSlot()
+		self._state.freeSlotIfTemp(t1)
+		self._state.getCurrentProcedure().instructions.append(
 			Instruction(InstrSet.jmpifn, [t1, loop_end])
 		)
 		self._visit(node.body)
-		self.state.current_procedure().instructions.append(
+		self._state.getCurrentProcedure().instructions.append(
 			Instruction(InstrSet.jmp, [loop_start])
 		)
-		self.state.current_procedure().instructions.append(loop_end)
+		self._state.getCurrentProcedure().instructions.append(loop_end)
 
 		return node
 
 
 	def _visitFor(self, node: Node.For):
 
-		loop_start = Label(self.state.label())
-		loop_end = Label(self.state.label())
+		loop_start = Label(self._state.label())
+		loop_end = Label(self._state.label())
 		self._visit(node.init)
-		self.state.current_procedure().instructions.append(loop_start)
+		self._state.getCurrentProcedure().instructions.append(loop_start)
 		self._visit(node.condition)
-		t1 = self.state.pop_slot()
-		self.state.free_slot_if_tmp(t1)
-		self.state.current_procedure().instructions.append(
+		t1 = self._state.popSlot()
+		self._state.freeSlotIfTemp(t1)
+		self._state.getCurrentProcedure().instructions.append(
 			Instruction(InstrSet.jmpifn, [t1, loop_end])
 		)
 		self._visit(node.body)
 		self._visit(node.step)
-		self.state.current_procedure().instructions.append(
+		self._state.getCurrentProcedure().instructions.append(
 			Instruction(InstrSet.jmp, [loop_start])
 		)
-		self.state.current_procedure().instructions.append(loop_end)
+		self._state.getCurrentProcedure().instructions.append(loop_end)
 
 		return node
 
 
 	def _visitDeclaration(self, node: Node.Declaration):
 
-		slot = self.state.get_slot()
+		slot = self._state.getSlot()
 		assert slot is not None
 
-		self.state.assign_slot(id(node.symbol), slot)
+		self._state.assignSlot(id(node.symbol), slot)
 
 		if node.value is not None:
 			self._visit(node.value)
 
-			value_slot = self.state.pop_slot()
+			value_slot = self._state.popSlot()
 
-			self.state.current_procedure().instructions.append(
+			self._state.getCurrentProcedure().instructions.append(
 				Instruction(InstrSet.mov, [slot, value_slot])
 			)
-			self.state.free_slot_if_tmp(value_slot)
+			self._state.freeSlotIfTemp(value_slot)
 
 		return node
 
@@ -241,49 +243,52 @@ class CodeGenerator(NodeVisitor):
 		self._visit(node.left)
 		self._visit(node.right)
 
-		t2 = self.state.pop_slot()
-		t1 = self.state.pop_slot()
+		# todo:  also needs to be perfected
+
+		t2 = self._state.popSlot()
+		t1 = self._state.popSlot()
 
 		if node.op == BinaryOpType.Assign:
 			mov = Instruction(InstrSet.mov, [t1, t2])
-			self.state.current_procedure().instructions.append(mov)
+			self._state.getCurrentProcedure().instructions.append(mov)
 
 		elif node.op in INSTRUCTION_ENCODING_TABLE:
-			slot = self.state.get_tmp_slot()
+			slot = self._state.getTempSlot()
 			assert slot is not None
 			instr = INSTRUCTION_ENCODING_TABLE[node.op]
 			operation = Instruction(instr, [slot, t1, t2])
-			self.state.current_procedure().instructions.append(operation)
-			self.state.push_slot(slot)
+			self._state.getCurrentProcedure().instructions.append(operation)
+			self._state.pushSlot(slot)
 
 		elif node.op in CMP_INSTRUCTION_ENCODING_TABLE:
-			slot = self.state.get_tmp_slot()
+			slot = self._state.getTempSlot()
 			assert slot is not None
 			instr = CMP_INSTRUCTION_ENCODING_TABLE[node.op]
-			self.state.current_procedure().instructions.append(Instruction(InstrSet.cmpi, [t1, t2]))
-			self.state.current_procedure().instructions.append(Instruction(instr, [slot]))
-			self.state.push_slot(slot)
+			self._state.getCurrentProcedure().instructions.append(Instruction(InstrSet.cmpi, [t1, t2]))
+			self._state.getCurrentProcedure().instructions.append(Instruction(instr, [slot]))
+			self._state.pushSlot(slot)
 
-		self.state.free_slot_if_tmp(t2)
-		self.state.free_slot_if_tmp(t1)
+		self._state.freeSlotIfTemp(t2)
+		self._state.freeSlotIfTemp(t1)
 
 		return node
 
 
 	def _visitUnaryOp(self, node: Node.UnaryOp):
+		# todo: this needs to be implemented
 		return node
 
 
 	def _visitReturn(self, node: Node.Return):
 		if node.value is not None:
 			self._visit(node.value)
-			slot = self.state.pop_slot()
-			self.state.free_slot_if_tmp(slot)
-			self.state.current_procedure().instructions.append(
+			slot = self._state.popSlot()
+			self._state.freeSlotIfTemp(slot)
+			self._state.getCurrentProcedure().instructions.append(
 				Instruction(InstrSet.retval, [slot])
 			)
 		else:
-			self.state.current_procedure().instructions.append(
+			self._state.getCurrentProcedure().instructions.append(
 				Instruction(InstrSet.ret, [])
 			)
 
@@ -292,43 +297,42 @@ class CodeGenerator(NodeVisitor):
 
 	def _visitCall(self, node: Node.Call):
 
-		slots = self.state.get_continous_tmp_slots(len(node.args))
+		slots = self._state.getContinousTempSlots(len(node.args))
 
 		if len(node.args) > 0:
-
 			assert slots is not None
 
 			for i, arg in enumerate(node.args):
 				self._visit(arg)
-				expr_slot = self.state.pop_slot()
+				expr_slot = self._state.popSlot()
 				mov = Instruction(InstrSet.mov, [slots[i], expr_slot])
-				self.state.current_procedure().instructions.append(mov)
-				self.state.free_slot_if_tmp(expr_slot)
+				self._state.getCurrentProcedure().instructions.append(mov)
+				self._state.freeSlotIfTemp(expr_slot)
 
 		self._visit(node.callee)
 
-		callee_slot = self.state.pop_slot()
-		return_slot = self.state.get_tmp_slot()
+		callee_slot = self._state.popSlot()
+		return_slot = self._state.getTempSlot()
 
 		assert return_slot is not None
 		arg_start_slot = slots[0] if slots is not None else 0
 
-		self.state.current_procedure().instructions.append(
+		self._state.getCurrentProcedure().instructions.append(
 			Instruction(InstrSet.call, [callee_slot, arg_start_slot, return_slot])
 		)
 
-		self.state.push_slot(return_slot)
-		self.state.free_slot_if_tmp(callee_slot)
+		self._state.pushSlot(return_slot)
+		self._state.freeSlotIfTemp(callee_slot)
 
 		if slots is not None:
 			for slot in slots:
-				self.state.free_slot_if_tmp(slot)
+				self._state.freeSlotIfTemp(slot)
 
 		return node
 
 
 	def _visitBuiltinCommand(self, node: Node.BuiltinCommand):
-		self.builtin.handle(node)
+		self._builtin_handler.handle(node)
 		return node
 
 

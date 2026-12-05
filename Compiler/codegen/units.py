@@ -1,8 +1,7 @@
-from enum import Enum
 from dataclasses import dataclass
 from abc import ABC, abstractmethod
 
-from Compiler.codegen.instructions import InstrSet
+from Compiler.imagen.instructions import InstrSet
 from Compiler.imagen.image import ImageBuilder, Format
 
 
@@ -10,11 +9,10 @@ from Compiler.imagen.image import ImageBuilder, Format
 class CompileableUnit(ABC):
 	"A unit that can be compiled."
 
-
 	def __init__(self) -> None:
 		pass
 
-
+	@abstractmethod
 	def assemble(self, builder: ImageBuilder):
 		pass
 
@@ -23,15 +21,15 @@ class CompileableUnit(ABC):
 class ReferenceUnit(ABC):
 	"A unit that can be a reference of another unit."
 
-
 	def __init__(self) -> None:
 		pass
-
 
 	@abstractmethod
 	def refer(self, builder: ImageBuilder) -> Format:
 		pass
 
+
+# Codegen Units
 
 @dataclass
 class Instruction(CompileableUnit):
