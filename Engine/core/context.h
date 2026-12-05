@@ -36,7 +36,7 @@ typedef struct {
 } CtCallFrame;
 
 
-// call stack, statically sized
+// call stack
 typedef struct {
 	CtCallFrame* frames;
 	uint32_t     size;
@@ -46,14 +46,14 @@ typedef struct {
 
 // context specifies the state of execution. 
 struct CtContext {
-	const CtImage*      image;
-	CtObjectManager     objects;
-	uint64_t            ip;
-	CtCallStack         callstack;
-	CtCallFrame*        current_frame;
-	double              cmp_diff;
-	bool                running;
-	uint8_t             exit_code;
+	const CtImage*          image; // the image that this context refers to
+	CtObjectManager         objects; // object manager for this specific context
+	CtCallStack             callstack; // the callstack for procedures for this context
+	CtCallFrame*            current_frame; // the current call frame, refers to the procedure currently being executed
+	uint64_t                ip; // instruction pointer
+	double                  cmp_diff; // comparison variable for the CMP instructions
+	bool                    running; // whether the context is being ran or not
+	uint8_t                 exit_code; // exit code for this context
 };
 
 typedef struct CtContext CtContext;
@@ -61,13 +61,13 @@ typedef struct CtContext CtContext;
 
 // Create a new context. Requires the image to be ran and the starting procedure.
 CtContext*
-ct_ctx_new(CtImage* img, uint32_t procedure_id);
+ct_ctx_new(const CtImage* const img, uint32_t procedure_id);
 
 // Free the context and its resources.
 void
 ct_ctx_del(CtContext* ctx);
 
-// Setup a callframe, copy the specified arguments from the caller's frame and return value to the specified return slot.
+// Set up a callframe, copy the specified arguments from the caller's frame and return value to the specified return slot.
 void
 ct_ctx_call_procedure(CtContext* ctx, uint32_t procedure_id, uint8_t arg_start_slot, uint8_t return_slot);
 
@@ -83,12 +83,8 @@ ct_ctx_modcall(CtContext* ctx, uint32_t module_id, uint32_t method_id, uint8_t a
 const uint8_t*
 ct_ctx_read_data(CtContext* ctx, uint32_t index);
 
-// Get the object manager pointer of this context
-CtObjectManager*
-ct_ctx_get_object_manager(CtContext* ctx);
 
-
-
+// check whether the context can be ran
 static inline bool
 ct_ctx_is_running(CtContext* ctx) {
 	if (ct_thread_error.raised) {
