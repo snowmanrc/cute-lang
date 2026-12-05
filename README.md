@@ -1,7 +1,9 @@
 
 <h1 align="center">Cute (,,>﹏<,,)</h1>
 
-`Cute` is a cute little language that I am working on. It comes with its own instruction set, compiler and the core runtime.
+`Cute` is a cute little language that I am working on.
+
+`Cute` is a little statically typed, register based and garbage collected programming language that gets compiled to its own instruction set which is executed by a runtime.
 
 ### Sample
 
@@ -35,7 +37,7 @@ func main() {
 
 Then compile the file using:
 ```bash
-python3 -m Compiler demo.ct
+python -m Compiler demo.ct
 ```
 
 This will output a `demo.cute` file. Simply run that file using the runtime.
