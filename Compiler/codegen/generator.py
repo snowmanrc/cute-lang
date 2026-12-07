@@ -1,4 +1,4 @@
-from Compiler.codegen.defintions import CMP_INSTRUCTION_ENCODING_TABLE, INSTRUCTION_ENCODING_TABLE
+from Compiler.codegen.defintions import CMP_INSTRUCTION_ENCODING_TABLE, INSTRUCTION_ENCODING_TABLE, map_typed_instruction
 from Compiler.codegen.state import GeneratorState
 from Compiler.parsing.op import BinaryOpType, UnaryOpType
 from Compiler.parsing.nodes import Node, NodeVisitor
@@ -243,6 +243,8 @@ class CodeGenerator(NodeVisitor):
 
 
 	def _visitBinaryOp(self, node: Node.BinaryOp):
+
+		
 		self._visit(node.left)
 		self._visit(node.right)
 
@@ -258,8 +260,15 @@ class CodeGenerator(NodeVisitor):
 		elif node.op in INSTRUCTION_ENCODING_TABLE:
 			slot = self._state.getTempSlot()
 			assert slot is not None
-			instr = INSTRUCTION_ENCODING_TABLE[node.op]
-			operation = Instruction(instr, [slot, t1, t2])
+			instrs = INSTRUCTION_ENCODING_TABLE[node.op]
+
+			if isinstance(instrs, InstrSet):
+				operation = Instruction(instrs, [slot, t1, t2])
+			else:
+				assert node.op_type
+				instr = map_typed_instruction(instrs, node.op_type)
+				operation = Instruction(instr, [slot, t1, t2])
+
 			self._state.getCurrentProcedure().instructions.append(operation)
 			self._state.pushSlot(slot)
 

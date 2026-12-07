@@ -116,6 +116,7 @@ class Node:
 		op: BinaryOpType
 		left: Node.Expression
 		right: Node.Expression
+		op_type: Literal["int", "uint", "float"] | None = None
 
 	@dataclass
 	class UnaryOp(Expression):

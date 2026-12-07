@@ -76,14 +76,18 @@ func objCopy(obj: object) -> object {
 // Testing
 
 func main() -> none {
-	let a: int = 10
-	let b: int = 12
+	let a: uint = 24 as uint
+	let b: uint = 12 as uint
 
-	let result: float = (a + b) as float
+	let result: float = (a / b) as float
+	print(result as unknown, 4)
 
 	let obj = objNew(10)
 	objSet(obj, 0, obj as unknown)
 
-	print(result as unknown, 4)
+	let b1: bool = true
+	let b2: bool = false
+	print((b1 && b2) as unknown, 5)
+
 	exit(0)
 }

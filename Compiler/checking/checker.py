@@ -257,8 +257,16 @@ class TypeChecker(NodeVisitor):
 			self.symbol_stack.append(prim.BOOL_STRUCT)
 
 		else:
-			if left_type not in (prim.INT_STRUCT, prim.FLOAT_STRUCT):
+			if left_type is prim.INT_STRUCT:
+				node.op_type = "int"
+			elif left_type is prim.UINT_STRUCT:
+				node.op_type = "uint"
+			elif left_type is prim.FLOAT_STRUCT:
+				node.op_type = "float"
+			else:
 				raise ValueError(f"{node.op} requires numeric operands.")
+
+		
 			self.symbol_stack.append(left_type)
 
 		return node
