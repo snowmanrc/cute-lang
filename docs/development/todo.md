@@ -9,12 +9,13 @@ A list of stuff to do.
 - ~~Seperated codegen and imagen~~
 - ~~Refactor the codegen~~
 - ~~Add Typecasting~~
-- Add binary operation implementations for other types
+- ~~Add binary operation implementations for other types~~
+- Add implicit typecasting for assignement? so `let u: float = 12` automatically gets converted to float.
 - Add unary operations
-- Add generics
 - Add object creation, access, methods. basically everything
 - Add namespaces
 - Add multiple file loading
+- Add generics
 
 
 ### Runtime
