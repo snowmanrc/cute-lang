@@ -244,7 +244,6 @@ class CodeGenerator(NodeVisitor):
 
 	def _visitBinaryOp(self, node: Node.BinaryOp):
 
-		
 		self._visit(node.left)
 		self._visit(node.right)
 
@@ -287,7 +286,23 @@ class CodeGenerator(NodeVisitor):
 
 
 	def _visitUnaryOp(self, node: Node.UnaryOp):
-		# todo: this needs to be implemented
+		self._visit(node.operand)
+		t1 = self._state.popSlot()
+
+		slot = self._state.getTempSlot()
+		assert slot is not None
+		
+		if node.op == UnaryOpType.Not:
+			self._state.getCurrentProcedure().instructions.append(Instruction(InstrSet.not_, [slot, t1]))
+		elif node.op == UnaryOpType.BitNot:
+			self._state.getCurrentProcedure().instructions.append(Instruction(InstrSet.bnot, [slot, t1]))
+		elif node.op == UnaryOpType.Negate:
+			self._state.getCurrentProcedure().instructions.append(
+				Instruction(InstrSet.negi if node.op_type == "int" else InstrSet.negf, [slot, t1])
+			)
+
+		self._state.pushSlot(slot)
+		
 		return node
 
 

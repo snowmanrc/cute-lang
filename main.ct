@@ -79,7 +79,7 @@ func main() -> none {
 	let a: uint = 24 as uint
 	let b: uint = 12 as uint
 
-	let result: float = (a / b) as float
+	let result: float = - (a / b) as float
 	print(result as unknown, 4)
 
 	let obj = objNew(10)
@@ -87,7 +87,11 @@ func main() -> none {
 
 	let b1: bool = true
 	let b2: bool = false
-	print((b1 && b2) as unknown, 5)
+	print((b1 && !b2) as unknown, 5)
+
+	let c: int = 8
+	c = c << 3
+	print(c as unknown, 3)
 
 	exit(0)
 }

@@ -281,14 +281,16 @@ class TypeChecker(NodeVisitor):
 		if node.op is UnaryOpType.Not and operand_type is not prim.BOOL_STRUCT:
 			raise ValueError(f"Unary {node.op} requires a bool operand.")
 
-		if node.op is UnaryOpType.BitNot and operand_type is not prim.INT_STRUCT:
-			raise ValueError(f"Unary {node.op} requires an int operand.")
+		if node.op is UnaryOpType.BitNot and operand_type not in (prim.INT_STRUCT, prim.UINT_STRUCT):
+			raise ValueError(f"Unary {node.op} requires an int/uint operand.")
 
-		if node.op is UnaryOpType.Negate and operand_type not in (
-			prim.INT_STRUCT,
-			prim.FLOAT_STRUCT,
-		):
-			raise ValueError(f"Unary {node.op} requires a numeric operand.")
+		if node.op is UnaryOpType.Negate:
+			if operand_type is prim.INT_STRUCT:
+				node.op_type = "int"
+			elif operand_type is prim.FLOAT_STRUCT:
+				node.op_type = "float"
+			else: 
+				raise ValueError(f"Unary {node.op} requires an int/float operand")
 
 		self.symbol_stack.append(prim.BOOL_STRUCT if node.op is UnaryOpType.Not else operand_type)
 

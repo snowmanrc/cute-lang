@@ -122,6 +122,7 @@ class Node:
 	class UnaryOp(Expression):
 		op: UnaryOpType
 		operand: Node.Expression
+		op_type: Literal["int", "float"] | None = None # todo: improve
 
 	@dataclass
 	class Call(Expression):
