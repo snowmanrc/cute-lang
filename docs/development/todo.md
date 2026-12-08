@@ -11,7 +11,7 @@ A list of stuff to do.
 - ~~Add Typecasting~~
 - ~~Add binary operation implementations for other types~~
 - Add implicit typecasting for assignement? so `let u: float = 12` automatically gets converted to float.
-- Add unary operations
+- ~~Add unary operations~~
 - Add object creation, access, methods. basically everything
 - Add namespaces
 - Add multiple file loading
