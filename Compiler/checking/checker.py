@@ -76,6 +76,10 @@ class TypeChecker(NodeVisitor):
 		return node
 
 
+	def _visitCompilerDirective(self, node: Node.CompilerDirective):
+		return node
+
+	
 	def _visitFunction(self, node: Node.Function):
 
 		self.current_symtable = node.symtable.set_parent(self.current_symtable)

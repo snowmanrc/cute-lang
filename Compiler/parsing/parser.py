@@ -37,6 +37,11 @@ class Parser:
                 nodes.append(self._parseImpl())
                 continue
 
+            if self._tokens.expectSymbol(SymbolType.At):
+                self._tokens.backtrack()
+                nodes.append(self._parseCompilerDirective())
+                continue
+
             if self._tokens.peek().type == TokenType.EOF:
                 break
 
@@ -52,7 +57,7 @@ class Parser:
             self._tokens.advance()
 
 
-    def _parse_statement(self) -> Node.Statement:
+    def _parseStatement(self) -> Node.Statement:
         """Parse an individual statement or expression statement."""
         
         self._eatStmtEnders()
@@ -136,7 +141,7 @@ class Parser:
             lhs = Node.BinaryOp(operation, lhs, self._parseExpression(r_bp))
 
 
-    def _parseAtom(self) -> Node.Expression:
+    def _parseAtom(self) -> Node.Literal | Node.Identifier:
         """Parse literals and identifiers."""
         
         token = self._tokens.advance()
@@ -192,7 +197,7 @@ class Parser:
 
         stmts = []
         while self._tokens.expectSymbol(SymbolType.RBrace) is None:
-            stmts.append(self._parse_statement())
+            stmts.append(self._parseStatement())
 
         return Node.Block(stmts)
 
@@ -232,7 +237,7 @@ class Parser:
 
         condition = self._parseExpression()
         then_block = self._parseBlock()
-        else_stmt = self._parse_statement() if self._tokens.expectKeyword(KeywordType.Else) is not None else None
+        else_stmt = self._parseStatement() if self._tokens.expectKeyword(KeywordType.Else) is not None else None
 
         return Node.If(condition, then_block, else_stmt)
 
@@ -255,7 +260,7 @@ class Parser:
         if self._tokens.expectKeyword(KeywordType.For) is None:
             raise ValueError("Expected keyword For")
 
-        init = self._parse_statement()
+        init = self._parseStatement()
         if self._tokens.expectSymbol(SymbolType.Comma) is None:
             raise ValueError("Expected comma after init")
 
@@ -386,3 +391,25 @@ class Parser:
             self._eatStmtEnders()
 
         return Node.StructImpl(name, methods)
+
+
+    def _parseCompilerDirective(self) -> Node.CompilerDirective:
+
+        if self._tokens.expectSymbol(SymbolType.At) is None:
+            raise ValueError("Expected @")
+
+        name_token = self._tokens.expectToken(TokenType.Word)
+        if name_token is None:
+            raise ValueError("Expected directive name")
+        name = name_token.extract(str)
+
+        args: list[Node.Identifier | Node.Literal] = []
+        while not (self._tokens.expectSymbol(SymbolType.Semicolon) or self._tokens.expectToken(TokenType.EOL)):
+            try:
+                token = self._parseAtom()
+            except ValueError:
+                break
+            
+            args.append(token)
+
+        return Node.CompilerDirective(name, args)

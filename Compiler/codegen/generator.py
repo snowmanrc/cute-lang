@@ -59,6 +59,10 @@ class CodeGenerator(NodeVisitor):
 		return node
 
 
+	def _visitCompilerDirective(self, node: Node.CompilerDirective):
+		return node
+
+
 	def _visitFunction(self, node: Node.Function):
 
 		assert node.symbol

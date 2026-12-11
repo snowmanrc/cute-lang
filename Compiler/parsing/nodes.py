@@ -29,6 +29,13 @@ class Node:
 
 
 	@dataclass
+	class CompilerDirective(Artifact):
+		"A directive for the compiler"
+		name: str
+		args: list["Node.Identifier | Node.Literal"]
+
+
+	@dataclass
 	class Function(Artifact):
 		"Represents a function defintion and implementation"
 		name: str
@@ -156,6 +163,10 @@ class NodeVisitor(ABC):
 
 	@abstractmethod
 	def _visitProgram(self, node: Node.Program) -> NodeBase:
+		pass
+
+	@abstractmethod
+	def _visitCompilerDirective(self, node: Node.CompilerDirective) -> NodeBase:
 		pass
 
 	@abstractmethod

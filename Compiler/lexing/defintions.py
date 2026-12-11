@@ -54,6 +54,7 @@ class SymbolType(Enum):
 	Dot = "."
 	Hashtag = "#"
 	Arrow = "->"
+	At = "@"
 
 
 KEYWORD_MAP = {k.value: k for k in KeywordType}

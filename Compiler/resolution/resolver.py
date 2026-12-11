@@ -46,6 +46,9 @@ class Resolver(NodeVisitor):
 		return node
 
 
+	def _visitCompilerDirective(self, node: Node.CompilerDirective):
+		return node
+	
 	def _visitFunction(self, node: Node.Function):
 
 		if self.first_pass:
