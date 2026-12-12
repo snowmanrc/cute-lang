@@ -14,7 +14,7 @@ class TokenStream:
         "Take a look at the token after some offset. 0 offset for the next token."
         idx = self._pos + offset
         if idx >= len(self._tokens):
-            return Token(TokenType.EOF)
+            return Token(TokenType.EOF, length=0)
         return self._tokens[idx]
 
 

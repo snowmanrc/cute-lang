@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from Compiler.lexing.lexer import Lexer
 from Compiler.lexing.stream import TokenStream
 from Compiler.lexing.tokens import KeywordType, SymbolType, Token, TokenType
@@ -13,7 +15,7 @@ class Parser:
         self._tokens: TokenStream
 
 
-    def parse(self, tokens: TokenStream) -> Node.Program:
+    def parse(self, path: Path, tokens: TokenStream) -> Node.Source:
         "Parses a token stream and returns an AST representation of the source code."
         
         self._tokens = tokens
@@ -47,7 +49,7 @@ class Parser:
 
             raise ValueError(f"Unexpected token: {self._tokens.peek()}")
 
-        return Node.Program(nodes)
+        return Node.Source(path, nodes)
 
 
     def _eatStmtEnders(self):

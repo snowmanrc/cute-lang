@@ -27,8 +27,12 @@ TokenValue = Union[int, float, bool, str, SymbolType, KeywordType, None]
 class Token:
 	"The smallest meaningful unit in the source."
 
-	def __init__(self, token_type: TokenType, value: TokenValue = None):
+	def __init__(self, token_type: TokenType, line: int = 1, col: int = 1,
+			 length: int = 0, value: TokenValue = None):
 		self.type = token_type
+		self.line = line
+		self.col = col
+		self.length = length
 		self.value = value
 
 
@@ -42,4 +46,4 @@ class Token:
 
 
 	def __repr__(self):
-		return f"Token({self.type.name}, {self.value!r})"
+		return f"Token({self.type.name}, {self.value!r}, line={self.line}, col={self.col}, length={self.length})"

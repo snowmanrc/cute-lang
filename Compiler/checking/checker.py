@@ -70,9 +70,15 @@ class TypeChecker(NodeVisitor):
 		self.symbol_stack.clear()
 		self.current_symtable = node.symtable
 
-		for index, artif in enumerate(node.artifacts):
-			node.artifacts[index] = self._visit(artif)
+		for source in node.sources.values():
+			self._visit(source)
 
+		return node
+
+
+	def _visitSource(self, node: Node.Source):
+		for index, artifact in enumerate(node.artifacts):
+			node.artifacts[index] = self._visit(artifact)
 		return node
 
 

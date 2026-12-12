@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import List, Literal, Optional, TypeVar, Union
 from abc import ABC, abstractmethod
 
@@ -17,14 +18,22 @@ class Node:
 
 	@dataclass
 	class Program(NodeBase):
-		"Contains all artifacts of the program and acts as the root node of the AST"
-		artifacts: List[Node.Artifact]
+		sources: dict[str, Node.Source] # path to source node
 		symtable: sym.SymbolTable = field(default_factory=sym.SymbolTable)
+		# this symtable is temporary for now, causes all source node defintions to lie in the global
+		# scope, this will be replaced by scoping later
+		
 
+	@dataclass
+	class Source(NodeBase):
+		"Contains all artifacts of a single source file"
+		path: Path
+		artifacts: List[Node.Artifact]
+		
 
 	@dataclass
 	class Artifact(NodeBase):
-		"Anything that exists as language entity"
+		"Anything that exists as a language entity"
 		pass
 
 
@@ -163,6 +172,10 @@ class NodeVisitor(ABC):
 
 	@abstractmethod
 	def _visitProgram(self, node: Node.Program) -> NodeBase:
+		pass
+
+	@abstractmethod
+	def _visitSource(self, node: Node.Source) -> NodeBase:
 		pass
 
 	@abstractmethod

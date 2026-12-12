@@ -27,6 +27,7 @@ class Orchestrator:
 
 		loader = Loader()
 		program = loader.load(srcfile)
+		print(program.dump())
 		
 		resolver = Resolver()
 		resolver.resolve(program)
@@ -34,7 +35,6 @@ class Orchestrator:
 		checker = TypeChecker()
 		checker.check(program)
 
-		print(program.dump())
 		gen = CodeGenerator()
 		gen.generate(program, outfile)
 

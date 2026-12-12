@@ -13,6 +13,8 @@ class Lexer:
 		self._source = ""
 		self._length = len(self._source)
 		self._pos = 0
+		self._line = 1
+		self._col = 1
 
 	
 	def tokenize(self, source: str) -> TokenStream:
@@ -21,10 +23,15 @@ class Lexer:
 		self._source = source
 		self._length = len(self._source)
 		self._pos = 0
+		self._line = 1
+		self._col = 1
 		
 		tokens = []
 		while self._pos < self._length:
 			ch = self._peek()
+			start = self._pos
+			line = self._line
+			col = self._col
 
 			# skip whitespace
 			if ch in " \t\r": 
@@ -34,7 +41,7 @@ class Lexer:
 			# newline counts as a statement ender
 			if ch == "\n":
 				self._advance()
-				tokens.append(Token(TokenType.EOL, "\n"))
+				tokens.append(self._makeToken(TokenType.EOL, "\n", start, line, col))
 				continue
 
 			if ch == "/" and self._peek(1) == "/":
@@ -64,7 +71,7 @@ class Lexer:
 
 			raise ValueError(f"Unexpected character '{ch}' at index {self._pos}")
 
-		tokens.append(Token(TokenType.EOF, None))
+		tokens.append(Token(TokenType.EOF, self._line, self._col, 0))
 		return TokenStream(tokens)
 
 
@@ -79,8 +86,21 @@ class Lexer:
 	def _advance(self, steps: int = 1) -> str:
 		"Advance the character pointer by some steps."
 		ch = self._peek()
-		self._pos += steps
+		end = min(self._pos + steps, self._length)
+		consumed = self._source[self._pos:end]
+		self._pos = end
+		for char in consumed:
+			if char == "\n":
+				self._line += 1
+				self._col = 1
+			else:
+				self._col += 1
 		return ch
+
+
+	def _makeToken(self, token_type: TokenType, value, start: int, line: int, col: int) -> Token:
+		"Create a token with its source position and consumed source length."
+		return Token(token_type, line, col, self._pos - start, value)
 	
 
 	def _skipComments(self):
@@ -105,6 +125,8 @@ class Lexer:
 		Can tokenize integars, floating numbers, hexadecimal (0x) and binary (0b)
 		"""
 		start = self._pos
+		line = self._line
+		col = self._col
 
 		if self._peek() == "0":
 			next_ch = self._peek(1).lower()
@@ -114,14 +136,14 @@ class Lexer:
 				while self._pos < self._length and (self._peek().isdigit() or self._peek().lower() in "abcdef"):
 					self._advance()
 				val = int(self._source[start:self._pos], 16)
-				return Token(TokenType.Hex, val)
+				return self._makeToken(TokenType.Hex, val, start, line, col)
 
 			elif next_ch == "b":
 				self._advance(2)
 				while self._pos < self._length and self._peek() in "01":
 					self._advance()
 				val = int(self._source[start:self._pos], 2)
-				return Token(TokenType.Bin, val)
+				return self._makeToken(TokenType.Bin, val, start, line, col)
 
 		is_float = False
 
@@ -137,13 +159,16 @@ class Lexer:
 		num_str = self._source[start:self._pos]
 
 		if is_float:
-			return Token(TokenType.Float, float(num_str))
+			return self._makeToken(TokenType.Float, float(num_str), start, line, col)
 
-		return Token(TokenType.Int, int(num_str))
+		return self._makeToken(TokenType.Int, int(num_str), start, line, col)
 
 
 	def _lexString(self) -> Token:
 		"Tokenize a string and process escape sequences."
+		start = self._pos
+		line = self._line
+		col = self._col
 		self._advance()
 		chars = []
 
@@ -180,11 +205,14 @@ class Lexer:
 			raise ValueError("Unterminated string literal")
 
 		self._advance()
-		return Token(TokenType.String, "".join(chars))
+		return self._makeToken(TokenType.String, "".join(chars), start, line, col)
 
 
 	def _lexChar(self) -> Token:
 		"Tokenize a character literal, handling escape sequences."
+		start = self._pos
+		line = self._line
+		col = self._col
 		self._advance()
 
 		if self._pos >= self._length:
@@ -218,38 +246,43 @@ class Lexer:
 			raise ValueError("Unterminated or multi-character char literal")
 
 		self._advance() 
-		return Token(TokenType.Char, val)
+		return self._makeToken(TokenType.Char, val, start, line, col)
 
 
 	def _lexWordOrKeywordOrBool(self) -> Token:
 		"Tokenize an identifier, keyword or boolean value."
 
 		start = self._pos
+		line = self._line
+		col = self._col
 		while self._pos < self._length and (self._peek().isalnum() or self._peek() == "_"):
 			self._advance()
 		text = self._source[start:self._pos]
 
 		if text == KeywordType.BoolTrue.value:
-			return Token(TokenType.Bool, True)
+			return self._makeToken(TokenType.Bool, True, start, line, col)
 		if text == KeywordType.BoolFalse.value:
-			return Token(TokenType.Bool, False)
+			return self._makeToken(TokenType.Bool, False, start, line, col)
 		if text in KEYWORD_MAP:
-			return Token(TokenType.Keyword, KEYWORD_MAP[text])
-		return Token(TokenType.Word, text)
+			return self._makeToken(TokenType.Keyword, KEYWORD_MAP[text], start, line, col)
+		return self._makeToken(TokenType.Word, text, start, line, col)
 
 
 	def _lexSymbol(self) -> Optional[Token]:
 		"Tokenize a symbol."
+		start = self._pos
+		line = self._line
+		col = self._col
 
 		if self._pos + 1 < self._length:
 			two_char = self._source[self._pos:self._pos + 2]
 			if two_char in SYMBOL_MAP:
 				self._advance(2)
-				return Token(TokenType.Symbol, SYMBOL_MAP[two_char])
+				return self._makeToken(TokenType.Symbol, SYMBOL_MAP[two_char], start, line, col)
 
 		one_char = self._peek()
 		if one_char in SYMBOL_MAP:
 			self._advance(1)
-			return Token(TokenType.Symbol, SYMBOL_MAP[one_char])
+			return self._makeToken(TokenType.Symbol, SYMBOL_MAP[one_char], start, line, col)
 
 		return None

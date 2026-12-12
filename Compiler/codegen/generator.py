@@ -53,9 +53,15 @@ class CodeGenerator(NodeVisitor):
 
 	def _visitProgram(self, node: Node.Program):
 
-		for artif in node.artifacts:
-			self._visit(artif)
+		for source in node.sources.values():
+			self._visit(source)
 
+		return node
+
+
+	def _visitSource(self, node: Node.Source):
+		for artifact in node.artifacts:
+			self._visit(artifact)
 		return node
 
 

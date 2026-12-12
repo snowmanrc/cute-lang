@@ -40,15 +40,22 @@ class Resolver(NodeVisitor):
 			{p.name:p for p in PRIMTIVES}
 		)
 	
-		for artif in node.artifacts:
-			self._visit(artif)
+		for source in node.sources.values():
+			self._visit(source)
 
+		return node
+
+
+	def _visitSource(self, node: Node.Source):
+		for artifact in node.artifacts:
+			self._visit(artifact)
 		return node
 
 
 	def _visitCompilerDirective(self, node: Node.CompilerDirective):
 		return node
-	
+
+
 	def _visitFunction(self, node: Node.Function):
 
 		if self.first_pass:
