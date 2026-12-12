@@ -222,18 +222,6 @@ ct_obj_set_byte(CtObjectManager* manager, CtObject* obj, uint32_t index, uint8_t
 	// object might be overwritten here
 }
 
-// Resize an object.
-void
-ct_obj_resize(CtObjectManager* manager, CtObject* obj, uint32_t new_size) {
-
-	obj->atoms = realloc(obj->atoms, new_size * sizeof(CtAtom));
-	obj->types = realloc(obj->types, new_size * sizeof(CtAtomTypeSize));
-
-	CT_LOG("objects", "Object (%u.%u) [%p] resized %u -> %u atoms.\n", obj->bucket->id, obj->id, obj, obj->size, new_size);
-
-	obj->size = new_size;
-}
-
 // Create a shallow copy of an object
 CtObject*
 ct_obj_copy(CtObjectManager* manager, CtObject* obj) {

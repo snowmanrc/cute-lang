@@ -239,7 +239,6 @@ ct_engine_exec(CtEngine* engine, CtContext* ctx) {
 		[CT_INSTR_OBJ_SET]       = &&HANDLER_OBJ_SET,
 		[CT_INSTR_OBJ_GET_BYTE]  = &&HANDLER_OBJ_GET_BYTE,
 		[CT_INSTR_OBJ_SET_BYTE]  = &&HANDLER_OBJ_SET_BYTE,
-		[CT_INSTR_OBJ_RESIZE]    = &&HANDLER_OBJ_RESIZE,
 		[CT_INSTR_OBJ_COPY]      = &&HANDLER_OBJ_COPY,
 	};
 
@@ -667,15 +666,6 @@ HANDLER_OBJ_SET_BYTE:
 	ct_ctx_load_atom(ctx, r3, &a3, &t3);
 	CT_CHECK_IF_OBJECT(t1);
 	ct_obj_set_byte(&ctx->objects, a1.as_object, a2.as_uint, a3.as_uint);
-	NEXT();
-
-HANDLER_OBJ_RESIZE:
-	r1 = instrs[ctx->ip++];
-	r2 = instrs[ctx->ip++];
-	ct_ctx_load_atom(ctx, r1, &a1, &t1);
-	ct_ctx_load_atom(ctx, r2, &a2, &t2);
-	CT_CHECK_IF_OBJECT(t1);
-	ct_obj_resize(&ctx->objects, a1.as_object, a2.as_uint);
 	NEXT();
 
 HANDLER_OBJ_COPY:

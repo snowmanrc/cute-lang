@@ -79,10 +79,6 @@ ct_obj_get_byte(CtObjectManager* manager, CtObject* obj, uint32_t index);
 void
 ct_obj_set_byte(CtObjectManager* manager, CtObject* obj, uint32_t index, uint8_t byte);
 
-// Resize an object.
-void
-ct_obj_resize(CtObjectManager* manager, CtObject* obj, uint32_t new_size);
-
 // Create a shallow copy of an object
 CtObject*
 ct_obj_copy(CtObjectManager* manager, CtObject* obj);

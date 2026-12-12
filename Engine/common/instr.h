@@ -95,8 +95,7 @@ typedef enum {
     CT_INSTR_OBJ_SET        = 0xC3,
 	CT_INSTR_OBJ_GET_BYTE   = 0xC4,
 	CT_INSTR_OBJ_SET_BYTE   = 0xC5,
-	CT_INSTR_OBJ_RESIZE     = 0xC6,
-	CT_INSTR_OBJ_COPY       = 0xC7,
+	CT_INSTR_OBJ_COPY       = 0xC6,
 
 } CtInstr;
 
