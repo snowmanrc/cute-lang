@@ -403,27 +403,37 @@ Returns whatever is present in $x.
 
 ---
 
-#### CT_INSTR_MOD_CALL    `0xBA`
-Assembler Repr: `modcall`
-```
-modcall $x $y $z $a;
-```
-Make a module call. $x holds the module id, $y holds the method id, $z is the argument start slot and $a is the return slot.
+#### CT_INSTR_HOSTCALL    `0xB3`
+Assembler Repr: not defined
+
+This instruction is declared in the instruction set, but its engine handler is
+not implemented yet. It has no defined operands or behavior.
 
 ---
 
-#### CT_INSTR_obj_NEW     `0xC0`
-Assembler Repr: `objnew`
+#### CT_INSTR_OBJ_CREATE  `0xC0`
+Assembler Repr: `objcreate`
 
 Allocate a new object of specific size.
 ```
-objnew $x $y
+objcreate $x $y
 ```
-The slot $y indicates the size of the slot while $x is destination slot.
+The slot $y indicates the object size, and $x is the destination slot.
 
 ---
 
-#### CT_INSTR_obj_GET     `0xC1`
+#### CT_INSTR_OBJ_SIZE    `0xC1`
+Assembler Repr: `objsize`
+
+Get the size of an object.
+```
+objsize $x $y
+```
+Where $x is the destination slot and $y is the object.
+
+---
+
+#### CT_INSTR_OBJ_GET     `0xC2`
 Assembler Repr: `objget`
 
 Get an atom from an object.
@@ -434,7 +444,7 @@ Where $x is the destination slot, $y is the object, $z is the index to be access
 
 ---
 
-#### CT_INSTR_obj_SET     `0xC2`
+#### CT_INSTR_OBJ_SET     `0xC3`
 Assembler Repr: `objset`
 
 Set an atom in an object.
@@ -443,20 +453,31 @@ objset $x $y $z
 ```
 Where $x is the object, $y is the index, $z is the atom to be stored. 
 
---- 
+---
 
-#### CT_INSTR_obj_SIZE    `0xC3`
-Assembler Repr: `objsize`
+#### CT_INSTR_OBJ_GET_BYTE `0xC4`
+Assembler Repr: `objgetbyte`
 
-Get the size of an object.
+Read a byte from an object.
 ```
-objsize $x $y
+objgetbyte $x $y $z
 ```
-Where $x is the dest and $y is the object. 
+Where $x is the destination slot, $y is the object, and $z is the byte index.
 
 ---
 
-#### CT_INSTR_obj_COPY    `0xC4`
+#### CT_INSTR_OBJ_SET_BYTE `0xC5`
+Assembler Repr: `objsetbyte`
+
+Write a byte to an object.
+```
+objsetbyte $x $y $z
+```
+Where $x is the object, $y is the byte index, and $z is the byte value.
+
+---
+
+#### CT_INSTR_OBJ_COPY    `0xC6`
 Assembler Repr: `objcopy`
 
 Create a shallow copy of an object.
