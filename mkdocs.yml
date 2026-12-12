@@ -1,0 +1,45 @@
+site_name: Cute Lang
+site_description: A cute little language, compiler and runtime
+repo_url: https://github.com/snowmanrc/cute-lang
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.instant
+    - navigation.tracking
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - search.suggest
+    - content.code.copy
+    - toc.follow
+  font:
+    text: Open Sans
+    code: Fira Code
+  palette:
+    - scheme: slate
+      primary: deep purple
+      accent: deep purple
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+    - scheme: default
+      primary: deep purple
+      accent: deep purple
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    
+  
+nav:
+  - Home: index.md
+  - Project: 00-project.md
+  - Language: 01-lang.md
+  - Instruction Set: 02-instructions.md
+  - Image Format: 03-image.md
+  - Compiler: 04-compiler.md
+  - Engine: 05-engine.md
+  - Development:
+      - Records: development/records.md
+      - TODO: development/todo.md
