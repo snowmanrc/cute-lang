@@ -6,8 +6,9 @@ Each `$_` signs represents an arbitrary slot. `immX` where X is a number, repres
 
 ---
 
-#### CT_INSTR_NULL        `0x00`
-Assembler Repr: `null`
+### null `0x00`
+Engine Repr: *CT_INSTR_NULL*
+
 ```
 null
 ```
@@ -15,8 +16,9 @@ Does absolutely nothing. Can be used as safe compiler placeholders. The engine c
 
 ---
 
-#### CT_INSTR_HALT        `0x01`
-Assembler Repr: `halt`
+### halt `0x01`
+Engine Repr: *CT_INSTR_HALT*
+
 ```
 halt $x
 ```
@@ -24,8 +26,9 @@ Causes the engine to halt/exit. $x stores the exit code.
 
 ---
 
-#### CT_INSTR_OUT         `0x02`
-Assembler Repr: `out`
+### out `0x02`
+Engine Repr: *CT_INSTR_OUT*
+
 ```
 out imm8 $x
 ```
@@ -43,8 +46,9 @@ This is mostly for debugging.
 
 ---
 
-#### CT_INSTR_MOV         `0x20`
-Assembler Repr: `mov`
+### mov `0x20`
+Engine Repr: *CT_INSTR_MOV*
+
 ```
 mov $x $y // $y -> $x
 ```
@@ -52,8 +56,9 @@ Moves (or rather copies) data from $y to $x.
 
 ---
 
-#### CT_INSTR_LOAD_I16        `0x21`
-Assembler Repr: `loadi16`
+### loadi16 `0x21`
+Engine Repr: *CT_INSTR_LOAD_I16*
+
 ```
 loadi16 $x imm16 // imm16 -> $x
 ```
@@ -61,8 +66,9 @@ Reads an int and writes the value to $x.
 
 ---
 
-#### CT_INSTR_LOAD_I32        `0x22`
-Assembler Repr: `loadi32`
+### loadi32 `0x22`
+Engine Repr: *CT_INSTR_LOAD_I32*
+
 ```
 loadi32 $x imm32 // imm32 -> $x
 ```
@@ -70,8 +76,9 @@ Reads an int and writes the value to $x.
 
 ---
 
-#### CT_INSTR_LOAD_U32        `0x23`
-Assembler Repr: `loadu32`
+### loadu32 `0x23`
+Engine Repr: *CT_INSTR_LOAD_U32*
+
 ```
 loadu32 $x imm32 // imm32 -> $x
 ```
@@ -79,8 +86,9 @@ Reads an uint and writes the value to $x.
 
 ---
 
-#### CT_INSTR_LOAD_F32        `0x24`
-Assembler Repr: `loadf32`
+### loadf32 `0x24`
+Engine Repr: *CT_INSTR_LOAD_F32*
+
 ```
 loadf32 $x imm32 // imm32 -> $x
 ```
@@ -88,8 +96,9 @@ Reads an int and writes the value to $x.
 
 ---
 
-#### CT_INSTR_LOAD_BYTE        `0x25`
-Assembler Repr: `loadbyte`
+### loadbyte `0x25`
+Engine Repr: *CT_INSTR_LOAD_BYTE*
+
 ```
 loadbyte $x imm8 // imm8 -> $x
 ```
@@ -97,8 +106,9 @@ Reads a single byte and writes the value to $x.
 
 ---
 
-#### CT_INSTR_READ_I64        `0x26`
-Assembler Repr: `readi64`
+### readi64 `0x26`
+Engine Repr: *CT_INSTR_READ_I64*
+
 ```
 readi64 $x imm32 // imm64 -> $x
 ```
@@ -106,8 +116,9 @@ Loads an i64 from the data section with offset imm32.
 
 ---
 
-#### CT_INSTR_READ_U64        `0x27`
-Assembler Repr: `readu64`
+### readu64 `0x27`
+Engine Repr: *CT_INSTR_READ_U64*
+
 ```
 readu64 $x imm32 // imm64 -> $x
 ```
@@ -115,8 +126,9 @@ Loads an u64 from the data section with offset imm32.
 
 ---
 
-#### CT_INSTR_READ_F64        `0x28`
-Assembler Repr: `readf64`
+### readf64 `0x28`
+Engine Repr: *CT_INSTR_READ_F64*
+
 ```
 readf64 $x imm32 // imm64 -> $x
 ```
@@ -124,8 +136,9 @@ Loads an f64 from the data section with offset imm32.
 
 ---
 
-#### CT_INSTR_CAST_I2F    `0x2A`
-Assembler Repr: `i2f`
+### i2f `0x2A`
+Engine Repr: *CT_INSTR_CAST_I2F*
+
 ```
 i2f $x $y
 ```
@@ -133,8 +146,9 @@ Casts an int from $y to a float to $x. Casts normally, never fails.
 
 ---
 
-#### CT_INSTR_CAST_F2I    `0x2B`
-Assembler Repr: `f2i`
+### f2i `0x2B`
+Engine Repr: *CT_INSTR_CAST_F2I*
+
 ```
 f2i $x $y
 ```
@@ -142,8 +156,9 @@ Casts a float from $y to an int to $x. Fails to cast the float if it exceeds the
 
 ---
 
-#### CT_INSTR_CAST_U2F    `0x2C`
-Assembler Repr: `u2f`
+### u2f `0x2C`
+Engine Repr: *CT_INSTR_CAST_U2F*
+
 ```
 u2f $x $y
 ```
@@ -151,8 +166,9 @@ Casts an uint from $y to a float to $x. Never fails.
 
 ---
 
-#### CT_INSTR_CAST_F2U    `0x2D`
-Assembler Repr: `f2u`
+### f2u `0x2D`
+Engine Repr: *CT_INSTR_CAST_F2U*
+
 ```
 f2u $x $y
 ```
@@ -160,89 +176,89 @@ Casts a float from $y to an uint to $x. Fails to cast the float if it exceeds th
 
 ---
 
-#### CT_INSTR_ADDI        `0x30`
-Assembler Repr: `addi`
+### addi `0x30`
+Engine Repr: *CT_INSTR_ADDI*
 
-#### CT_INSTR_SUBI        `0x31`
-Assembler Repr: `subi`
+### subi `0x31`
+Engine Repr: *CT_INSTR_SUBI*
 
-#### CT_INSTR_MULI        `0x32`
-Assembler Repr: `muli`
+### muli `0x32`
+Engine Repr: *CT_INSTR_MULI*
 
-#### CT_INSTR_DIVI        `0x33`
-Assembler Repr: `divi`
+### divi `0x33`
+Engine Repr: *CT_INSTR_DIVI*
 
-#### CT_INSTR_MODI        `0x34`
-Assembler Repr: `modi`
+### modi `0x34`
+Engine Repr: *CT_INSTR_MODI*
 
-#### CT_INSTR_NEGI        `0x35`
-Assembler Repr: `negi`
+### negi `0x35`
+Engine Repr: *CT_INSTR_NEGI*
 
-#### CT_INSTR_ABSI        `0x36`
-Assembler Repr: `absi`
+### absi `0x36`
+Engine Repr: *CT_INSTR_ABSI*
 
-#### CT_INSTR_DIVU        `0x37`
-Assembler Repr: `divu`
+### divu `0x37`
+Engine Repr: *CT_INSTR_DIVU*
 
-#### CT_INSTR_MODU        `0x38`
-Assembler Repr: `modu`
+### modu `0x38`
+Engine Repr: *CT_INSTR_MODU*
 
-#### CT_INSTR_INC         `0x3A`
-Assembler Repr: `inc`
+### inc `0x3A`
+Engine Repr: *CT_INSTR_INC*
 
-#### CT_INSTR_DEC         `0x3B`
-Assembler Repr: `dec`
+### dec `0x3B`
+Engine Repr: *CT_INSTR_DEC*
 
-#### CT_INSTR_ADDF        `0x50`
-Assembler Repr: `addf`
+### addf `0x50`
+Engine Repr: *CT_INSTR_ADDF*
 
-#### CT_INSTR_SUBF        `0x51`
-Assembler Repr: `subf`
+### subf `0x51`
+Engine Repr: *CT_INSTR_SUBF*
 
-#### CT_INSTR_MULF        `0x52`
-Assembler Repr: `mulf`
+### mulf `0x52`
+Engine Repr: *CT_INSTR_MULF*
 
-#### CT_INSTR_DIVF        `0x53`
-Assembler Repr: `divf`
+### divf `0x53`
+Engine Repr: *CT_INSTR_DIVF*
 
-#### CT_INSTR_NEGF        `0x54`
-Assembler Repr: `negf`
+### negf `0x54`
+Engine Repr: *CT_INSTR_NEGF*
 
-#### CT_INSTR_ABSF        `0x55` 
-Assembler Repr: `absf`   
+### absf `0x55`
+Engine Repr: *CT_INSTR_ABSF*
 
-#### CT_INSTR_LOGIC_AND   `0x60`
-Assembler Repr: `and`
+### and `0x60`
+Engine Repr: *CT_INSTR_LOGIC_AND*
 
-#### CT_INSTR_LOGIC_OR    `0x61`
-Assembler Repr: `or`
+### or `0x61`
+Engine Repr: *CT_INSTR_LOGIC_OR*
 
-#### CT_INSTR_LOGIC_NOT   `0x62`
-Assembler Repr: `not`
+### not `0x62`
+Engine Repr: *CT_INSTR_LOGIC_NOT*
 
-#### CT_INSTR_LOGIC_XOR   `0x63`
-Assembler Repr: `xor`
+### xor `0x63`
+Engine Repr: *CT_INSTR_LOGIC_XOR*
 
-#### CT_INSTR_BIT_AND     `0x70`
-Assembler Repr: `band`
+### band `0x70`
+Engine Repr: *CT_INSTR_BIT_AND*
 
-#### CT_INSTR_BIT_OR      `0x71`
-Assembler Repr: `bor`
+### bor `0x71`
+Engine Repr: *CT_INSTR_BIT_OR*
 
-#### CT_INSTR_BIT_NOT     `0x73`
-Assembler Repr: `not`
+### not `0x73`
+Engine Repr: *CT_INSTR_BIT_NOT*
 
-#### CT_INSTR_BIT_XOR     `0x74`
-Assembler Repr: `bxor`
+### bxor `0x74`
+Engine Repr: *CT_INSTR_BIT_XOR*
 
-#### CT_INSTR_BIT_SHL     `0x75`
-Assembler Repr: `bshl`
+### bshl `0x75`
+Engine Repr: *CT_INSTR_BIT_SHL*
 
-#### CT_INSTR_BIT_SHR     `0x76` 
-Assembler Repr: `bshr`
+### bshr `0x76`
+Engine Repr: *CT_INSTR_BIT_SHR*
 
-#### CT_INSTR_BIT_SHRA    `0x77` 
-Assembler Repr: `bshra`
+### bshra `0x77`
+Engine Repr: *CT_INSTR_BIT_SHRA*
 
 --- 
 
@@ -260,14 +276,14 @@ In both cases, $x is the destination slot.
 
 ---
 
-#### CT_INSTR_CMPI        `0x80`
-Assembler Repr: `cmpi`
+### cmpi `0x80`
+Engine Repr: *CT_INSTR_CMPI*
 
-#### CT_INSTR_CMPU        `0x81`
-Assembler Repr: `cmpu`
+### cmpu `0x81`
+Engine Repr: *CT_INSTR_CMPU*
 
-#### CT_INSTR_CMPF        `0x82`
-Assembler Repr: `cmpf`
+### cmpf `0x82`
+Engine Repr: *CT_INSTR_CMPF*
 
 ---
 
@@ -280,23 +296,23 @@ To make use of this result, either one of the cmp resolvers should be used which
 
 ---
 
-#### CT_INSTR_EQ          `0x90`
-Assembler Repr: `eq`
+### eq `0x90`
+Engine Repr: *CT_INSTR_EQ*
 
-#### CT_INSTR_NOT_EQ      `0x91`
-Assembler Repr: `neq`
+### neq `0x91`
+Engine Repr: *CT_INSTR_NOT_EQ*
 
-#### CT_INSTR_LESS        `0x92`
-Assembler Repr: `lt`
+### lt `0x92`
+Engine Repr: *CT_INSTR_LESS*
 
-#### CT_INSTR_LESS_EQ     `0x93`
-Assembler Repr: `lteq`
+### lteq `0x93`
+Engine Repr: *CT_INSTR_LESS_EQ*
 
-#### CT_INSTR_GREATER     `0x94`
-Assembler Repr: `gt`
+### gt `0x94`
+Engine Repr: *CT_INSTR_GREATER*
 
-#### CT_INSTR_GREATER_EQ  `0x95`
-Assembler Repr: `gteq`
+### gteq `0x95`
+Engine Repr: *CT_INSTR_GREATER_EQ*
 
 ---
 Turns the cmp flag into a boolean value.
@@ -307,8 +323,9 @@ Where $x now stores the cmp flag represented as a boolean value.
 
 ---
 
-#### CT_INSTR_JMP         `0xA0`
-Assembler Repr: `jmp`
+### jmp `0xA0`
+Engine Repr: *CT_INSTR_JMP*
+
 ```
 jmp imm32
 ```
@@ -316,23 +333,23 @@ Makes an unobjditional jump by changing the program counter. The jump is offset 
 
 ---
 
-#### CT_INSTR_JMP_EQ      `0xA1`
-Assembler Repr: `jmpeq`
+### jmpeq `0xA1`
+Engine Repr: *CT_INSTR_JMP_EQ*
 
-#### CT_INSTR_JMP_NE      `0xA2`
-Assembler Repr: `jmpne`
+### jmpne `0xA2`
+Engine Repr: *CT_INSTR_JMP_NE*
 
-#### CT_INSTR_JMP_GT      `0xA3`
-Assembler Repr: `jmpgt`
+### jmpgt `0xA3`
+Engine Repr: *CT_INSTR_JMP_GT*
 
-#### CT_INSTR_JMP_GE      `0xA4`
-Assembler Repr: `jmpge`
+### jmpge `0xA4`
+Engine Repr: *CT_INSTR_JMP_GE*
 
-#### CT_INSTR_JMP_LT      `0xA5`
-Assembler Repr: `jmplt`
+### jmplt `0xA5`
+Engine Repr: *CT_INSTR_JMP_LT*
 
-#### CT_INSTR_JMP_LE      `0xA6`
-Assembler Repr: `jmple`
+### jmple `0xA6`
+Engine Repr: *CT_INSTR_JMP_LE*
 
 --- 
 
@@ -343,11 +360,11 @@ jmp imm32
 
 ---
 
-#### CT_INSTR_JMP_IF      `0xA7`
-Assembler Repr: `jmpif`
+### jmpif `0xA7`
+Engine Repr: *CT_INSTR_JMP_IF*
 
-#### CT_INSTR_JMP_IFNOT    `0xA8`
-Assembler Repr: `jmpifn`
+### jmpifn `0xA8`
+Engine Repr: *CT_INSTR_JMP_IFNOT*
 
 ---
 
@@ -359,8 +376,8 @@ jmp $x imm32
 ---
 
 
-#### CT_INSTR_CALL        `0xB0`
-Assembler Repr: `call`
+### call `0xB0`
+Engine Repr: *CT_INSTR_CALL*
 
 Call a procedure.
 ```
@@ -377,8 +394,8 @@ Each procedure has its own 256 slots.
 
 --- 
 
-#### CT_INSTR_RETURN      `0xB1`
-Assembler Repr: `ret`
+### ret `0xB1`
+Engine Repr: *CT_INSTR_RETURN*
 
 Return from a procedure to the caller. Implicitly returns 0 back to the caller.
 
@@ -388,8 +405,8 @@ ret
 
 --- 
 
-#### CT_INSTR_RETURN_VAL  `0xB2`
-Assembler Repr: `retval`
+### retval `0xB2`
+Engine Repr: *CT_INSTR_RETURN_VAL*
 
 Return from a procedure while also returning a value to the caller.
 
@@ -403,16 +420,16 @@ Returns whatever is present in $x.
 
 ---
 
-#### CT_INSTR_HOSTCALL    `0xB3`
-Assembler Repr: not defined
+### no assembler name `0xB3`
+Engine Repr: *CT_INSTR_HOSTCALL*
 
 This instruction is declared in the instruction set, but its engine handler is
 not implemented yet. It has no defined operands or behavior.
 
 ---
 
-#### CT_INSTR_OBJ_CREATE  `0xC0`
-Assembler Repr: `objcreate`
+### objcreate `0xC0`
+Engine Repr: *CT_INSTR_OBJ_CREATE*
 
 Allocate a new object of specific size.
 ```
@@ -422,8 +439,8 @@ The slot $y indicates the object size, and $x is the destination slot.
 
 ---
 
-#### CT_INSTR_OBJ_SIZE    `0xC1`
-Assembler Repr: `objsize`
+### objsize `0xC1`
+Engine Repr: *CT_INSTR_OBJ_SIZE*
 
 Get the size of an object.
 ```
@@ -433,8 +450,8 @@ Where $x is the destination slot and $y is the object.
 
 ---
 
-#### CT_INSTR_OBJ_GET     `0xC2`
-Assembler Repr: `objget`
+### objget `0xC2`
+Engine Repr: *CT_INSTR_OBJ_GET*
 
 Get an atom from an object.
 ```
@@ -444,8 +461,8 @@ Where $x is the destination slot, $y is the object, $z is the index to be access
 
 ---
 
-#### CT_INSTR_OBJ_SET     `0xC3`
-Assembler Repr: `objset`
+### objset `0xC3`
+Engine Repr: *CT_INSTR_OBJ_SET*
 
 Set an atom in an object.
 ```
@@ -455,8 +472,8 @@ Where $x is the object, $y is the index, $z is the atom to be stored.
 
 ---
 
-#### CT_INSTR_OBJ_GET_BYTE `0xC4`
-Assembler Repr: `objgetbyte`
+### objgetbyte `0xC4`
+Engine Repr: *CT_INSTR_OBJ_GET_BYTE*
 
 Read a byte from an object.
 ```
@@ -466,8 +483,8 @@ Where $x is the destination slot, $y is the object, and $z is the byte index.
 
 ---
 
-#### CT_INSTR_OBJ_SET_BYTE `0xC5`
-Assembler Repr: `objsetbyte`
+### objsetbyte `0xC5`
+Engine Repr: *CT_INSTR_OBJ_SET_BYTE*
 
 Write a byte to an object.
 ```
@@ -477,8 +494,8 @@ Where $x is the object, $y is the byte index, and $z is the byte value.
 
 ---
 
-#### CT_INSTR_OBJ_COPY    `0xC6`
-Assembler Repr: `objcopy`
+### objcopy `0xC6`
+Engine Repr: *CT_INSTR_OBJ_COPY*
 
 Create a shallow copy of an object.
 ```

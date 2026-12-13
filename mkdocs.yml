@@ -3,6 +3,11 @@ site_description: A cute little language, compiler and runtime
 repo_url: https://github.com/snowmanrc/cute-lang
 repo_name: cute-lang
 
+markdown_extensions:
+  - pymdownx.highlight:
+      use_pygments: true
+  - pymdownx.superfences
+
 theme:
   name: material
   features:
@@ -15,7 +20,7 @@ theme:
     - content.code.copy
     - toc.follow
   font:
-    text: Open Sans
+    text: Nunito
     code: Fira Code
   palette:
     - scheme: slate
@@ -34,14 +39,14 @@ theme:
   
 nav:
   - Home: index.md
-  - Language: 
+  - "──── Language": 
     - Intro: language-intro.md
-  - Engine:
+  - "──── Engine":
       - Overview: engine-overview.md
       - Instruction Set: engine-instructions.md
       - Image Format: engine-image.md
-  - Compiler: 
+  - "──── Compiler": 
     - Intro: compiler-intro.md
-  - Development:
+  - "──── Development":
       - Records: development-records.md
       - Todo: development-todo.md

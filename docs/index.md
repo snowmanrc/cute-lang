@@ -8,6 +8,7 @@
 ### Defintions
 
 The `Cute` project defines and implements:
+
 1. *Language Spec*: How the language works and what should be expected. How `.ct` files should be arranged.
 2. *Instruction Set*: The low level and feature-ful instruction set
 3. *Image*: `.cute` file which contains the instructions and other details about the program.

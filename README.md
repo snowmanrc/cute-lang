@@ -1,25 +1,13 @@
 
 <h1 align="center">Cute (,,>﹏<,,)</h1>
 
-`Cute` is a cute little language that I am working on.
+A cute little statically typed, register-based, garbage-collected language that compiles to its own instruction set and runs on its own runtime.
 
-`Cute` is a little statically typed, register based and garbage collected programming language that gets compiled to its own instruction set which is executed by a runtime.
+**[Read the docs →](https://snowmanrc.github.io/cute-lang/)**
 
-### Sample
-
-Make a `demo.ct` file in your project. Write the following code in it.
+## Quick look
 
 ```c
-
-func exit(code: int) {
-	__builtin__ instr halt code
-}
-
-func print(x: int) {
-	__builtin__ out int x
-	return
-}
-
 func factorial(x: int) -> int {
 	if x > 0 {
 		return x * factorial(x - 1)
@@ -27,25 +15,17 @@ func factorial(x: int) -> int {
 	return 1
 }
 
-func main() { 
-	let z: int = 5
-	let f: int = factorial(z)
-	print(f)
-	exit(0)
+func main() {
+	print(factorial(5))
 }
 ```
 
-Then compile the file using:
-```bash
+```
 python -m Compiler demo.ct
-```
-
-This will output a `demo.cute` file. Simply run that file using the runtime.
-```bash
 cute demo.cute
-# output: [ int 120 ]
 ```
 
-### Documentation
+## Learn more
 
-More detailed description is given in `docs/` 
+- [Getting started](https://snowmanrc.github.io/cute-lang/)
+- [Language reference](https://snowmanrc.github.io/cute-lang/)
