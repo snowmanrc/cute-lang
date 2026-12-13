@@ -5,7 +5,7 @@ build/**
 .cache/
 __pycache__/**
 **/__pycache__/**
-dev/
+/dev/
 **.vsix
 .venv
 site/

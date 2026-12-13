@@ -11,7 +11,7 @@ markdown_extensions:
 theme:
   name: material
   features:
-    - navigation.sections
+    - navigation.tabs
     - navigation.expand
     - navigation.footer
     - navigation.top
@@ -38,15 +38,16 @@ theme:
     
   
 nav:
-  - Home: index.md
-  - "──── Language": 
-    - Intro: language-intro.md
-  - "──── Engine":
-      - Overview: engine-overview.md
-      - Instruction Set: engine-instructions.md
-      - Image Format: engine-image.md
-  - "──── Compiler": 
-    - Intro: compiler-intro.md
-  - "──── Development":
-      - Records: development-records.md
-      - Todo: development-todo.md
+  - Home: 
+    - Overview: home/overview.md
+  - Language:
+    - Overview: language/overview.md
+  - Engine:
+      - Overview: engine/overview.md
+      - Instruction Set: engine/instructions.md
+      - Image Format: engine/image.md
+  - Compiler:
+      - Overview: compiler/overview.md
+  - Development:
+      - Records: dev/records.md
+      - Todo: dev/todo.md
