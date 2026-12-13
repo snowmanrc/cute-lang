@@ -8,7 +8,6 @@ class KeywordType(Enum):
 	Return = "return"
 	Let = "let"
 	Struct = "struct"
-	Impl = "impl"
 	BoolTrue = "true"
 	BoolFalse = "false"
 	While = "while"

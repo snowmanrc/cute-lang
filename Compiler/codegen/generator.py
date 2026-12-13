@@ -409,6 +409,3 @@ class CodeGenerator(NodeVisitor):
 	def _visitStruct(self, node: Node.Struct):
 		return super()._visitStruct(node)
 
-
-	def _visitStructImpl(self, node: Node.StructImpl):
-		return super()._visitStructImpl(node)

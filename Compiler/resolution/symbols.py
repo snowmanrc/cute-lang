@@ -65,7 +65,6 @@ class Struct(Symbol):
 	name: str = field(default_factory=str)
 	primitive: bool = False
 	fields: dict[str, Variable] = field(default_factory=dict)
-	methods: dict[str, Function] = field(default_factory=dict)
 
 	def __hash__(self) -> int:
 		return id(self)

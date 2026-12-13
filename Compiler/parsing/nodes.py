@@ -64,14 +64,6 @@ class Node:
 		symbol: Optional[sym.Struct] = None
 
 
-	@dataclass
-	class StructImpl(Artifact):
-		"Represents a Struct implementation"
-		name: str
-		methods: list["Node.Function"]
-		symbol: Optional[sym.Struct] = None
-
-
 	class Statement(NodeBase):
 		pass
 
@@ -242,6 +234,3 @@ class NodeVisitor(ABC):
 	def _visitStruct(self, node: Node.Struct) -> NodeBase:
 		pass
 
-	@abstractmethod
-	def _visitStructImpl(self, node: Node.StructImpl) -> NodeBase:
-		pass

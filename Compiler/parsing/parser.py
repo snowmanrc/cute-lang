@@ -34,11 +34,6 @@ class Parser:
                 nodes.append(self._parseStruct())
                 continue
 
-            if self._tokens.expectKeyword(KeywordType.Impl):
-                self._tokens.backtrack()
-                nodes.append(self._parseImpl())
-                continue
-
             if self._tokens.expectSymbol(SymbolType.At):
                 self._tokens.backtrack()
                 nodes.append(self._parseCompilerDirective())
@@ -370,29 +365,6 @@ class Parser:
                 break
 
         return Node.Struct(name, False, fields)
-
-
-    def _parseImpl(self) -> Node.StructImpl:
-        """Parse Struct implementation blocks."""
-		
-        if self._tokens.expectKeyword(KeywordType.Impl) is None:
-            raise ValueError("Expected keyword Impl")
-
-        name_token = self._tokens.expectToken(TokenType.Word)
-        if name_token is None:
-            raise ValueError("Expected implementation name")
-        name = name_token.extract(str)
-
-        if self._tokens.expectSymbol(SymbolType.LBrace) is None:
-            raise ValueError("Expected left brace")
-
-        methods = []
-        while not self._tokens.expectSymbol(SymbolType.RBrace):
-            self._eatStmtEnders()
-            methods.append(self._parseFunc())
-            self._eatStmtEnders()
-
-        return Node.StructImpl(name, methods)
 
 
     def _parseCompilerDirective(self) -> Node.CompilerDirective:

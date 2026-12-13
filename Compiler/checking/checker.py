@@ -397,18 +397,3 @@ class TypeChecker(NodeVisitor):
 
 		return node
 
-
-	def _visitStructImpl(self, node: Node.StructImpl):
-		struct = node.symbol
-
-		if struct is None:
-			struct_sym = self.current_symtable.recursive_get(node.name, default=None)
-			if not isinstance(struct_sym, sym.Struct):
-				raise ValueError(f"Struct not found so can not be implemented: {node.name}")
-			struct = struct_sym
-			node.symbol = struct
-
-		for index, method in enumerate(node.methods):
-			node.methods[index] = self._visit(method)
-
-		return node

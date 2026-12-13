@@ -221,22 +221,3 @@ class Resolver(NodeVisitor):
 
 		return node
 
-
-	def _visitStructImpl(self, node: Node.StructImpl):
-
-		Struct_symbol = self.current_symtable.recursive_get(node.name, default=None)
-		if Struct_symbol is None:
-			raise ValueError(f"Struct not found so can not be implemented: {node.name}")
-
-		if not isinstance(Struct_symbol, sym.Struct):
-			raise TypeError(f"{node.name} is not a Struct and cannot be implemented")
-
-		node.symbol = Struct_symbol
-
-		for method in node.methods:
-			# we also need to make sure here that any method name is not a field name
-			self._visit(method)
-			assert method.symbol
-			Struct_symbol.methods[method.symbol.name] = method.symbol
-
-		return node
