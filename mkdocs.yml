@@ -24,14 +24,14 @@ theme:
     code: Fira Code
   palette:
     - scheme: slate
-      primary: black
+      primary: red
       accent: red
       toggle:
         icon: material/weather-sunny
         name: Switch to light mode
     - scheme: default
-      primary: white
-      accent: blue
+      primary: red
+      accent: red
       toggle:
         icon: material/weather-night
         name: Switch to dark mode
