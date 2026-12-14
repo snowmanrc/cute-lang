@@ -84,17 +84,6 @@ const uint8_t*
 ct_ctx_read_data(CtContext* ctx, uint32_t index);
 
 
-// check whether the context can be ran
-static inline bool
-ct_ctx_is_running(CtContext* ctx) {
-	if (ct_thread_error.raised) {
-		ctx->running = false;
-		ctx->exit_code = 1;
-		return false;
-	};
-	return true;
-}
-
 // Store an atom at a specified slot in the CURRENT call frame.
 static inline void
 ct_ctx_store_atom(CtContext* ctx, uint8_t slot, CtAtom atom, CtAtomType type) {

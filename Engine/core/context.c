@@ -185,7 +185,7 @@ ct_ctx_return_procedure(CtContext* ctx, CtAtom returned_atom, CtAtomType returne
 
 	if (ctx->current_frame == NULL) {
 		ctx->running = false;
-		ctx->exit_code = returned_atom.as_uint;
+		ctx->exit_code = 0;
 		return;
 	}
 	
