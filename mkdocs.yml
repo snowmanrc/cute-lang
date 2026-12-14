@@ -1,5 +1,6 @@
-site_name: Cute Lang
+site_name: Cute Lang (,,>_<,,)
 site_description: A cute little language, compiler and runtime
+site_url: https://snowmanrc.github.io/cute-lang/
 repo_url: https://github.com/snowmanrc/cute-lang
 repo_name: cute-lang
 
@@ -13,6 +14,7 @@ theme:
   features:
     - navigation.tabs
     - navigation.expand
+    - navigation.sections
     - navigation.footer
     - navigation.top
     - navigation.instant
@@ -20,23 +22,17 @@ theme:
     - content.code.copy
     - toc.follow
   font:
-    text: Nunito
+    text: Inter
     code: Fira Code
   palette:
-    - scheme: slate
-      primary: red
-      accent: red
-      toggle:
-        icon: material/weather-sunny
-        name: Switch to light mode
-    - scheme: default
-      primary: red
-      accent: red
-      toggle:
-        icon: material/weather-night
-        name: Switch to dark mode
-    
-  
+    scheme: slate
+    primary: custom
+    accent: custom
+  icon:
+    logo: material/star
+extra_css:
+  - stylesheets/cute.css
+
 nav:
   - Home: index.md
   - Language:

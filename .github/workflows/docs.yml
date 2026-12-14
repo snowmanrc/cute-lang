@@ -5,6 +5,7 @@ on:
     paths:
       - docs/**
       - mkdocs.yml
+      - requirements.txt
       - .github/workflows/docs.yml
 permissions:
   contents: read
