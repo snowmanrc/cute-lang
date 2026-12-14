@@ -86,7 +86,7 @@ _ct_load_bytes(CtInstrSize* instrs, uint64_t* ip, uint32_t n, void* dest) {
 static inline void
 _ct_inc_atom(CtContext* ctx, uint8_t slot) {	
 	if (ctx->current_frame->file.types[slot] == CT_ATOM_OBJECT) {
-		ct_obj_dec_ref(&ctx->objects, ctx->current_frame->file.atoms[slot].as_object);
+		ct_obj_dec_ref(ctx->objects, ctx->current_frame->file.atoms[slot].as_object);
 		ctx->current_frame->object_field_count--;
 		ctx->current_frame->file.types[slot] = CT_ATOM_PRIMITIVE;
 	}
@@ -97,7 +97,7 @@ _ct_inc_atom(CtContext* ctx, uint8_t slot) {
 static inline void
 _ct_dec_atom(CtContext* ctx, uint8_t slot) {	
 	if (ctx->current_frame->file.types[slot] == CT_ATOM_OBJECT) {
-		ct_obj_dec_ref(&ctx->objects, ctx->current_frame->file.atoms[slot].as_object);
+		ct_obj_dec_ref(ctx->objects, ctx->current_frame->file.atoms[slot].as_object);
 		ctx->current_frame->object_field_count--;
 		ctx->current_frame->file.types[slot] = CT_ATOM_PRIMITIVE;
 	};
@@ -613,7 +613,7 @@ HANDLER_OBJ_CREATE:
 	r1 = instrs[ctx->ip++];
 	r2 = instrs[ctx->ip++];
 	ct_ctx_load_atom(ctx, r2, &a1, &t1);
-	a2.as_object = (CtObject*) ct_obj_create(&ctx->objects, a1.as_uint);
+	a2.as_object = (CtObject*) ct_obj_create(ctx->objects, a1.as_uint);
 	ct_ctx_store_atom(ctx, r1, a2, CT_ATOM_OBJECT);
 	NEXT();
 
@@ -632,7 +632,7 @@ HANDLER_OBJ_GET:
 	ct_ctx_load_atom(ctx, r2, &a1, &t1);
 	ct_ctx_load_atom(ctx, r3, &a2, &t2);
 	CT_CHECK_IF_OBJECT(t1);
-	typed_atom = ct_obj_get(&ctx->objects, a1.as_object, a2.as_uint);
+	typed_atom = ct_obj_get(ctx->objects, a1.as_object, a2.as_uint);
 	ct_ctx_store_atom(ctx, r1, typed_atom.atom, typed_atom.type);
 	NEXT();
 
@@ -644,7 +644,7 @@ HANDLER_OBJ_SET:
 	ct_ctx_load_atom(ctx, r2, &a2, &t2);
 	ct_ctx_load_atom(ctx, r3, &a3, &t3);
 	CT_CHECK_IF_OBJECT(t1);
-	ct_obj_set(&ctx->objects, a1.as_object, a2.as_uint, (CtTypedAtom){t3, a3});
+	ct_obj_set(ctx->objects, a1.as_object, a2.as_uint, (CtTypedAtom){t3, a3});
 	NEXT();
 
 HANDLER_OBJ_GET_BYTE:
@@ -654,7 +654,7 @@ HANDLER_OBJ_GET_BYTE:
 	ct_ctx_load_atom(ctx, r2, &a1, &t1);
 	ct_ctx_load_atom(ctx, r3, &a2, &t2);
 	CT_CHECK_IF_OBJECT(t1);
-	ct_ctx_store_atom(ctx, r1, (CtAtom){.as_uint=ct_obj_get_byte(&ctx->objects, a1.as_object, a2.as_uint)}, CT_ATOM_PRIMITIVE);
+	ct_ctx_store_atom(ctx, r1, (CtAtom){.as_uint=ct_obj_get_byte(ctx->objects, a1.as_object, a2.as_uint)}, CT_ATOM_PRIMITIVE);
 	NEXT();
 
 HANDLER_OBJ_SET_BYTE:
@@ -665,7 +665,7 @@ HANDLER_OBJ_SET_BYTE:
 	ct_ctx_load_atom(ctx, r2, &a2, &t2);
 	ct_ctx_load_atom(ctx, r3, &a3, &t3);
 	CT_CHECK_IF_OBJECT(t1);
-	ct_obj_set_byte(&ctx->objects, a1.as_object, a2.as_uint, a3.as_uint);
+	ct_obj_set_byte(ctx->objects, a1.as_object, a2.as_uint, a3.as_uint);
 	NEXT();
 
 HANDLER_OBJ_COPY:
@@ -673,7 +673,7 @@ HANDLER_OBJ_COPY:
 	r2 = instrs[ctx->ip++];
 	ct_ctx_load_atom(ctx, r2, &a2, &t2);
 	CT_CHECK_IF_OBJECT(t2);
-	a1.as_object = (CtObject*) ct_obj_copy(&ctx->objects, a2.as_object);
+	a1.as_object = (CtObject*) ct_obj_copy(ctx->objects, a2.as_object);
 	ct_ctx_store_atom(ctx, r1, a1, CT_ATOM_OBJECT);
 	NEXT();
 

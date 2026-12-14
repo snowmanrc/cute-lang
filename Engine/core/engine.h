@@ -7,6 +7,7 @@
 
 #include "common/error.h"
 #include "core/context.h"
+#include "objects/object.h"
 
 
 typedef struct {
@@ -14,6 +15,7 @@ typedef struct {
 	char**              argv;
 	CtImage             image;
 	CtError             error;
+	CtObjectManager     object_mgr;
 	bool                is_image_loaded;
 	bool                has_error;
 	uint8_t             exit_code;

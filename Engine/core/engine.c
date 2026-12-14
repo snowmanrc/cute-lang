@@ -35,6 +35,7 @@ ct_engine_init(CtEngine* engine, int argc, char** argv) {
 	}
 
 	ct_engine_load(engine, argv[1]);
+	ct_obj_init_mgr(&engine->object_mgr);
 }
 
 
@@ -134,7 +135,7 @@ ct_engine_run_context(CtEngine* engine, CtContext* ctx) {
 void
 ct_engine_run(CtEngine* engine) {
 
-	CtContext* ctx = ct_ctx_new(&engine->image, 0);
+	CtContext* ctx = ct_ctx_new(&engine->image, &engine->object_mgr, 0);
 	
 	ct_engine_run_context(engine, ctx);
 

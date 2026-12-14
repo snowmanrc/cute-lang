@@ -46,8 +46,8 @@ typedef struct {
 
 // context specifies the state of execution. 
 struct CtContext {
-	const CtImage*          image; // the image that this context refers to
-	CtObjectManager         objects; // object manager for this specific context
+	CtImage*                image; // the image that this context refers to
+	CtObjectManager*        objects; // object manager for this specific context
 	CtCallStack             callstack; // the callstack for procedures for this context
 	CtCallFrame*            current_frame; // the current call frame, refers to the procedure currently being executed
 	uint64_t                ip; // instruction pointer
@@ -61,7 +61,7 @@ typedef struct CtContext CtContext;
 
 // Create a new context. Requires the image to be ran and the starting procedure.
 CtContext*
-ct_ctx_new(const CtImage* const img, uint32_t procedure_id);
+ct_ctx_new(CtImage* img, CtObjectManager* mgr, uint32_t procedure_id);
 
 // Free the context and its resources.
 void
@@ -100,7 +100,7 @@ static inline void
 ct_ctx_store_atom(CtContext* ctx, uint8_t slot, CtAtom atom, CtAtomType type) {
 
 	if (ctx->current_frame->file.types[slot] == CT_ATOM_OBJECT) {
-		ct_obj_dec_ref(&ctx->objects, ctx->current_frame->file.atoms[slot].as_object);
+		ct_obj_dec_ref(ctx->objects, ctx->current_frame->file.atoms[slot].as_object);
 		ctx->current_frame->object_field_count--;
 	};
 
@@ -108,7 +108,7 @@ ct_ctx_store_atom(CtContext* ctx, uint8_t slot, CtAtom atom, CtAtomType type) {
 	ctx->current_frame->file.types[slot] = type;
 
 	if (type == CT_ATOM_OBJECT) {
-		ct_obj_inc_ref(&ctx->objects, atom.as_object);
+		ct_obj_inc_ref(ctx->objects, atom.as_object);
 		ctx->current_frame->object_field_count++;
 	};
 };
@@ -125,7 +125,7 @@ static inline void
 ct_ctx_move_atom(CtContext* ctx, uint8_t src_slot, uint8_t dest_slot) {
 
 	if (ctx->current_frame->file.types[dest_slot] == CT_ATOM_OBJECT) {
-		ct_obj_dec_ref(&ctx->objects, ctx->current_frame->file.atoms[dest_slot].as_object);
+		ct_obj_dec_ref(ctx->objects, ctx->current_frame->file.atoms[dest_slot].as_object);
 		ctx->current_frame->object_field_count--;
 	};
 
@@ -133,7 +133,7 @@ ct_ctx_move_atom(CtContext* ctx, uint8_t src_slot, uint8_t dest_slot) {
 	ctx->current_frame->file.types[dest_slot] = ctx->current_frame->file.types[src_slot];
 
 	if (ctx->current_frame->file.types[src_slot] == CT_ATOM_OBJECT) {
-		ct_obj_inc_ref(&ctx->objects, ctx->current_frame->file.atoms[src_slot].as_object);
+		ct_obj_inc_ref(ctx->objects, ctx->current_frame->file.atoms[src_slot].as_object);
 		ctx->current_frame->object_field_count++;
 	};
 };
