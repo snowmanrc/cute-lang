@@ -1,8 +1,4 @@
-from Compiler.orchestration import Orchestrator
-
-def main():
-	o = Orchestrator()
-	o.run()
+from Compiler.orchestration.main import main
 
 if __name__ == "__main__":
 	main()
