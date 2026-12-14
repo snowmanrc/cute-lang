@@ -38,8 +38,7 @@ theme:
     
   
 nav:
-  - Home: 
-    - Overview: home/overview.md
+  - Home: index.md
   - Language:
     - Overview: language/overview.md
   - Engine:
