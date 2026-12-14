@@ -22,6 +22,6 @@ func main() {
 ```
 
 ```sh
-python -m Compiler demo.ct
+cutelang Compiler demo.ct
 cute demo.cute
 ```
