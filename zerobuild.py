@@ -15,7 +15,7 @@ build = Build()
 
 build.compiler = "gcc"
 build.directory = ".build"
-build.arguments = Flags.gcc.Wall, Flags.gcc.Wextra, Flags.gcc.g
+build.arguments = Flags.gcc.Wall, Flags.gcc.Wextra, Flags.gcc.g, Flags.gcc.fsanitize_address
 build.export_compile_commands = True
 
 
