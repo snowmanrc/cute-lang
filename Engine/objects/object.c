@@ -12,114 +12,69 @@
 #include "utils/utils.h"
 
 
-// Push a bucket to the empty stack. The bucket must be empty
+static inline CtAtom*
+_ct_obj_data(CtObject* obj) {
+	return (CtAtom*) ((uint8_t*)obj + sizeof(CtObject));
+}
+
+static inline CtAtomTypeSize*
+_ct_obj_type(CtObject* obj) {
+	return (CtAtomTypeSize*) ((uint8_t*)obj + sizeof(CtObject) + sizeof(CtAtom) * obj->size);
+}
+
+
+// Push an object pointer
 static inline void
-ct_obj_mgr_push_empty_bucket(CtObjectManager* mgr, CtObjectBucket* bucket) {
-	bucket->next_bucket = NULL;
-	bucket->next_bucket = mgr->empty_buckets_stack;
-	mgr->empty_buckets_stack = bucket;
-}
-
-
-// Pop a bucket from the empty bucket stack.
-static inline CtObjectBucket*
-ct_obj_mgr_pop_empty_bucket(CtObjectManager* mgr) {
-	CtObjectBucket* bucket = mgr->empty_buckets_stack;
-	if (bucket == NULL) return NULL;
-	mgr->empty_buckets_stack = mgr->empty_buckets_stack->next_bucket;
-	return bucket;
-}
-
-
-// Create a new bucket
-static inline CtObjectBucket*
-ct_obj_mgr_new_bucket(CtObjectManager* mgr) {
-
-	CtObjectBucket* bucket = malloc(sizeof(CtObjectBucket));
-
-	if (mgr->bucket_count >= mgr->bucket_list_cap) {
-		mgr->buckets_list = (CtObjectBucket**) realloc(mgr->buckets_list, mgr->bucket_list_cap * 2);
-		mgr->bucket_list_cap *= 2;
+_ct_obj_push_object(CtObjectManager* mgr, CtObject* obj) {
+	if (mgr->store_size >= mgr->store_cap) {
+		printf("new cap: %u\n", mgr->store_cap * 2);
+		mgr->objects_store = realloc(mgr->objects_store, sizeof(CtObject*) * mgr->store_cap * 2);
+		mgr->store_cap *= 2;
 	}
-
-	bucket->id = mgr->bucket_count;
-	bucket->bitmask = 0;
-	memset(bucket->objects, 0, sizeof(bucket->objects));
-
-	mgr->buckets_list[mgr->bucket_count++] = bucket;
-
-	CT_LOG("objects", "New bucket (%u) [%p] created.\n", bucket->id, bucket);
-
-	return bucket;
+	mgr->objects_store[mgr->store_size++] = obj;
 }
+
 
 void
 ct_obj_init_mgr(CtObjectManager* mgr) {
-	mgr->bucket_count = 0;
-	mgr->bucket_list_cap = 8;
-	mgr->buckets_list = malloc(sizeof(CtObjectBucket*) * 8);
-	mgr->empty_buckets_stack = NULL;
-
+	mgr->objects_store = malloc(sizeof(CtObject*) * 16);
+	mgr->store_size = 0;
+	mgr->store_cap = 16;
 	CT_LOG("objects", "Initialized object manager.\n");
 }
 
 // End the Object manager and all its resources.
 void
 ct_obj_end_mgr(CtObjectManager* mgr) {
-	// todoo
+	if (mgr->objects_store != NULL) {
+		free(mgr->objects_store);
+	}
 }
 
 // Allocate a new object.
 CtObject*
 ct_obj_create(CtObjectManager* mgr, uint32_t size) {
 
-	CtObjectBucket* assigned_bucket = NULL;
+	CtObject* obj = (CtObject*) malloc(sizeof(CtObject) + sizeof(CtAtom) * size + sizeof(CtAtomTypeSize) * size);
 
-	assigned_bucket = ct_obj_mgr_pop_empty_bucket(mgr);
-
-	if (assigned_bucket == NULL) {
-		assigned_bucket = ct_obj_mgr_new_bucket(mgr);
-	}
-
-	uint32_t assigned_obj_slot = 0;
-
-	// Looking for a valid index to assign the Object to in the bucket
-	for (uint32_t j = 0; j < sizeof(assigned_bucket->objects)/sizeof(assigned_bucket->objects[0]); j++) {
-
-		if (ct_utils_is_bit_set(assigned_bucket->bitmask, j)) {
-			continue;
-		}
-
-		assigned_obj_slot = j;
-
-		ct_utils_set_bit(&assigned_bucket->bitmask, j);
-
-		if (assigned_bucket->bitmask == 0xFFFFFFFFFFFFFFFF) {
-			CT_LOG("objects", "Bucket (%u) [%p] is full, so did not push to empty buckets stack.\n", assigned_bucket->id, assigned_bucket);
-		} else {
-			CT_LOG("objects", "Bucket (%u) [%p] is not full, so pushed to empty buckets stack.\n", assigned_bucket->id, assigned_bucket);
-			ct_obj_mgr_push_empty_bucket(mgr, assigned_bucket);
-		}
-
-		break;
-	};
-
-	CtAtom* atoms = malloc(sizeof(CtAtom) * size);
-	CtAtomTypeSize* types = malloc(sizeof(CtAtomTypeSize) * size);
-
-	CtObject* obj = &assigned_bucket->objects[assigned_obj_slot];
-
-	*obj = (CtObject) {
-		.mgr = mgr,
-		.bucket = assigned_bucket,
-		.id = assigned_obj_slot,
-		.ref_count = 0,
+	CtObject header = (CtObject) {
 		.size = size,
-		.atoms = atoms,
-		.types = types
+		.flag = 0,
+		.subobjmask = 0,
 	};
 
-	CT_LOG("objects", "Object (%u.%u) [%p] allocated. size = %u atoms.\n", obj->bucket->id, obj->id, obj, obj->size);
+	memcpy(obj, &header, sizeof(header));
+	memset(_ct_obj_data(obj), 0, sizeof(CtAtom) * size);
+	memset(_ct_obj_type(obj), 0, sizeof(CtAtomTypeSize) * size);
+
+	_ct_obj_push_object(mgr, obj);
+
+	for (int i = 0; i < mgr->store_size; i++) {
+		printf("%p : ", mgr->objects_store[i]);
+	}
+	printf("\n");
+
+	CT_LOG("objects", "Object [%p] allocated. size = %u atoms.\n", obj, obj->size);
 
 	return obj;
 }
@@ -128,19 +83,22 @@ ct_obj_create(CtObjectManager* mgr, uint32_t size) {
 void
 ct_obj_delete(CtObjectManager* mgr, CtObject* obj) {
 
-	CtObjectBucket* bucket = obj->bucket;
+	int j = 0;
+	while (j < mgr->store_size) {
+		if (mgr->objects_store[j] == obj) break;
+		j++;
+	}
+	
+	free(obj);
+	
+	while (j + 1 < mgr->store_size) {
+		mgr->objects_store[j] = mgr->objects_store[j + 1];
+		j++;
+	}
 
-	// the reason we check for whether the bucket is full or not is that if it was not full, it would already be in the empty stack
-	if (bucket->bitmask == ~(0ULL)) {
-		ct_obj_mgr_push_empty_bucket(mgr, bucket);
-	};
+	mgr->store_size--;
 
-	ct_utils_clear_bit(&bucket->bitmask, obj->id);
-
-	CT_LOG("objects", "Object (%u.%u) [%p] unallocated.\n", obj->bucket->id, obj->id, obj);
-
-	free(obj->atoms);
-	free(obj->types);
+	CT_LOG("objects", "Object [%p] unallocated.\n", obj);
 }
 
 // Get an atom in the container.
@@ -157,7 +115,7 @@ ct_obj_get(CtObjectManager* manager, CtObject* obj, uint32_t index) {
 		return (CtTypedAtom){CT_ATOM_PRIMITIVE, (CtAtom){0}};
 	}
 
-	return (CtTypedAtom){obj->types[index], obj->atoms[index]};
+	return (CtTypedAtom){_ct_obj_type(obj)[index], _ct_obj_data(obj)[index]};
 }
 
 // Set an atom in the container.
@@ -174,16 +132,12 @@ ct_obj_set(CtObjectManager* manager, CtObject* obj, uint32_t index, CtTypedAtom 
 		return;
 	}
 
-	if (obj->types[index] == CT_ATOM_OBJECT) {
-		ct_obj_inc_ref(manager, obj->atoms[index].as_object);
+	if (_ct_obj_type(obj) == CT_ATOM_PRIMITIVE && atom.type == CT_ATOM_OBJECT) {
+		obj->subobjmask++; // todoo: replace with bit set
 	}
 
-	obj->atoms[index] = atom.atom;
-	obj->types[index] = atom.type;
-
-	if (obj->types[index] == CT_ATOM_OBJECT) {
-		ct_obj_dec_ref(manager, obj->atoms[index].as_object);
-	}
+	_ct_obj_data(obj)[index] = atom.atom;
+	_ct_obj_type(obj)[index] = atom.type;
 }
 
 // Get a byte in the container.
@@ -200,7 +154,7 @@ ct_obj_get_byte(CtObjectManager* manager, CtObject* obj, uint32_t index) {
 		return 0;
 	}
 
-	return ((uint8_t*)obj->atoms)[index];
+	return ((uint8_t*)_ct_obj_data(obj))[index];
 }
 
 // Set a byte in the container.
@@ -217,8 +171,8 @@ ct_obj_set_byte(CtObjectManager* manager, CtObject* obj, uint32_t index, uint8_t
 		return;
 	}
 
-	((uint8_t*)obj->atoms)[index] = byte;
-	obj->types[index/sizeof(CtAtom)] = CT_ATOM_PRIMITIVE;
+	((uint8_t*)_ct_obj_data(obj))[index] = byte;
+	_ct_obj_type(obj)[index/sizeof(CtAtom)] = CT_ATOM_PRIMITIVE;
 	// object might be overwritten here
 }
 
@@ -226,8 +180,8 @@ ct_obj_set_byte(CtObjectManager* manager, CtObject* obj, uint32_t index, uint8_t
 CtObject*
 ct_obj_copy(CtObjectManager* manager, CtObject* obj) {
 	CtObject* copy = ct_obj_create(manager, obj->size);
-	memcpy(copy->atoms, obj->atoms, obj->size * sizeof(CtAtom));
-	memcpy(copy->types, obj->types, obj->size * sizeof(CtAtomTypeSize));
-	CT_LOG("objects", "Object (%u.%u) copied from Object (%u.%u)\n", copy->bucket->id, copy->id, obj->bucket->id, obj->id);
+	memcpy(_ct_obj_data(copy), _ct_obj_data(obj), obj->size * sizeof(CtAtom));
+	memcpy(_ct_obj_type(copy), _ct_obj_type(obj), obj->size * sizeof(CtAtomTypeSize));
+	// CT_LOG("objects", "Object (%u.%u) copied from Object (%u.%u)\n", copy->bucket->id, copy->id, obj->bucket->id, obj->id);
 	return copy;
 }

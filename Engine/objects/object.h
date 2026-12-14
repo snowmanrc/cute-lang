@@ -8,43 +8,25 @@
 #include "common/error.h"
 
 
-
 struct CtObject;
 typedef struct CtObject CtObject;
-
-struct CtObjectBucket;
-typedef struct CtObjectBucket CtObjectBucket;
 
 struct CtObjectManager;
 typedef struct CtObjectManager CtObjectManager;
 
 
 struct CtObject {
-	CtObjectManager*        mgr;
-	CtObjectBucket*         bucket;
-	uint32_t                id;
-	uint32_t                ref_count;
-	uint32_t                size;
-	CtAtom*                 atoms;
-	CtAtomTypeSize*         types;
+	const uint32_t          size;
+	uint16_t                flag;
+	uint16_t                subobjmask;
 }; 
 
 
-struct CtObjectBucket {
-	uint32_t                id;
-	uint64_t                bitmask;
-	CtObject                objects[64];
-	CtObjectBucket*         next_bucket;
-};
-
-
 struct CtObjectManager {
-	uint32_t            bucket_count;
-	uint32_t            bucket_list_cap;
-	CtObjectBucket**    buckets_list;
-	CtObjectBucket*     empty_buckets_stack;
+	CtObject**              objects_store;
+	uint32_t                store_size;
+	uint32_t                store_cap;
 };
-
 
 
 // Startup the object manager.
@@ -83,19 +65,20 @@ ct_obj_set_byte(CtObjectManager* manager, CtObject* obj, uint32_t index, uint8_t
 CtObject*
 ct_obj_copy(CtObjectManager* manager, CtObject* obj);
 
+
 // Increase the refcount of the object.
 static inline void
 ct_obj_inc_ref(CtObjectManager* mgr, CtObject* obj) {
-	obj->ref_count++;
-	CT_LOG("objects", "Object (%u.%u) [%p] referenced. References: %u\n", obj->bucket->id, obj->id, obj, obj->ref_count);
+	obj->subobjmask++;
+	// CT_LOG("objects", "Object (%u.%u) [%p] referenced. References: %u\n", obj->bucket->id, obj->id, obj, obj->subobjmask);
 }
 
 // Decrease the ref count of an object. Returns true if the object is deleted.
 static inline bool
 ct_obj_dec_ref(CtObjectManager* mgr, CtObject* obj) {
-	obj->ref_count--;
-	CT_LOG("objects", "Object (%u.%u) [%p] dereferenced. References: %u\n", obj->bucket->id, obj->id, obj, obj->ref_count);
-	if (obj->ref_count == 0) {
+	obj->subobjmask--;
+	// CT_LOG("objects", "Object (%u.%u) [%p] dereferenced. References: %u\n", obj->bucket->id, obj->id, obj, obj->subobjmask);
+	if (obj->subobjmask == 0) {
 		ct_obj_delete(mgr, obj);
 		return true;
 	}

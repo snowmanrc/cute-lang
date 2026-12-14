@@ -68,14 +68,12 @@ CtContext*
 ct_ctx_new(const CtImage* img,  uint32_t procedure_id) {
 	CtContext* ctx = (CtContext*) malloc(sizeof(CtContext));
 	
-	CtObjectManager mgr;
-
 	*ctx = (CtContext) {
 		.image = img,
 		.running = true
 	};
 
-	ct_obj_init_mgr(&mgr);
+	ct_obj_init_mgr(&ctx->objects);
 
 	_ct_ctx_init_call_stack(&ctx->callstack);
 	ct_ctx_call_procedure(ctx, procedure_id, 0, 0);
