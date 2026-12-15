@@ -15,8 +15,8 @@ build = Build()
 
 build.compiler = "gcc"
 build.directory = ".build"
-build.arguments = Flags.gcc.Wall, Flags.gcc.Wextra, Flags.gcc.g
 build.export_compile_commands = True
+build.arguments = Flags.gcc.Wall, Flags.gcc.Wextra
 
 
 # Cute Engine
@@ -37,6 +37,6 @@ cute.source = Source(
 )
 
 if DEBUG:
-	cute.arguments = Flags.Macro("CT_CONF_DEBUG"), C_STANDARD
+	cute.arguments = Flags.gcc.g, Flags.Macro("CT_CONF_DEBUG"), C_STANDARD
 else:
-	cute.arguments = C_STANDARD
+	cute.arguments = C_STANDARD, Flags.gcc.O3
