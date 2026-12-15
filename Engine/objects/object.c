@@ -27,7 +27,6 @@ _ct_obj_type(CtObject* obj) {
 static inline void
 _ct_obj_push_object(CtObjectManager* mgr, CtObject* obj) {
 	if (mgr->store_size >= mgr->store_cap) {
-		printf("new cap: %u\n", mgr->store_cap * 2);
 		mgr->objects_store = realloc(mgr->objects_store, sizeof(CtObject*) * mgr->store_cap * 2);
 		mgr->store_cap *= 2;
 	}
@@ -68,11 +67,6 @@ ct_obj_create(CtObjectManager* mgr, uint32_t size) {
 	memset(_ct_obj_type(obj), 0, sizeof(CtAtomTypeSize) * size);
 
 	_ct_obj_push_object(mgr, obj);
-
-	for (int i = 0; i < mgr->store_size; i++) {
-		printf("%p : ", mgr->objects_store[i]);
-	}
-	printf("\n");
 
 	CT_LOG("objects", "Object [%p] allocated. size = %u atoms.\n", obj, obj->size);
 

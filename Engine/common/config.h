@@ -1,6 +1,8 @@
 #ifndef CUTE_CONFIG_H
 #define CUTE_CONFIG_H
 
+#include "stdlib.h"
+
 /* 
 
 Cute Engine configuration options. Can customize these to change the behavior of the engine
@@ -44,8 +46,8 @@ do { \
 #define CT_ASSERT(COND, MSG) \
 do { \
 	if (!(COND)) {\
-		fprintf(stderr, "[ASSERT FAILED] %s", MSG); \
-		exit(0);
+		fprintf(stderr, "[ASSERT FAILED] %s\n", MSG); \
+		abort(); \
 	} \
 } while (0)
 
