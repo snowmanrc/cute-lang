@@ -40,7 +40,7 @@ ct_objmgr_end(CtObjectManager* mgr) {
 CtObject*
 ct_objmgr_create(CtObjectManager* mgr, uint32_t size) {
 
-	CtObject* obj = (CtObject*) malloc(sizeof(CtObject) + sizeof(CtAtom) * size + sizeof(CtAtomTypeSize) * size);
+	CtObject* obj = (CtObject*) malloc(sizeof(CtObject) + sizeof(CtAtom) * size + sizeof(uint64_t) * CT_OBJ_BITMASK_SIZE(size));
 
 	CtObject header = (CtObject) {
 		.size = size,
@@ -50,7 +50,7 @@ ct_objmgr_create(CtObjectManager* mgr, uint32_t size) {
 
 	memcpy(obj, &header, sizeof(header));
 	memset(ct_obj_atoms(obj), 0, sizeof(CtAtom) * size);
-	memset(ct_obj_types(obj), 0, sizeof(CtAtomTypeSize) * size);
+	memset(ct_obj_types(obj), 0, CT_OBJ_BITMASK_SIZE(size));
 
 	_ct_obj_push_object(mgr, obj);
 
@@ -86,7 +86,7 @@ CtObject*
 ct_objmgr_copy(CtObjectManager* manager, CtObject* obj) {
 	CtObject* copy = ct_objmgr_create(manager, obj->size);
 	memcpy(ct_obj_atoms(copy), ct_obj_atoms(obj), obj->size * sizeof(CtAtom));
-	memcpy(ct_obj_types(copy), ct_obj_types(obj), obj->size * sizeof(CtAtomTypeSize));
+	memcpy(ct_obj_types(copy), ct_obj_types(obj), sizeof(uint64_t) * CT_OBJ_BITMASK_SIZE(obj->size));
 	// CT_LOG("objects", "Object (%u.%u) copied from Object (%u.%u)\n", copy->bucket->id, copy->id, obj->bucket->id, obj->id);
 	return copy;
 }

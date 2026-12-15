@@ -6,6 +6,10 @@
 #include "common/atom.h"
 #include "common/config.h"
 #include "common/error.h"
+#include "utils/utils.h"
+
+
+#define CT_OBJ_BITMASK_SIZE(N) (((N) + 63) / 64)
 
 
 struct CtObject;
@@ -24,11 +28,43 @@ ct_obj_atoms(CtObject* obj) {
 	return (CtAtom*) ((uint8_t*)obj + sizeof(CtObject));
 }
 
-// Get the types array from an object pointer
-static inline CtAtomTypeSize*
+// Get the types bitmap from an object pointer. The size of this is array is given by CT_OBJ_BITMASK_SIZE(N)
+static inline uint64_t*
 ct_obj_types(CtObject* obj) {
-	return (CtAtomTypeSize*) ((uint8_t*)obj + sizeof(CtObject) + sizeof(CtAtom) * obj->size);
+	return (uint64_t*) ((uint8_t*)obj + sizeof(CtObject) + sizeof(CtAtom) * obj->size);
 }
+
+// Get the type at a specific index. Will assert whether the index is within the size of the object.
+static inline CtAtomTypeSize
+ct_obj_get_type(CtObject* obj, uint32_t i) {
+	CT_ASSERT(i < obj->size, "can't get type at specific index, out of bounds wrt object size");
+	return ct_utils_is_bit_set(ct_obj_types(obj), CT_OBJ_BITMASK_SIZE(obj->size), i);
+	// CT_ATOM_OBJECT is 0x01 so just returning the bool also works
+}
+
+// Set the type to primitive at a specific index. Will assert whether the index is within the size of the object.
+static inline void
+ct_obj_set_primtype(CtObject* obj, uint32_t i) {
+	CT_ASSERT(i < obj->size, "can't get type at specific index, out of bounds wrt object size");
+	ct_utils_clear_bit(ct_obj_types(obj), CT_OBJ_BITMASK_SIZE(obj->size), i);
+}
+
+
+// Set the type to object at a specific index. Will assert whether the index is within the size of the object.
+static inline void
+ct_obj_set_objtype(CtObject* obj, uint32_t i) {
+	CT_ASSERT(i < obj->size, "can't get type at specific index, out of bounds wrt object size");
+	ct_utils_set_bit(ct_obj_types(obj), CT_OBJ_BITMASK_SIZE(obj->size), i);
+}
+
+
+// Set the type at a specific index. Will assert whether the index is within the size of the object.
+static inline void
+ct_obj_set_type(CtObject* obj, uint32_t i, CtAtomTypeSize t) {
+	if (t == CT_ATOM_OBJECT) ct_obj_set_objtype(obj, i);
+	else ct_obj_set_primtype(obj, i);
+}
+
 
 // Get an atom at a specific index
 CtTypedAtom

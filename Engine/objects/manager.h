@@ -44,12 +44,14 @@ ct_objmgr_copy(CtObjectManager* manager, CtObject* obj);
 static inline void
 ct_objmgr_inc_ref(CtObjectManager* mgr, CtObject* obj) {
 	obj->refcount++;
+    CT_LOG("objects", "Object [%p] referenced. refcount=%i\n", obj, obj->refcount);
 }
 
 // Decrease the ref count of an object. Returns true if the object is deleted.
 static inline bool
 ct_objmgr_dec_ref(CtObjectManager* mgr, CtObject* obj) {
 	obj->refcount--;
+    CT_LOG("objects", "Object [%p] dereferenced. refcount=%i\n", obj, obj->refcount);
 	if (obj->refcount <= 0) {
 		ct_objmgr_delete(mgr, obj);
 		return true;

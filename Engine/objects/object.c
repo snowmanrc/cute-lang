@@ -26,7 +26,7 @@ ct_obj_get(CtObject* obj, uint32_t index) {
 		return (CtTypedAtom){CT_ATOM_PRIMITIVE, (CtAtom){0}};
 	}
 
-	return (CtTypedAtom){ct_obj_types(obj)[index], ct_obj_atoms(obj)[index]};
+	return (CtTypedAtom){ct_obj_get_type(obj, index), ct_obj_atoms(obj)[index]};
 }
 
 
@@ -48,7 +48,7 @@ ct_obj_set(CtObject* obj, uint32_t index, CtTypedAtom atom) {
 	}
 
 	ct_obj_atoms(obj)[index] = atom.atom;
-	ct_obj_types(obj)[index] = atom.type;
+	ct_obj_set_type(obj, index, atom.type);
 }
 
 // Get a byte in the container.
@@ -83,6 +83,6 @@ ct_obj_set_byte(CtObject* obj, uint32_t index, uint8_t byte) {
 	}
 
 	((uint8_t*)ct_obj_atoms(obj))[index] = byte;
-	ct_obj_types(obj)[index/sizeof(CtAtom)] = CT_ATOM_PRIMITIVE;
+	ct_obj_set_primtype(obj, index/sizeof(CtAtom));
 	// object might be overwritten here
 }
