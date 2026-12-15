@@ -27,6 +27,7 @@ add_executable(cute
     Engine/core/context.c
     Engine/image/image.c
     Engine/objects/object.c
+    Engine/objects/manager.c
     Engine/utils/utils.c
 )
 
