@@ -14,7 +14,7 @@ It was removed because that offered more advantages:
 1. Object data could be inlined directly inside object header saving up on allocation call. This was not possible before since object data resizing could have moved the pointer.
 2. It makes the object manager (allocator and gc in the future) much more easier to manage.
 
-## 12-12-2026 | Record 03
+## 16-12-2026 | Record 03
 
 `Global Object Manager instead of Per-Context`
 
