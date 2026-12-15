@@ -159,7 +159,7 @@ ct_ctx_call_procedure(CtContext* ctx, uint32_t procedure_id, uint8_t arg_start_s
 		frame->file.types[i] = ctx->current_frame->file.types[arg_start_slot + i];
 
 		if (frame->file.types[i] == CT_ATOM_OBJECT) {
-			ct_obj_inc_ref(ctx->objects, frame->file.atoms[i].as_object);
+			ct_objmgr_inc_ref(ctx->objects, frame->file.atoms[i].as_object);
 			frame->object_field_count++;
 		}
 	};
@@ -194,7 +194,7 @@ ct_ctx_return_procedure(CtContext* ctx, CtAtom returned_atom, CtAtomType returne
 
 	for (size_t i = 0; i < CT_CONF_FIXED_SLOT_COUNT && frame->object_field_count; i++) {
 		if (frame->file.types[i] == CT_ATOM_OBJECT) {
-			ct_obj_dec_ref(ctx->objects, frame->file.atoms[i].as_object);
+			ct_objmgr_dec_ref(ctx->objects, frame->file.atoms[i].as_object);
 			frame->object_field_count--;
 		}
 	};

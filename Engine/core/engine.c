@@ -8,6 +8,7 @@
 #include "common/instr.h"
 #include "common/error.h"
 
+#include "objects/manager.h"
 #include "objects/object.h"
 #include "utils/utils.h"
 
@@ -35,7 +36,7 @@ ct_engine_init(CtEngine* engine, int argc, char** argv) {
 	}
 
 	ct_engine_load(engine, argv[1]);
-	ct_obj_init_mgr(&engine->object_mgr);
+	ct_objmgr_init(&engine->object_mgr);
 }
 
 
