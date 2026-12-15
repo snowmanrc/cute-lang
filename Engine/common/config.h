@@ -33,24 +33,34 @@ For example, if one is working on the object manager, and the rest of the logs a
 #define CT_CONF_LOG_FILTER(DOMAIN) true
 
 #define CT_LOG(DOMAIN, ...) \
-    do { \
-		if (CT_CONF_LOG_FILTER(DOMAIN)) {\
-			fprintf(stderr, "[LOG] (%s) ", DOMAIN); \
-			fprintf(stderr, __VA_ARGS__); \
-		} \
-    } while (0)
+do { \
+	if (CT_CONF_LOG_FILTER(DOMAIN)) {\
+		fprintf(stderr, "[LOG] (%s) ", DOMAIN); \
+		fprintf(stderr, __VA_ARGS__); \
+	} \
+} while (0)
+
+
+#define CT_ASSERT(COND, MSG) \
+do { \
+	if (!(COND)) {\
+		fprintf(stderr, "[ASSERT FAILED] %s", MSG); \
+		exit(0);
+	} \
+} while (0)
 
 #else
 
-#define CT_LOG(DOMAIN, ...) do {} while (0)
+#define CT_LOG(DOMAIN, ...) ((void)(0))
+
+#define CT_ASSERT(COND, MSG) ((void)(0))
 
 #endif // CT_CONF_DEBUG
 
 
-// Constants, These should not be changed at all because changing them will literally have no effect on the code.
+// Constants, These should not be changed at all.
 // Just here for the sake of it.
 #define CT_CONF_FIXED_SLOT_COUNT 256
-#define CT_CONF_FIXED_CON_BUCKET_SIZE 1024
 
 
 
