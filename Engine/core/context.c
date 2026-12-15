@@ -218,9 +218,3 @@ ct_ctx_read_data(CtContext* ctx, uint32_t index) {
 
 	return (ctx->image->data_blob + index);
 };
-
-
-CtObjectManager*
-ct_ctx_get_object_manager(CtContext* ctx) {
-	return ctx->objects;
-}
