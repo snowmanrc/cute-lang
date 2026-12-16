@@ -28,7 +28,7 @@ ct_objmgr_init(CtObjectManager* mgr) {
 	CT_LOG("objects", "Initialized object manager.\n");
 }
 
-// End the Object manager and all its resources.
+
 void
 ct_objmgr_end(CtObjectManager* mgr) {
 	if (mgr->objects_store != NULL) {
@@ -36,11 +36,11 @@ ct_objmgr_end(CtObjectManager* mgr) {
 	}
 }
 
-// Allocate a new object.
+
 CtObject*
 ct_objmgr_create(CtObjectManager* mgr, uint32_t size) {
 
-	uint64_t size_in_bytes = sizeof(CtObject) + sizeof(CtAtom) * size + sizeof(uint8_t) * CT_OBJ_BITMASK_SIZE(size);
+	uint64_t size_in_bytes = sizeof(CtObject) + sizeof(CtAtom) * size + CT_OBJ_BITMASK_SIZE(size);
 	CtObject* obj = (CtObject*) malloc(size_in_bytes);
 
 	CtObject header = (CtObject) {
@@ -64,7 +64,7 @@ ct_objmgr_create(CtObjectManager* mgr, uint32_t size) {
 void
 ct_objmgr_delete(CtObjectManager* mgr, CtObject* obj) {
 
-	int j = 0;
+	unsigned int j = 0;
 	while (j < mgr->store_size) {
 		if (mgr->objects_store[j] == obj) break;
 		j++;
@@ -82,12 +82,12 @@ ct_objmgr_delete(CtObjectManager* mgr, CtObject* obj) {
 	CT_LOG("objects", "Object [%p] unallocated.\n", obj);
 }
 
-// Create a shallow copy of an object
+
 CtObject*
 ct_objmgr_copy(CtObjectManager* manager, CtObject* obj) {
 	CtObject* copy = ct_objmgr_create(manager, obj->size);
 	memcpy(ct_obj_atoms(copy), ct_obj_atoms(obj), obj->size * sizeof(CtAtom));
-	memcpy(ct_obj_types(copy), ct_obj_types(obj), sizeof(uint64_t) * CT_OBJ_BITMASK_SIZE(obj->size));
-	// CT_LOG("objects", "Object (%u.%u) copied from Object (%u.%u)\n", copy->bucket->id, copy->id, obj->bucket->id, obj->id);
+	memcpy(ct_obj_types(copy), ct_obj_types(obj),CT_OBJ_BITMASK_SIZE(obj->size));
+	CT_LOG("objects", "Object [%p] copied from Object [%p]\n", copy, obj);
 	return copy;
 }
