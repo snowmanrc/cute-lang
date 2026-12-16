@@ -37,6 +37,7 @@ nav:
   - Home: index.md
   - Language:
     - Overview: language/overview.md
+    - Reference: language/reference.md
   - Engine:
       - Overview: engine/overview.md
       - Instruction Set: engine/instructions.md
