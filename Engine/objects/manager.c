@@ -124,7 +124,7 @@ ct_objmgr_collect(CtObjectManager* mgr) {
 
 		for (uint32_t j = 0; j < sizeof(frame->file.atoms)/sizeof(frame->file.atoms[0]); j++) {
 			if (frame->file.types[j] == CT_ATOM_OBJECT) {
-				_ct_objmgr_mark(frame->file.atoms[i].as_object);
+				_ct_objmgr_mark(frame->file.atoms[j].as_object);
 			}
 		}
 	}
