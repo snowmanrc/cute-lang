@@ -1,6 +1,8 @@
 
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
+#include <time.h>
 
 #include "common/atom.h"
 #include "common/config.h"
@@ -59,7 +61,11 @@ ct_objmgr_create(CtObjectManager* mgr, uint32_t size) {
 
 	_ct_obj_push_object(mgr, obj);
 
-	CT_LOG("objects", "Object [%p] allocated. size = %u atoms. sb = %u bytes.\n", obj, obj->size, size_in_bytes);
+	CT_LOG("objects", "Object [%p] allocated. size = %u atoms. sb = %lu bytes.\n", obj, obj->size, size_in_bytes);
+
+	if (mgr->store_size > CT_CONF_MAX_OBJECTS_THRESHOLD) {
+		ct_objmgr_collect(mgr);
+	}
 
 	return obj;
 }
@@ -111,6 +117,14 @@ _ct_objmgr_mark(CtObject* obj) {
 void
 ct_objmgr_collect(CtObjectManager* mgr) {
 
+	// tho, if store size is 0, this should not be called
+	// did not insert an assert here because its pretty recoverable
+	// writing a log just in case
+	if (mgr->store_size == 0) {
+		CT_LOG("objects", "Skipped garbage collection because object store was empty. unexpected.\n");
+		return;
+	};
+
 	CT_LOG("objects", "Starting garbage collection.\n");
 
 	CtCallStack* cs = &mgr->ctx->callstack;
@@ -131,16 +145,41 @@ ct_objmgr_collect(CtObjectManager* mgr) {
 
 	CT_LOG("objects", "Garbage collection phase 2: sweeping\n");
 
+	CT_LOG("objects", "Total objects to examine: %u\n", mgr->store_size);
+
 	// sweeping
 	for (uint32_t i = 0; i < mgr->store_size; i++) {
-		if (mgr->objects_store[i]->flag) {
-			mgr->objects_store[i]->flag = false;
+
+		CtObject* obj = mgr->objects_store[i];
+
+		if (obj->flag) {
+			obj->flag = false;
 			continue;
 		}
 
-		ct_objmgr_delete(mgr, mgr->objects_store[i]);
-		i--;
+		free(obj);
+		mgr->objects_store[i] = NULL;
+
+		CT_LOG("objects", "Object [%p] unallocated.\n", obj);
 	}
 
+	// compacting
+	uint32_t i = 0;
+	uint32_t j = mgr->store_size - 1;
+
+	while (true) {
+		while (i < mgr->store_size && mgr->objects_store[i] != NULL) i++;
+		while (i < j && mgr->objects_store[j] == NULL) j--;
+		
+		if (i >= j) break;
+
+		mgr->objects_store[i] = mgr->objects_store[j];
+		mgr->objects_store[j] = NULL;
+	}
+
+	mgr->store_size = i;
+
+	CT_LOG("objects", "Total objects remaining: %u\n", mgr->store_size);
+	
 	CT_LOG("objects", "Garbage collection completed.\n");
 }

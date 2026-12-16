@@ -247,7 +247,7 @@ ct_engine_exec(CtEngine* engine, CtContext* ctx) {
 
 	CtInstrSize* instrs = engine->image.instruction_pool;
 
-	uint8_t r1, r2, r3, r4;
+	uint8_t r1, r2, r3;
 	int16_t i16;
 	int32_t i32;
 	uint32_t u32;
@@ -277,7 +277,6 @@ HANDLER_OUT:
 	r2 = instrs[ctx->ip++];
 	ct_ctx_load_atom(ctx, r2, &a1, &t1);
 	_ct_out(r1, a1);
-	ct_objmgr_collect(&engine->objects);
 	NEXT();
 
 HANDLER_MOV:

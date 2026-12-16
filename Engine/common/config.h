@@ -15,6 +15,10 @@ Cute Engine configuration options. Can customize these to change the behavior of
 // Whether to fail on the 0x00 instruction or just to ignore it.
 #define CT_CONF_FAIL_ON_NULL
 
+// Maximum number of objects before garbage collection triggers
+// TEMPORARY. Will later be replaced by a memory threshold instead
+#define CT_CONF_MAX_OBJECTS_THRESHOLD 1000
+
 // Base Domain for all errors occurring inside the engine.
 #define CT_CONF_INTERNAL_ERROR_DOMAIN "Cute"
 
