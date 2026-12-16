@@ -19,7 +19,6 @@ typedef struct CtObject CtObject;
 struct CtObject {
 	const uint32_t          size;
 	uint16_t                flag;
-	int16_t                 refcount;
 }; 
 
 // Get the atoms array from an object pointer

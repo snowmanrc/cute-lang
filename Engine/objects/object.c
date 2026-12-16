@@ -42,11 +42,7 @@ ct_obj_set(CtObject* obj, uint32_t index, CtTypedAtom atom) {
 		);
 		return;
 	}
-
-	if (ct_obj_types(obj) == CT_ATOM_PRIMITIVE && atom.type == CT_ATOM_OBJECT) {
-		obj->refcount++; // todoo: replace with bit set
-	}
-
+	
 	ct_obj_atoms(obj)[index] = atom.atom;
 	ct_obj_set_type(obj, index, atom.type);
 }

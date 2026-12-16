@@ -28,7 +28,6 @@ typedef struct {
 typedef struct {
 	uint32_t            procedure_id;
 	uint32_t            return_ip;
-	uint8_t             object_field_count;
 	uint8_t             args_count;
 	uint8_t             return_value_slot;
 	CtAtomFile          file;
@@ -85,19 +84,8 @@ ct_ctx_read_data(CtContext* ctx, uint32_t index);
 // Store an atom at a specified slot in the CURRENT call frame.
 static inline void
 ct_ctx_store_atom(CtContext* ctx, uint8_t slot, CtAtom atom, CtAtomType type) {
-
-	if (ctx->current_frame->file.types[slot] == CT_ATOM_OBJECT) {
-		//ct_objmgr_dec_ref(ctx->objects, ctx->current_frame->file.atoms[slot].as_object);
-		ctx->current_frame->object_field_count--;
-	};
-
 	ctx->current_frame->file.atoms[slot] = atom;
 	ctx->current_frame->file.types[slot] = type;
-
-	if (type == CT_ATOM_OBJECT) {
-		//ct_objmgr_inc_ref(ctx->objects, atom.as_object);
-		ctx->current_frame->object_field_count++;
-	};
 };
 
 // Load an atom from a specified index from the CURRENT call frame.
@@ -110,19 +98,8 @@ ct_ctx_load_atom(CtContext* ctx, uint8_t slot, CtAtom* atom, CtAtomType* type) {
 // Move an atom from one slot to another.
 static inline void
 ct_ctx_move_atom(CtContext* ctx, uint8_t src_slot, uint8_t dest_slot) {
-
-	if (ctx->current_frame->file.types[dest_slot] == CT_ATOM_OBJECT) {
-		//ct_objmgr_dec_ref(ctx->objects, ctx->current_frame->file.atoms[dest_slot].as_object);
-		ctx->current_frame->object_field_count--;
-	};
-
 	ctx->current_frame->file.atoms[dest_slot] = ctx->current_frame->file.atoms[src_slot];
 	ctx->current_frame->file.types[dest_slot] = ctx->current_frame->file.types[src_slot];
-
-	if (ctx->current_frame->file.types[src_slot] == CT_ATOM_OBJECT) {
-		//ct_objmgr_inc_ref(ctx->objects, ctx->current_frame->file.atoms[src_slot].as_object);
-		ctx->current_frame->object_field_count++;
-	};
 };
 
 

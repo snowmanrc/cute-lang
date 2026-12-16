@@ -137,6 +137,7 @@ void
 ct_engine_run(CtEngine* engine) {
 
 	CtContext* ctx = ct_ctx_new(&engine->image,  0);
+	ct_objmgr_add_context(&engine->objects, ctx);
 	
 	ct_engine_run_context(engine, ctx);
 

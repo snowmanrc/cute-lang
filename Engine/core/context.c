@@ -67,6 +67,11 @@ _ct_ctx_get_top_frame(CtCallStack* s) {
 CtContext*
 ct_ctx_new(CtImage* img, uint32_t procedure_id) {
 	CtContext* ctx = (CtContext*) malloc(sizeof(CtContext));
+
+	*ctx = (CtContext) {
+		.image = img,
+		.running = true
+	};
 	
 	_ct_ctx_init_call_stack(&ctx->callstack);
 	ct_ctx_call_procedure(ctx, procedure_id, 0, 0);
@@ -141,7 +146,6 @@ ct_ctx_call_procedure(CtContext* ctx, uint32_t procedure_id, uint8_t arg_start_s
 	CtCallFrame* frame = _ct_ctx_get_new_frame(&ctx->callstack);
 
 	frame->procedure_id = procedure_id;
-	frame->object_field_count = 0;
 	frame->return_ip = ctx->ip;
 	frame->return_value_slot = return_slot;
 	frame->args_count = proc.arg_count;
@@ -151,11 +155,6 @@ ct_ctx_call_procedure(CtContext* ctx, uint32_t procedure_id, uint8_t arg_start_s
 	for (size_t i = 0; i < proc.arg_count; i++) {
 		frame->file.atoms[i] = ctx->current_frame->file.atoms[arg_start_slot + i];
 		frame->file.types[i] = ctx->current_frame->file.types[arg_start_slot + i];
-
-		if (frame->file.types[i] == CT_ATOM_OBJECT) {
-			//ct_objmgr_inc_ref(ctx->objects, frame->file.atoms[i].as_object);
-			frame->object_field_count++;
-		}
 	};
 	
 	ctx->current_frame = _ct_ctx_get_top_frame(&ctx->callstack);
@@ -186,12 +185,6 @@ ct_ctx_return_procedure(CtContext* ctx, CtAtom returned_atom, CtAtomType returne
 	ctx->ip = frame->return_ip;
 	ct_ctx_store_atom(ctx, frame->return_value_slot, returned_atom, returned_atom_type);
 
-	for (size_t i = 0; i < CT_CONF_FIXED_SLOT_COUNT && frame->object_field_count; i++) {
-		if (frame->file.types[i] == CT_ATOM_OBJECT) {
-			//ct_objmgr_dec_ref(ctx->objects, frame->file.atoms[i].as_object);
-			frame->object_field_count--;
-		}
-	};
 
 	CT_LOG("context", "Returned from procedure(%u) with return value: 0x%lx\n", frame->procedure_id, returned_atom.raw);
 }

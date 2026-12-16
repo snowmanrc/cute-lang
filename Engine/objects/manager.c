@@ -51,7 +51,6 @@ ct_objmgr_create(CtObjectManager* mgr, uint32_t size) {
 	CtObject header = (CtObject) {
 		.size = size,
 		.flag = 0,
-		.refcount = 0,
 	};
 
 	memcpy(obj, &header, sizeof(header));
@@ -140,6 +139,7 @@ ct_objmgr_collect(CtObjectManager* mgr) {
 		}
 
 		ct_objmgr_delete(mgr, mgr->objects_store[i]);
+		i--;
 	}
 
 	CT_LOG("objects", "Garbage collection completed.\n");

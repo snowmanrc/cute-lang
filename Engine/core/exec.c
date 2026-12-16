@@ -87,8 +87,6 @@ _ct_load_bytes(CtInstrSize* instrs, uint64_t* ip, uint32_t n, void* dest) {
 static inline void
 _ct_inc_atom(CtContext* ctx, uint8_t slot) {	
 	if (ctx->current_frame->file.types[slot] == CT_ATOM_OBJECT) {
-		//ct_objmgr_dec_ref(&engine->objects, ctx->current_frame->file.atoms[slot].as_object);
-		ctx->current_frame->object_field_count--;
 		ctx->current_frame->file.types[slot] = CT_ATOM_PRIMITIVE;
 	}
 	ctx->current_frame->file.atoms[slot].as_uint++;
@@ -98,8 +96,6 @@ _ct_inc_atom(CtContext* ctx, uint8_t slot) {
 static inline void
 _ct_dec_atom(CtContext* ctx, uint8_t slot) {	
 	if (ctx->current_frame->file.types[slot] == CT_ATOM_OBJECT) {
-		//ct_objmgr_dec_ref(&engine->objects, ctx->current_frame->file.atoms[slot].as_object);
-		ctx->current_frame->object_field_count--;
 		ctx->current_frame->file.types[slot] = CT_ATOM_PRIMITIVE;
 	};
 	ctx->current_frame->file.atoms[slot].as_uint--;
