@@ -15,6 +15,7 @@
 #include "core/engine.h"
 #include "core/context.h"
 
+#include "objects/manager.h"
 #include "objects/object.h"
 
 #include "utils/utils.h"
@@ -86,7 +87,7 @@ _ct_load_bytes(CtInstrSize* instrs, uint64_t* ip, uint32_t n, void* dest) {
 static inline void
 _ct_inc_atom(CtContext* ctx, uint8_t slot) {	
 	if (ctx->current_frame->file.types[slot] == CT_ATOM_OBJECT) {
-		ct_objmgr_dec_ref(ctx->objects, ctx->current_frame->file.atoms[slot].as_object);
+		//ct_objmgr_dec_ref(&engine->objects, ctx->current_frame->file.atoms[slot].as_object);
 		ctx->current_frame->object_field_count--;
 		ctx->current_frame->file.types[slot] = CT_ATOM_PRIMITIVE;
 	}
@@ -97,7 +98,7 @@ _ct_inc_atom(CtContext* ctx, uint8_t slot) {
 static inline void
 _ct_dec_atom(CtContext* ctx, uint8_t slot) {	
 	if (ctx->current_frame->file.types[slot] == CT_ATOM_OBJECT) {
-		ct_objmgr_dec_ref(ctx->objects, ctx->current_frame->file.atoms[slot].as_object);
+		//ct_objmgr_dec_ref(&engine->objects, ctx->current_frame->file.atoms[slot].as_object);
 		ctx->current_frame->object_field_count--;
 		ctx->current_frame->file.types[slot] = CT_ATOM_PRIMITIVE;
 	};
@@ -280,6 +281,7 @@ HANDLER_OUT:
 	r2 = instrs[ctx->ip++];
 	ct_ctx_load_atom(ctx, r2, &a1, &t1);
 	_ct_out(r1, a1);
+	ct_objmgr_collect(&engine->objects);
 	NEXT();
 
 HANDLER_MOV:
@@ -613,7 +615,7 @@ HANDLER_OBJ_CREATE:
 	r1 = instrs[ctx->ip++];
 	r2 = instrs[ctx->ip++];
 	ct_ctx_load_atom(ctx, r2, &a1, &t1);
-	a2.as_object = (CtObject*) ct_objmgr_create(ctx->objects, a1.as_uint);
+	a2.as_object = (CtObject*) ct_objmgr_create(&engine->objects, a1.as_uint);
 	ct_ctx_store_atom(ctx, r1, a2, CT_ATOM_OBJECT);
 	NEXT();
 
@@ -673,7 +675,7 @@ HANDLER_OBJ_COPY:
 	r2 = instrs[ctx->ip++];
 	ct_ctx_load_atom(ctx, r2, &a2, &t2);
 	CT_CHECK_IF_OBJECT(t2);
-	a1.as_object = (CtObject*) ct_objmgr_copy(ctx->objects, a2.as_object);
+	a1.as_object = (CtObject*) ct_objmgr_copy(&engine->objects, a2.as_object);
 	ct_ctx_store_atom(ctx, r1, a1, CT_ATOM_OBJECT);
 	NEXT();
 

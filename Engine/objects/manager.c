@@ -6,6 +6,7 @@
 #include "common/config.h"
 #include "common/error.h"
 
+#include "core/context.h"
 #include "objects/object.h"
 #include "objects/manager.h"
 
@@ -36,6 +37,10 @@ ct_objmgr_end(CtObjectManager* mgr) {
 	}
 }
 
+void
+ct_objmgr_add_context(CtObjectManager* mgr, CtContext* ctx) {
+	mgr->ctx = ctx;
+};
 
 CtObject*
 ct_objmgr_create(CtObjectManager* mgr, uint32_t size) {
@@ -90,4 +95,52 @@ ct_objmgr_copy(CtObjectManager* manager, CtObject* obj) {
 	memcpy(ct_obj_types(copy), ct_obj_types(obj),CT_OBJ_BITMASK_SIZE(obj->size));
 	CT_LOG("objects", "Object [%p] copied from Object [%p]\n", copy, obj);
 	return copy;
+}
+
+
+static inline void
+_ct_objmgr_mark(CtObject* obj) {
+	obj->flag = true;
+	for (uint32_t i = 0; i < obj->size; i++) {
+		if (ct_obj_get_type(obj, i) == CT_ATOM_OBJECT) {
+			_ct_objmgr_mark(ct_obj_atoms(obj)[i].as_object);
+		}
+	}
+}
+
+
+void
+ct_objmgr_collect(CtObjectManager* mgr) {
+
+	CT_LOG("objects", "Starting garbage collection.\n");
+
+	CtCallStack* cs = &mgr->ctx->callstack;
+
+
+	CT_LOG("objects", "Garbage collection phase 1: marking\n");
+
+	// marking
+	for (uint32_t i = 0; i < cs->size; i++) {
+		CtCallFrame* frame = &cs->frames[i];
+
+		for (uint32_t j = 0; j < sizeof(frame->file.atoms)/sizeof(frame->file.atoms[0]); j++) {
+			if (frame->file.types[j] == CT_ATOM_OBJECT) {
+				_ct_objmgr_mark(frame->file.atoms[i].as_object);
+			}
+		}
+	}
+
+	CT_LOG("objects", "Garbage collection phase 2: sweeping\n");
+
+	// sweeping
+	for (uint32_t i = 0; i < mgr->store_size; i++) {
+		if (mgr->objects_store[i]->flag) {
+			mgr->objects_store[i]->flag = false;
+			continue;
+		}
+
+		ct_objmgr_delete(mgr, mgr->objects_store[i]);
+	}
+
+	CT_LOG("objects", "Garbage collection completed.\n");
 }

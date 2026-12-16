@@ -7,7 +7,9 @@
 #include "common/config.h"
 #include "common/error.h"
 
+#include "core/context.h"
 #include "objects/object.h"
+
 
 struct CtObjectManager;
 typedef struct CtObjectManager CtObjectManager;
@@ -17,12 +19,17 @@ struct CtObjectManager {
 	CtObject**              objects_store;
 	uint32_t                store_size;
 	uint32_t                store_cap;
+	CtContext*              ctx;
 };
 
 
 // Startup the object manager.
 void
 ct_objmgr_init(CtObjectManager* mgr);
+
+// Add a context as root in object manager
+void
+ct_objmgr_add_context(CtObjectManager* mgr, CtContext* ctx);
 
 // End the Object manager and all its resources.
 void
@@ -58,5 +65,9 @@ ct_objmgr_dec_ref(CtObjectManager* mgr, CtObject* obj) {
 	}
 	return false;
 }
+
+// triggers gc
+void
+ct_objmgr_collect(CtObjectManager* mgr);
 
 #endif // CUTE_OBJECT_MANAGER_H

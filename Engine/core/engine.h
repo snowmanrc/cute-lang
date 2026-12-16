@@ -15,7 +15,7 @@ typedef struct {
 	char**              argv;
 	CtImage             image;
 	CtError             error;
-	CtObjectManager     object_mgr;
+	CtObjectManager     objects;
 	bool                is_image_loaded;
 	bool                has_error;
 	uint8_t             exit_code;
