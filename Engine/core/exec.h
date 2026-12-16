@@ -9,6 +9,4 @@
 void
 ct_engine_exec(CtEngine* engine, CtContext* ctx);
 
-
-
 #endif // CUTE_EXEC_H

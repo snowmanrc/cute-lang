@@ -34,13 +34,13 @@ ct_engine_end(CtEngine* engine);
 void
 ct_engine_load(CtEngine* engine, const char* filepath);
 
-// Run the engine after initialization
-void
-ct_engine_run(CtEngine* engine);
+// Create a new context
+CtContext*
+ct_engine_newctx(CtEngine* engine, uint32_t proc_id);
 
-// Run the engine with a custom context
+// Run a context
 void
-ct_engine_run_context(CtEngine* engine, CtContext* ctx);
+ct_engine_runctx(CtEngine* engine, CtContext* ctx);
 
 
 

@@ -121,8 +121,15 @@ ct_engine_load(CtEngine* engine, const char* filepath) {
 }
 
 
+CtContext*
+ct_engine_newctx(CtEngine* engine, uint32_t proc_id) {
+	CtContext* ctx = ct_ctx_new(&engine->image,  proc_id);
+	ct_objmgr_add_context(&engine->objects, ctx);
+	return ctx;
+}	
+
 void
-ct_engine_run_context(CtEngine* engine, CtContext* ctx) {
+ct_engine_runctx(CtEngine* engine, CtContext* ctx) {
 
 	ct_engine_exec(engine, ctx);
 	
@@ -131,15 +138,4 @@ ct_engine_run_context(CtEngine* engine, CtContext* ctx) {
 	}
 
 	engine->exit_code = ctx->exit_code;
-}
-
-void
-ct_engine_run(CtEngine* engine) {
-
-	CtContext* ctx = ct_ctx_new(&engine->image,  0);
-	ct_objmgr_add_context(&engine->objects, ctx);
-	
-	ct_engine_run_context(engine, ctx);
-
-	ct_engine_end(engine);
 }
