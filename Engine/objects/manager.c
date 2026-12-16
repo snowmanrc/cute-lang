@@ -40,7 +40,8 @@ ct_objmgr_end(CtObjectManager* mgr) {
 CtObject*
 ct_objmgr_create(CtObjectManager* mgr, uint32_t size) {
 
-	CtObject* obj = (CtObject*) malloc(sizeof(CtObject) + sizeof(CtAtom) * size + sizeof(uint64_t) * CT_OBJ_BITMASK_SIZE(size));
+	uint64_t size_in_bytes = sizeof(CtObject) + sizeof(CtAtom) * size + sizeof(uint8_t) * CT_OBJ_BITMASK_SIZE(size);
+	CtObject* obj = (CtObject*) malloc(size_in_bytes);
 
 	CtObject header = (CtObject) {
 		.size = size,
@@ -54,7 +55,7 @@ ct_objmgr_create(CtObjectManager* mgr, uint32_t size) {
 
 	_ct_obj_push_object(mgr, obj);
 
-	CT_LOG("objects", "Object [%p] allocated. size = %u atoms.\n", obj, obj->size);
+	CT_LOG("objects", "Object [%p] allocated. size = %u atoms. sb = %u bytes.\n", obj, obj->size, size_in_bytes);
 
 	return obj;
 }

@@ -9,7 +9,7 @@
 #include "utils/utils.h"
 
 
-#define CT_OBJ_BITMASK_SIZE(N) (((N) + 63) / 64)
+#define CT_OBJ_BITMASK_SIZE(N) (((N) + 7) / 8)
 
 
 struct CtObject;
@@ -29,9 +29,9 @@ ct_obj_atoms(CtObject* obj) {
 }
 
 // Get the types bitmap from an object pointer. The size of this is array is given by CT_OBJ_BITMASK_SIZE(N)
-static inline uint64_t*
+static inline uint8_t*
 ct_obj_types(CtObject* obj) {
-	return (uint64_t*) ((uint8_t*)obj + sizeof(CtObject) + sizeof(CtAtom) * obj->size);
+	return (uint8_t*) ((uint8_t*)obj + sizeof(CtObject) + sizeof(CtAtom) * obj->size);
 }
 
 // Get the type at a specific index. Will assert whether the index is within the size of the object.
