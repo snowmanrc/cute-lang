@@ -7,8 +7,8 @@
 #include "core/context.h"
 
 struct CtModuleFuncArg {
-    const CtEngine* engine;
-    const CtContext* currentctx;
+    CtEngine* engine;
+    CtContext* currentctx;
     const uint32_t arg_start_slot;
     const uint32_t return_slot;
 };
