@@ -72,9 +72,9 @@ ct_ctx_call_procedure(CtContext* ctx, uint32_t procedure_id, uint8_t arg_start_s
 void
 ct_ctx_return_procedure(CtContext* ctx, CtAtom returned_atom, CtAtomType returned_atom_type);
 
-// Read data from the data portion of the image
+// Read data from the data blob of the image. len is used to check whether there is this much data available
 const uint8_t*
-ct_ctx_read_data(CtContext* ctx, uint32_t index);
+ct_ctx_read_data(CtContext* ctx, uint32_t offset, uint32_t len);
 
 
 // Store an atom at a specified slot in the CURRENT call frame.

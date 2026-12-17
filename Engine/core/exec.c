@@ -237,6 +237,7 @@ ct_engine_exec(CtEngine* engine, CtContext* ctx) {
 		[CT_INSTR_OBJ_GET_BYTE]  = &&HANDLER_OBJ_GET_BYTE,
 		[CT_INSTR_OBJ_SET_BYTE]  = &&HANDLER_OBJ_SET_BYTE,
 		[CT_INSTR_OBJ_COPY]      = &&HANDLER_OBJ_COPY,
+		[CT_INSTR_OBJ_LOAD]      = &&HANDLER_OBJ_LOAD,
 	};
 
 	for (uint32_t i = 0; i < sizeof(dispatch_table)/sizeof(dispatch_table[0]); i++) {
@@ -370,21 +371,21 @@ HANDLER_LOAD_BYTE:
 HANDLER_READ_I64:
 	r1 = instrs[ctx->ip++];
 	_ct_load_bytes(instrs, &ctx->ip, sizeof(u32), &u32);
-	a1.as_int = *(int64_t*)ct_ctx_read_data(ctx, u32);
+	a1.as_int = *(int64_t*)ct_ctx_read_data(ctx, u32, sizeof(uint64_t));
 	ct_ctx_store_atom(ctx, r1, a1, CT_ATOM_PRIMITIVE);
 	NEXT();
 
 HANDLER_READ_U64:
 	r1 = instrs[ctx->ip++];
 	_ct_load_bytes(instrs, &ctx->ip, sizeof(u32), &u32);
-	a1.as_uint = *(uint64_t*)ct_ctx_read_data(ctx, u32);
+	a1.as_uint = *(uint64_t*)ct_ctx_read_data(ctx, u32, sizeof(uint64_t));
 	ct_ctx_store_atom(ctx, r1, a1, CT_ATOM_PRIMITIVE);
 	NEXT();
 
 HANDLER_READ_F64:
 	r1 = instrs[ctx->ip++];
 	_ct_load_bytes(instrs, &ctx->ip, sizeof(u32), &u32);
-	a1.as_float = *(double*)ct_ctx_read_data(ctx, u32);
+	a1.as_float = *(double*)ct_ctx_read_data(ctx, u32, sizeof(double));
 	ct_ctx_store_atom(ctx, r1, a1, CT_ATOM_PRIMITIVE);
 	NEXT();
 
@@ -678,6 +679,18 @@ HANDLER_OBJ_COPY:
 	CT_CHECK_IF_OBJECT(t2);
 	a1.as_object = (CtObject*) ct_objmgr_copy(&engine->objects, a2.as_object);
 	ct_ctx_store_atom(ctx, r1, a1, CT_ATOM_OBJECT);
+	NEXT();
+
+HANDLER_OBJ_LOAD:
+	r1 = instrs[ctx->ip++]; // object
+	r2 = instrs[ctx->ip++]; // datablob offset
+	r3 = instrs[ctx->ip++]; // number of bytes
+	ct_ctx_load_atom(ctx, r1, &a1, &t1);
+	ct_ctx_load_atom(ctx, r2, &a2, &t2);
+	ct_ctx_load_atom(ctx, r2, &a3, &t3);
+	CT_CHECK_IF_OBJECT(t1);
+	const uint8_t* data = ct_ctx_read_data(ctx, a2.as_uint, a3.as_uint);
+	ct_obj_load_data(a1.as_object, data, a3.as_uint);
 	NEXT();
 
 HANDLER_ILLEGAL_INSTRUCTION:
