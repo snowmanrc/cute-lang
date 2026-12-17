@@ -97,7 +97,7 @@ class Constant(CompileableUnit, ReferenceUnit):
 	"A constant to be added to the data blob."
 
 	value: int | float | bytes
-	fmt: Format
+	fmt: Format | str
 
 
 	def __repr__(self) -> str:

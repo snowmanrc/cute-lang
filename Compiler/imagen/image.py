@@ -81,10 +81,11 @@ class ImageBuilder:
 		self.label_references[self.get_address()] = label_id
 
 
-	def add_to_data_blob(self, fmt: Format, value: int | float | bytes) -> int:
+	def add_to_data_blob(self, fmt: Format | str, value: int | float | bytes) -> int:
 		"Add something to the data blob with a given format"
+		fmt = fmt if isinstance(fmt, str) else fmt.value
 		offset = len(self.data_blob)
-		self.data_blob.extend(struct.pack(fmt.value, value))
+		self.data_blob.extend(struct.pack(fmt, value))
 		return offset
 
 

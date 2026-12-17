@@ -141,7 +141,7 @@ class TypeChecker(NodeVisitor):
 			case "char":
 				self.symbol_stack.append(prim.CHAR_STRUCT)
 			case "string":
-				raise ValueError("String literals do not have a supported type.")
+				self.symbol_stack.append(prim.DB_STRUCT) 
 		return node
 
 

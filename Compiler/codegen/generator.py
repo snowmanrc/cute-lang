@@ -3,7 +3,7 @@ from Compiler.codegen.state import GeneratorState
 from Compiler.parsing.op import BinaryOpType, UnaryOpType
 from Compiler.parsing.nodes import Node, NodeVisitor
 from Compiler.imagen.image import ImageBuilder
-from Compiler.codegen.units import Program, Procedure, Label, Constant, Instruction, InstrSet
+from Compiler.codegen.units import Program, Procedure, Label, Constant, Instruction, InstrSet, ReferenceUnit
 from Compiler.codegen.builtin import BuiltinHandler
 
 from Compiler.checking.conversions import CastKind
@@ -98,7 +98,7 @@ class CodeGenerator(NodeVisitor):
 	def _visitLiteral(self, node: Node.Literal):
 		slot = self._state.getTempSlot()
 
-		value: int | float = 0
+		value: int | float | ReferenceUnit = 0
 
 		if slot is None:
 			raise ValueError()
@@ -117,7 +117,11 @@ class CodeGenerator(NodeVisitor):
 				instr = InstrSet.loadbyte
 				value = ord(str(node.value))
 			case "string":
-				raise ValueError("String literals are not supported yet.")
+				data = str(node.value).encode()
+				const = Constant(data, f"{len(data)}s")
+				self._program.constants.append(const)
+				instr = InstrSet.loadu32
+				value = const
 
 		self._state.getCurrentProcedure().instructions.append(Instruction(instr, [slot, value]))
 		self._state.pushSlot(slot)
