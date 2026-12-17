@@ -687,10 +687,11 @@ HANDLER_OBJ_LOAD:
 	r3 = instrs[ctx->ip++]; // number of bytes
 	ct_ctx_load_atom(ctx, r1, &a1, &t1);
 	ct_ctx_load_atom(ctx, r2, &a2, &t2);
-	ct_ctx_load_atom(ctx, r2, &a3, &t3);
+	ct_ctx_load_atom(ctx, r3, &a3, &t3);
 	CT_CHECK_IF_OBJECT(t1);
 	const uint8_t* data = ct_ctx_read_data(ctx, a2.as_uint, a3.as_uint);
-	ct_obj_load_data(a1.as_object, data, a3.as_uint);
+	if (data != NULL) 
+		ct_obj_load_data(a1.as_object, data, a3.as_uint);
 	NEXT();
 
 HANDLER_ILLEGAL_INSTRUCTION:

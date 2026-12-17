@@ -101,4 +101,6 @@ ct_obj_load_data(CtObject* obj, const uint8_t* data, uint32_t count) {
 
 	for (uint32_t i = 0; i < slots_affected; i++) ct_obj_set_primtype(obj, i);
 	// todoo: can be more performant
+
+	CT_LOG("objects", "Object [%p] loaded %u bytes from datablob.\n", obj, count);
 }

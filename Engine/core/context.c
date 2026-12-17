@@ -193,7 +193,7 @@ ct_ctx_return_procedure(CtContext* ctx, CtAtom returned_atom, CtAtomType returne
 const uint8_t*
 ct_ctx_read_data(CtContext* ctx, uint32_t offset, uint32_t len) {
 
-	if (offset + len >= ctx->image->header.data_blob_size) {
+	if (offset + len - 1 >= ctx->image->header.data_blob_size) {
 		CT_ERROR_ENGINE(
 			ct_thread_error, 
 			"Engine", 
