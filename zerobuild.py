@@ -34,6 +34,7 @@ cute.source = Source(
 	src / "image" / "image.c",
 	src / "objects" / "object.c",
 	src / "objects" / "manager.c",
+	src / "modules" / "module.c",
 	src / "utils" / "utils.c",
 )
 
