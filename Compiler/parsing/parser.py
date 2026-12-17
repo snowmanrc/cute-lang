@@ -111,6 +111,9 @@ class Parser:
                 return lhs
 
             if self._tokens.expectKeyword(KeywordType.As):
+                self._tokens.backtrack()
+                if prev_bp >= Rules.TYPECAST_BP:
+                    return lhs
                 lhs = self._parseTypeCast(lhs)
                 continue
 
@@ -179,6 +182,9 @@ class Parser:
     def _parseTypeCast(self, value: Node.Expression) -> Node.TypeCast:
         """Parse a type cast"""
 
+        if self._tokens.expectKeyword(KeywordType.As) is None:
+            raise ValueError("Expected 'as'")
+        
         type_token = self._tokens.expectToken(TokenType.Word)
         if type_token is None:
             raise ValueError("Expected type after 'as'")
