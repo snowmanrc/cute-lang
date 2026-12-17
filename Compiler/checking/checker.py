@@ -141,7 +141,7 @@ class TypeChecker(NodeVisitor):
 			case "char":
 				self.symbol_stack.append(prim.CHAR_STRUCT)
 			case "string":
-				self.symbol_stack.append(prim.DB_STRUCT) 
+				self.symbol_stack.append(prim.DBR_STRUCT) 
 		return node
 
 

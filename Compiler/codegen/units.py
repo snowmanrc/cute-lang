@@ -97,6 +97,7 @@ class Constant(CompileableUnit, ReferenceUnit):
 	"A constant to be added to the data blob."
 
 	value: int | float | bytes
+	length: int
 	fmt: Format | str
 
 
@@ -113,9 +114,16 @@ class Constant(CompileableUnit, ReferenceUnit):
 		if not hasattr(self, "_offset"):
 			raise ValueError(f"{self} not registered yet. Does not have offset!")
 
-		builder.add_to_instr_pool(Format.u32, self._offset)
-		return Format.u32
 
+		if not (0 <= self._offset <= 0xFFFFFFFF):
+			raise ValueError(f"{self} offset {self._offset} does not fit in 32 bits")
+		if not (0 <= self.length <= 0xFFFFFFFF):
+			raise ValueError(f"{self} length {self.length} does not fit in 32 bits")
+
+		packed = (self._offset << 32) | self.length
+		builder.add_to_instr_pool(Format.u64, packed)
+		return Format.u64
+	
 
 @dataclass
 class Procedure(CompileableUnit):

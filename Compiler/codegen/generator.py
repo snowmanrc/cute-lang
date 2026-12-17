@@ -118,9 +118,9 @@ class CodeGenerator(NodeVisitor):
 				value = ord(str(node.value))
 			case "string":
 				data = str(node.value).encode()
-				const = Constant(data, f"{len(data)}s")
+				const = Constant(data, len(data), f"{len(data)}s")
 				self._program.constants.append(const)
-				instr = InstrSet.loadu32
+				instr = InstrSet.loadu64
 				value = const
 
 		self._state.getCurrentProcedure().instructions.append(Instruction(instr, [slot, value]))
