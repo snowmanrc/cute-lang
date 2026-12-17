@@ -83,6 +83,7 @@ class InstrSet(Enum):
 	call     = (0xB0, [Format.u8, Format.u8, Format.u8])
 	ret      = (0xB1, [])
 	retval   = (0xB2, [Format.u8])
+	modcall  = (0xBA, [Format.u8, Format.u8, Format.u8])
 
 	objcreate  = (0xC0, [Format.u8, Format.u8])
 	objsize    = (0xC1, [Format.u8, Format.u8])
