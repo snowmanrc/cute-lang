@@ -9,6 +9,12 @@ markdown_extensions:
       use_pygments: true
   - pymdownx.superfences
 
+plugins:
+  - search
+  - redirects:
+      redirect_maps:
+        index.md: home/overview.md
+
 theme:
   name: material
   features:
@@ -34,16 +40,17 @@ extra_css:
   - stylesheets/cute.css
 
 nav:
-  - Home: index.md
+  - Home: 
+    - Overview: home/overview.md
+    - Installation: home/installation.md
   - Language:
-    - Overview: language/overview.md
     - Reference: language/reference.md
   - Engine:
-      - Overview: engine/overview.md
       - Instruction Set: engine/instructions.md
       - Image Format: engine/image.md
   - Compiler:
       - Overview: compiler/overview.md
   - Development:
+      - Project: dev/project.md
       - Records: dev/records.md
       - Todo: dev/todo.md

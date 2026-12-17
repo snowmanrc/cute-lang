@@ -207,7 +207,8 @@ func main() -> none {
 
 Use `return` with a value to return that value, or without a value to return from a `none` function.
 
-> [!NOTE]
+> **Note: Program Entrypoint**
+>
 > A `main` function is required as an entry point for the program.
 > The `main` function must have the same exact scheme as the one in the above example.
 > A `return` from the `main` function exits the program.
