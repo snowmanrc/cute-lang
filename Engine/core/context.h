@@ -72,10 +72,6 @@ ct_ctx_call_procedure(CtContext* ctx, uint32_t procedure_id, uint8_t arg_start_s
 void
 ct_ctx_return_procedure(CtContext* ctx, CtAtom returned_atom, CtAtomType returned_atom_type);
 
-// Call a module method
-void
-ct_ctx_modcall(CtContext* ctx, uint32_t module_id, uint32_t method_id, uint8_t arg_start_slot, uint8_t return_slot);
-
 // Read data from the data portion of the image
 const uint8_t*
 ct_ctx_read_data(CtContext* ctx, uint32_t index);
@@ -101,6 +97,5 @@ ct_ctx_move_atom(CtContext* ctx, uint8_t src_slot, uint8_t dest_slot) {
 	ctx->current_frame->file.atoms[dest_slot] = ctx->current_frame->file.atoms[src_slot];
 	ctx->current_frame->file.types[dest_slot] = ctx->current_frame->file.types[src_slot];
 };
-
 
 #endif // ENGINE_CONTEXT_H

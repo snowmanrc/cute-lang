@@ -8,6 +8,8 @@
 #include "common/instr.h"
 #include "common/error.h"
 
+#include "modules/definitions.h"
+#include "modules/module.h"
 #include "objects/manager.h"
 #include "objects/object.h"
 #include "utils/utils.h"
@@ -138,4 +140,20 @@ ct_engine_runctx(CtEngine* engine, CtContext* ctx) {
 	}
 
 	engine->exit_code = ctx->exit_code;
+}
+
+
+void
+ct_engine_modcall(CtEngine* engine, CtContext* ctx, uint64_t id, uint8_t arg_start_slot, uint8_t return_slot) {
+
+	CtModuleFunc func = ct_module_getfunc(id);
+
+	CtModuleFuncArg arg = (CtModuleFuncArg) {
+		engine,
+		ctx,
+		arg_start_slot,
+		return_slot
+	};
+
+	func(&arg);
 }

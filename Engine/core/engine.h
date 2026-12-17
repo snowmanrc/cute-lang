@@ -42,6 +42,9 @@ ct_engine_newctx(CtEngine* engine, uint32_t proc_id);
 void
 ct_engine_runctx(CtEngine* engine, CtContext* ctx);
 
+// Call a module function
+void
+ct_engine_modcall(CtEngine* engine, CtContext* ctx, uint64_t id, uint8_t arg_start_slot, uint8_t return_slot);
 
 
 #endif // CUTE_ENGINE_H
