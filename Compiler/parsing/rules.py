@@ -39,7 +39,7 @@ class Rules:
 	UNARY_OP_MAPPING: dict[SymbolType, UnaryOpType] = {
 		SymbolType.Minus: UnaryOpType.Negate,
 		SymbolType.Bang:  UnaryOpType.Not,
-		SymbolType.Caret: UnaryOpType.BitNot,
+		SymbolType.Tilde: UnaryOpType.BitNot,
 	}
 
 	OPERATOR_BINDING_POWER: dict[Union[BinaryOpType, UnaryOpType], tuple[float, float]] = {

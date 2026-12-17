@@ -43,6 +43,7 @@ class SymbolType(Enum):
 	DoubleGt = ">>"
 	Percent = "%"
 	Caret = "^"
+	Tilde = "~"
 	Amp = "&"
 	Pipe = "|"
 	DAmp = "&&"
