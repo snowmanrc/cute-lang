@@ -6,7 +6,7 @@
 #include "modules/module.h"
 #include "modules/definitions.h"
 
-#include "modules/list/console.h"
+#include "modules/console.h"
 
 
 typedef struct {
