@@ -36,6 +36,8 @@ cute.source = Source(
 	src / "objects" / "manager.c",
 	src / "modules" / "module.c",
 	src / "utils" / "utils.c",
+
+	src / "modules" / "console" / "backend.c",
 )
 
 if DEBUG:
