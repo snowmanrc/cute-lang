@@ -681,12 +681,12 @@ HANDLER_OBJ_COPY:
 
 HANDLER_OBJ_LOAD:
 	r1 = instrs[ctx->ip++]; // object
-	r2 = instrs[ctx->ip++]; // datablob offset
-	r3 = instrs[ctx->ip++]; // number of bytes
+	r2 = instrs[ctx->ip++]; // datablob offset + number of bytes
 	ct_ctx_load_atom(ctx, r1, &a1, &t1);
 	ct_ctx_load_atom(ctx, r2, &a2, &t2);
-	ct_ctx_load_atom(ctx, r3, &a3, &t3);
 	CT_CHECK_IF_OBJECT(t1);
+	a3.as_uint = (uint32_t) a2.as_uint;
+	a2.as_uint = a2.as_uint >> 32;
 	const uint8_t* data = ct_ctx_read_data(ctx, a2.as_uint, a3.as_uint);
 	if (data != NULL) 
 		ct_obj_load_data(a1.as_object, data, a3.as_uint);
