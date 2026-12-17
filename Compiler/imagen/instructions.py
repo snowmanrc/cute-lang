@@ -91,5 +91,5 @@ class InstrSet(Enum):
 	objset     = (0xC3, [Format.u8, Format.u8, Format.u8])
 	objgetbyte = (0xC4, [Format.u8, Format.u8, Format.u8])
 	objsetbyte = (0xC5, [Format.u8, Format.u8, Format.u8])
-	objresize  = (0xC6, [Format.u8, Format.u8])
-	objcopy    = (0xC7, [Format.u8, Format.u8])
+	objcopy    = (0xC6, [Format.u8, Format.u8])
+	objload    = (0xC7, [Format.u8, Format.u8, Format.u8])
