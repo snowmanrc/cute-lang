@@ -16,8 +16,15 @@ namespace string {
         return builtin::objget(s as unknown as object, 0 as uint) as uint
     }
 
-    func data(s: string_t) -> object {
-        return builtin::objget(s as unknown as object, 1 as uint) as object
+
+    func get(s: string_t, idx: uint) -> char {
+        return builtin::objget(s as unknown as object, (8 as uint + idx) as uint) as char
     }
-     
+
+
+    func set(s: string_t, idx: uint, c: char) -> string_t {
+        let s2 = builtin::objcopy(s as unknown as object) as unknown as string_t
+        builtin::objsetbyte(s2 as unknown as object, (8 as uint) + idx, c as uint)
+        return s2
+    }
 }
