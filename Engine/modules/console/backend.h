@@ -16,7 +16,7 @@ typedef enum {
 // Write data to stdout. count is the number of the data in bytes.
 // Can return Ok, IOError
 CtConsoleStatus
-ct_b_console_write(const uint8_t* data, uint32_t count);
+ct_b_console_write(const uint8_t* data, uint64_t count);
 
 
 #endif // CT_CONSOLE_BACKEND_H

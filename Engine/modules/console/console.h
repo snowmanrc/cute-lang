@@ -14,17 +14,17 @@
 void
 ct_m_console_write(CtModuleFuncArg* arg) {
     
-    CtTypedAtom databuf;
-    CtTypedAtom bufsize;
+    CtTypedAtom textobj;
 
-    ct_ctx_load_atom(arg->currentctx, arg->arg_start_slot, &databuf.atom, (CtAtomType*) &databuf.type);
-	ct_ctx_load_atom(arg->currentctx, arg->arg_start_slot + 1, &bufsize.atom, (CtAtomType*) &bufsize.type);
+    ct_ctx_load_atom(arg->currentctx, arg->arg_start_slot, &textobj.atom, (CtAtomType*) &textobj.type);
 
-	if (databuf.type != CT_ATOM_OBJECT) {
+	if (textobj.type != CT_ATOM_OBJECT) {
 		exit(3);
 	}
 
-	CtConsoleStatus status = ct_b_console_write((uint8_t*) ct_obj_atoms(databuf.atom.as_object), bufsize.atom.as_uint);
+    uint64_t size = ct_obj_get(textobj.atom.as_object, 0).atom.as_uint;
+    uint8_t* data = (uint8_t*) ct_obj_atoms(textobj.atom.as_object) + 8;
+	CtConsoleStatus status = ct_b_console_write(data, size);
 
 	if (status == CtBConsoleStatus_Ok) return;
 

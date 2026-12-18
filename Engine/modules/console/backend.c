@@ -4,7 +4,7 @@
 #include "modules/console/backend.h"
 
 CtConsoleStatus
-ct_b_console_write(const uint8_t* data, uint32_t count) {
+ct_b_console_write(const uint8_t* data, uint64_t count) {
 	
 	if (data == NULL || count == 0) return CtBConsoleStatus_Ok; // should really do something else
 
