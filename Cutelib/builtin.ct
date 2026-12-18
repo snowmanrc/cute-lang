@@ -1,0 +1,89 @@
+
+namespace builtin {
+
+    func out(val: unknown, fmt: int) -> none {
+
+        if fmt == 0 {
+            __builtin__ out binary val
+        } else if fmt == 1 {
+            __builtin__ out hexadecimal val
+        } else if fmt == 2 {
+            __builtin__ out int val
+        } else if fmt == 3 {
+            __builtin__ out uint val
+        } else if fmt == 4 {
+            __builtin__ out float val
+        } else if fmt == 5 {
+            __builtin__ out bool val
+        } else if fmt == 6 {
+            __builtin__ out object val
+        } else {
+            __builtin__ out hexadecimal val
+        }
+        return
+    }
+
+
+    func exit(code: uint) -> none {
+        __builtin__ instr halt code
+    }
+    
+
+    func objcreate(size: uint) -> object {
+        let o: object
+        __builtin__ instr objcreate o size
+        return o
+    }
+
+
+    func objsize(obj: object) -> uint {
+        let s: uint
+        __builtin__ instr objsize s obj
+        return s
+    }
+
+
+    func objset(obj: object, idx: int, val: unknown) -> none {
+        __builtin__ instr objset obj idx val
+        return
+    }
+
+
+    func objget(obj: object, idx: int) -> unknown {
+        let val: unknown
+        __builtin__ instr objget val obj idx
+        return val
+    }
+
+
+    func objcopy(obj: object) -> object {
+        let copy: object
+        __builtin__ instr objcopy copy obj
+        return copy
+    }
+
+
+    func objload(obj: object, ref: datablobref) -> none {
+        __builtin__ instr objload obj ref
+        return
+    }
+
+    
+    func dbrefoffset(ref: datablobref) -> uint {
+        return ((ref as unknown as int) >> 32) as uint
+    }
+
+
+    func dbreflength(ref: datablobref) -> uint {
+        return ((ref as unknown as int) & (~0 >> 32)) as uint
+    }
+
+    
+    func makeobj(ref: datablobref) -> object {
+        let o = objcreate((dbreflength(ref) + 7 as uint) / 8 as uint)
+        objload(o, ref)
+        return o
+    }
+
+}
+
