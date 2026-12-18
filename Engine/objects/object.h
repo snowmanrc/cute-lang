@@ -81,10 +81,10 @@ ct_obj_get_byte(CtObject* obj, uint32_t index);
 void
 ct_obj_set_byte(CtObject* obj, uint32_t index, uint8_t byte);
 
-// Load an object with specific data. Will FAIL if object is not large enough.
+// Load an object with specific data starting from offset. Will FAIL if object is not large enough.
 // Sets all affected type slots to primitive
 void
-ct_obj_load_data(CtObject* obj, const uint8_t* data, uint32_t count);
+ct_obj_load_data(CtObject* obj, uint32_t offset, const uint8_t* data, uint32_t count);
 
 
 #endif // CUTE_OBJECT_H

@@ -84,9 +84,9 @@ ct_obj_set_byte(CtObject* obj, uint32_t index, uint8_t byte) {
 }
 
 void
-ct_obj_load_data(CtObject* obj, const uint8_t* data, uint32_t count) {
+ct_obj_load_data(CtObject* obj, uint32_t offset, const uint8_t* data, uint32_t count) {
 
-	if (count >= obj->size * sizeof(CtAtom)) {
+	if (offset + count >= obj->size * sizeof(CtAtom)) {
 		CT_ERROR_ENGINE(
 			ct_thread_error,
 			"Container",
@@ -95,11 +95,11 @@ ct_obj_load_data(CtObject* obj, const uint8_t* data, uint32_t count) {
 		); // todoo fix
 		return;
 	}
-	memcpy((uint8_t*)ct_obj_atoms(obj), data, count);
+	memcpy((uint8_t*)ct_obj_atoms(obj) + offset, data, count);
 
 	uint32_t slots_affected = (count + sizeof(CtAtom) - 1) / sizeof(CtAtom);
 
-	for (uint32_t i = 0; i < slots_affected; i++) ct_obj_set_primtype(obj, i);
+	for (uint32_t i = offset / 8; i < slots_affected; i++) ct_obj_set_primtype(obj, i);
 	// todoo: can be more performant
 
 	CT_LOG("objects", "Object [%p] loaded %u bytes from datablob.\n", obj, count);
