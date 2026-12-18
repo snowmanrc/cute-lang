@@ -86,12 +86,12 @@ ct_obj_set_byte(CtObject* obj, uint32_t index, uint8_t byte) {
 void
 ct_obj_load_data(CtObject* obj, uint32_t offset, const uint8_t* data, uint32_t count) {
 
-	if (offset + count >= obj->size * sizeof(CtAtom)) {
+	if (offset + count - 1 >= obj->size * sizeof(CtAtom)) {
 		CT_ERROR_ENGINE(
 			ct_thread_error,
 			"Container",
 			"DataOverflow",
-			"Object not large enought #%u (>= %u)", count, obj->size
+			"Object [%p] not large enought #%u (>= %u)", obj, count, obj->size
 		); // todoo fix
 		return;
 	}
