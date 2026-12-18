@@ -2,7 +2,7 @@
 # Cute Instruction Set
 
 The cute instruction set defines the following listed instruction. Each instruction's assembler representation and its implementation in the engine is also listed.
-Each `$_` signs represents an arbitrary slot. `immX` where X is a number, represents direct bits in the bytecode. For example, `imm32` represents 4 objtinuous bytes.
+Each `$x` represents a slot. `immX`, where X is a number, represents immediate bytes encoded directly in the bytecode. For example, `imm32` represents four consecutive bytes.
 
 ---
 
@@ -12,7 +12,7 @@ Engine Repr: *CT_INSTR_NULL*
 ```
 null
 ```
-Does absolutely nothing. Can be used as safe compiler placeholders. The engine can be objfigured to fail on null instructions as well.
+Does absolutely nothing. Can be used as safe compiler placeholders. The engine can be configured to fail on null instructions as well.
 
 ---
 
@@ -22,7 +22,7 @@ Engine Repr: *CT_INSTR_HALT*
 ```
 halt $x
 ```
-Causes the engine to halt/exit. $x stores the exit code.
+Causes the engine to halt. The value in `$x` becomes the exit code.
 
 ---
 
@@ -39,7 +39,8 @@ Outputs the current value of the referred slot. The first byte holds the format 
 - 3 : unsigned int (uint)
 - 4 : float
 - 5 : bool
-- 6 : object
+- 6 : char
+- 7 : object
 - _ : defaults to hexadecimal
 
 This is mostly for debugging.
@@ -62,7 +63,7 @@ Engine Repr: *CT_INSTR_LOAD_I16*
 ```
 loadi16 $x imm16 // imm16 -> $x
 ```
-Reads an int and writes the value to $x.
+Reads an i16 and writes the value to `$x`.
 
 ---
 
@@ -106,33 +107,33 @@ Reads a single byte and writes the value to $x.
 
 ---
 
-### readi64 `0x26`
-Engine Repr: *CT_INSTR_READ_I64*
+### loadi64 `0x26`
+Engine Repr: *CT_INSTR_LOAD_I64*
 
 ```
-readi64 $x imm32 // imm64 -> $x
+loadi64 $x imm64 // imm64 -> $x
 ```
-Loads an i64 from the data section with offset imm32.
+Reads an i64 immediate from the instruction stream and writes it to `$x`.
 
 ---
 
-### readu64 `0x27`
-Engine Repr: *CT_INSTR_READ_U64*
+### loadu64 `0x27`
+Engine Repr: *CT_INSTR_LOAD_U64*
 
 ```
-readu64 $x imm32 // imm64 -> $x
+loadu64 $x imm64 // imm64 -> $x
 ```
-Loads an u64 from the data section with offset imm32.
+Reads a u64 immediate from the instruction stream and writes it to `$x`.
 
 ---
 
-### readf64 `0x28`
-Engine Repr: *CT_INSTR_READ_F64*
+### loadf64 `0x28`
+Engine Repr: *CT_INSTR_LOAD_F64*
 
 ```
-readf64 $x imm32 // imm64 -> $x
+loadf64 $x imm64 // imm64 -> $x
 ```
-Loads an f64 from the data section with offset imm32.
+Reads an f64 immediate from the instruction stream and writes it to `$x`.
 
 ---
 
@@ -329,7 +330,7 @@ Engine Repr: *CT_INSTR_JMP*
 ```
 jmp imm32
 ```
-Makes an unobjditional jump by changing the program counter. The jump is offset based.
+Makes an unconditional jump by changing the program counter by the signed `imm32` offset.
 
 ---
 
@@ -353,7 +354,7 @@ Engine Repr: *CT_INSTR_JMP_LE*
 
 --- 
 
-Make a objditional jump by reading from the cmp flag directly.
+Makes a conditional jump by reading from the comparison flag directly.
 ```
 jmp imm32
 ```
@@ -368,7 +369,7 @@ Engine Repr: *CT_INSTR_JMP_IFNOT*
 
 ---
 
-Read a boolean value from a slot and jump depending on satisfied objdition.
+Reads a boolean value from a slot and jumps depending on its value.
 ```
 jmp $x imm32
 ```
@@ -420,11 +421,16 @@ Returns whatever is present in $x.
 
 ---
 
-### no assembler name `0xB3`
-Engine Repr: *CT_INSTR_HOSTCALL*
+### modcall `0xBA`
+Engine Repr: *CT_INSTR_MODCALL*
 
-This instruction is declared in the instruction set, but its engine handler is
-not implemented yet. It has no defined operands or behavior.
+Call a registered module function.
+```
+modcall $x $y $z
+```
+`$x` contains the module function ID, `$y` is the starting slot for its arguments, and `$z` is the slot where its return value is written.
+
+The module function ID is packed such that the upper 32 bits hold the module ID and the bottom 32 bits hold the function ID.
 
 ---
 
@@ -501,5 +507,18 @@ Create a shallow copy of an object.
 ```
 objcopy $x $y
 ```
+
+Where `$x` receives a shallow copy of the object in `$y`.
+
+---
+
+### objload `0xC7`
+Engine Repr: *CT_INSTR_OBJ_LOAD*
+
+Copy bytes from the image data section into an object.
+```
+objload $x $y
+```
+`$x` is the destination object. `$y` packs the data-section offset in its upper 32 bits and the byte count in its lower 32 bits. If the requested data range is unavailable, the instruction leaves the object unchanged.
 
 ---
