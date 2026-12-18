@@ -85,6 +85,14 @@ class TypeChecker(NodeVisitor):
 	def _visitCompilerDirective(self, node: Node.CompilerDirective):
 		return node
 
+
+	def _visitNamespace(self, node: Node.Namespace):
+		self.current_symtable = node.symtable.set_parent(self.current_symtable)
+		for index, artifact in enumerate(node.artifacts):
+			node.artifacts[index] = self._visit(artifact)
+		self.current_symtable = self.current_symtable.get_parent()
+		return node
+
 	
 	def _visitFunction(self, node: Node.Function):
 

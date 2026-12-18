@@ -69,6 +69,12 @@ class CodeGenerator(NodeVisitor):
 		return node
 
 
+	def _visitNamespace(self, node: Node.Namespace):
+		for artifact in node.artifacts:
+			self._visit(artifact)
+		return node
+
+
 	def _visitFunction(self, node: Node.Function):
 
 		assert node.symbol

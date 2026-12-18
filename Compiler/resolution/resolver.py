@@ -56,6 +56,14 @@ class Resolver(NodeVisitor):
 		return node
 
 
+	def _visitNamespace(self, node: Node.Namespace):
+		self.current_symtable = node.symtable.set_parent(self.current_symtable)
+		for artifact in node.artifacts:
+			self._visit(artifact)
+		self.current_symtable = self.current_symtable.get_parent()
+		return node
+
+
 	def _visitFunction(self, node: Node.Function):
 
 		if self.first_pass:

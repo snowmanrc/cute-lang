@@ -55,6 +55,13 @@ class Loader:
         return Path(filepath)
 
 
+    def _iter_artifacts(self, artifacts: list[Node.Artifact]):
+        for artifact in artifacts:
+            yield artifact
+            if isinstance(artifact, Node.Namespace):
+                yield from self._iter_artifacts(artifact.artifacts)
+
+
     def _load(self, filepath: Path):
 
         if not filepath.exists():
@@ -70,7 +77,7 @@ class Loader:
         source = self._parser.parse(filepath, stream)
         self._sources[str(filepath)] = source 
 
-        for artif in source.artifacts:
+        for artif in self._iter_artifacts(source.artifacts):
             if not isinstance(artif, Node.CompilerDirective): continue
             if artif.name != "load": continue
             path_to_load = self._handle_load_directive(artif).resolve().absolute()
@@ -87,4 +94,3 @@ class Loader:
 
         self._load(path)
         return Node.Program(self._sources)
-        

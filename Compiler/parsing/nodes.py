@@ -45,6 +45,14 @@ class Node:
 
 
 	@dataclass
+	class Namespace(Artifact):
+		"Represents a namespace"
+		name: str
+		artifacts: List[Node.Artifact]
+		symtable: sym.SymbolTable = field(default_factory=sym.SymbolTable)
+
+
+	@dataclass
 	class Function(Artifact):
 		"Represents a function defintion and implementation"
 		name: str
@@ -172,6 +180,10 @@ class NodeVisitor(ABC):
 
 	@abstractmethod
 	def _visitCompilerDirective(self, node: Node.CompilerDirective) -> NodeBase:
+		pass
+
+	@abstractmethod
+	def _visitNamespace(self, node: Node.Namespace) -> NodeBase:
 		pass
 
 	@abstractmethod

@@ -34,6 +34,11 @@ class Parser:
                 nodes.append(self._parseStruct())
                 continue
 
+            if self._tokens.expectKeyword(KeywordType.Namespace):
+                self._tokens.backtrack()
+                nodes.append(self._parseNamespace())
+                continue
+
             if self._tokens.expectSymbol(SymbolType.At):
                 self._tokens.backtrack()
                 nodes.append(self._parseCompilerDirective())
@@ -371,6 +376,48 @@ class Parser:
                 break
 
         return Node.Struct(name, False, fields)
+
+
+    def _parseNamespace(self) -> Node.Namespace:
+        """Parse a namespace containing top-level artifacts."""
+
+        if self._tokens.expectKeyword(KeywordType.Namespace) is None:
+            raise ValueError("Expected keyword Namespace")
+
+        name_token = self._tokens.expectToken(TokenType.Word)
+        if name_token is None:
+            raise ValueError("Expected namespace name")
+        name = name_token.extract(str)
+
+        if self._tokens.expectSymbol(SymbolType.LBrace) is None:
+            raise ValueError("Expected left brace after namespace name")
+
+        artifacts: list[Node.Artifact] = []
+
+        while True:
+            self._eatStmtEnders()
+            
+            if self._tokens.expectSymbol(SymbolType.RBrace):
+                break
+            if self._tokens.peek().type == TokenType.EOF:
+                raise ValueError(f"Unterminated namespace {name}")
+
+            if self._tokens.expectKeyword(KeywordType.Func):
+                self._tokens.backtrack()
+                artifacts.append(self._parseFunc())
+            elif self._tokens.expectKeyword(KeywordType.Struct):
+                self._tokens.backtrack()
+                artifacts.append(self._parseStruct())
+            elif self._tokens.expectKeyword(KeywordType.Namespace):
+                self._tokens.backtrack()
+                artifacts.append(self._parseNamespace())
+            elif self._tokens.expectSymbol(SymbolType.At):
+                self._tokens.backtrack()
+                artifacts.append(self._parseCompilerDirective())
+            else:
+                raise ValueError(f"Unexpected token in namespace {name}: {self._tokens.peek()}")
+
+        return Node.Namespace(name, artifacts)
 
 
     def _parseCompilerDirective(self) -> Node.CompilerDirective:
