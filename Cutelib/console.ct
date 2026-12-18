@@ -16,4 +16,12 @@ namespace console {
 		return
 	}
 
+    func readline() -> string_t {
+        let id = (0 << 32) | 1
+        let no_args: unknown
+        let str: string_t
+        __builtin__ instr modcall id no_args str
+        return str
+    } 
+
 }
