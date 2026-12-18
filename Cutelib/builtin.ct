@@ -43,14 +43,27 @@ namespace builtin {
     }
 
 
-    func objset(obj: object, idx: int, val: unknown) -> none {
+    func objset(obj: object, idx: uint, val: unknown) -> none {
         __builtin__ instr objset obj idx val
         return
     }
 
 
-    func objget(obj: object, idx: int) -> unknown {
+    func objget(obj: object, idx: uint) -> unknown {
         let val: unknown
+        __builtin__ instr objget val obj idx
+        return val
+    }
+
+
+    func objsetbyte(obj: object, idx: uint, val: uint) -> none {
+        __builtin__ instr objsetbyte obj idx val
+        return
+    }
+
+
+    func objgetbyte(obj: object, idx: uint) -> uint {
+        let val: uint
         __builtin__ instr objget val obj idx
         return val
     }
@@ -63,8 +76,8 @@ namespace builtin {
     }
 
 
-    func objload(obj: object, ref: datablobref) -> none {
-        __builtin__ instr objload obj ref
+    func objload(obj: object, offset: uint, ref: datablobref) -> none {
+        __builtin__ instr objload obj offset ref
         return
     }
 
@@ -81,7 +94,7 @@ namespace builtin {
     
     func makeobj(ref: datablobref) -> object {
         let o = objcreate((dbreflength(ref) + 7 as uint) / 8 as uint)
-        objload(o, ref)
+        objload(o, 0 as uint, ref)
         return o
     }
 

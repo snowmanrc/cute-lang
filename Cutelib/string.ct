@@ -1,0 +1,23 @@
+@load "Cutelib/builtin.ct"
+
+struct string_t*
+
+namespace string {
+
+    func new(ref: datablobref) -> string_t {
+        let data = builtin::makeobj(ref)
+        let s = builtin::objcreate(2 as uint) as unknown as string_t
+        builtin::objset(s as unknown as object, 0 as uint, builtin::dbreflength(ref) as unknown)
+        builtin::objset(s as unknown as object, 1 as uint, data as unknown)
+        return s
+    }
+
+    func len(s: string_t) -> uint {
+        return builtin::objget(s as unknown as object, 0 as uint) as uint
+    }
+
+    func data(s: string_t) -> object {
+        return builtin::objget(s as unknown as object, 1 as uint) as object
+    }
+     
+}

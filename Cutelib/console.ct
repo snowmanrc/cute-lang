@@ -1,0 +1,19 @@
+@load "Cutelib/builtin.ct"
+@load "Cutelib/string.ct"
+
+namespace console {
+    
+
+    func write(obj: object, size: uint) -> none {
+        let id = (0 << 32) | 0
+        let no_return: none
+        __builtin__ instr modcall id obj no_return
+        return
+    } 
+
+	func print(s: string_t) -> none {
+		write(string::data(s), string::len(s))
+		return
+	}
+
+}
