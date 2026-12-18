@@ -145,15 +145,24 @@ class Node:
 		callee: Node.Expression
 		args: List[Node.Expression]
 
+
 	@dataclass
 	class Return(Expression):
 		value: Optional[Node.Expression] = None
+
 
 	@dataclass
 	class TypeCast(Expression):
 		value: Node.Expression
 		to_type: Node.Identifier
 		kind: CastKind | None = None
+
+
+	@dataclass
+	class NamespaceAccess(Expression):
+		namespace: Node.Identifier | Node.NamespaceAccess
+		member: Node.Identifier
+		refers: Optional[sym.Symbol] = None # same as member's refers
 
 
 
@@ -184,6 +193,10 @@ class NodeVisitor(ABC):
 
 	@abstractmethod
 	def _visitNamespace(self, node: Node.Namespace) -> NodeBase:
+		pass
+
+	@abstractmethod
+	def _visitNamespaceAccess(self, node: Node.NamespaceAccess) -> NodeBase:
 		pass
 
 	@abstractmethod

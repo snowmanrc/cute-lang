@@ -68,3 +68,9 @@ class Struct(Symbol):
 
 	def __hash__(self) -> int:
 		return id(self)
+
+
+@dataclass
+class Namespace(Symbol):
+	name: str = field(default_factory=str)
+	symtable: SymbolTable = field(default_factory=SymbolTable)

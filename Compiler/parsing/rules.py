@@ -79,6 +79,7 @@ class Rules:
 
 	PARENTHESIS_INFIX_BP = 11.2
 	TYPECAST_BP = 10.0
+	NAMESPACE_ACCESS = 13.0
 
 	STATEMENT_ENDERS = [
 		SymbolType.RParen,

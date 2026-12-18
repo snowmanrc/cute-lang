@@ -50,6 +50,7 @@ class SymbolType(Enum):
 	DAmp = "&&"
 	DPipe = "||"
 	Colon = ":"
+	DoubleColon = "::"
 	Semicolon = ";"
 	Comma = ","
 	Dot = "."

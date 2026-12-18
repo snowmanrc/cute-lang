@@ -57,10 +57,41 @@ class Resolver(NodeVisitor):
 
 
 	def _visitNamespace(self, node: Node.Namespace):
+
+		if self.first_pass:
+			symbol = sym.Namespace(node.name, node.symtable) # references the same table
+			self.current_symtable[node.name] = symbol
+
 		self.current_symtable = node.symtable.set_parent(self.current_symtable)
+
 		for artifact in node.artifacts:
 			self._visit(artifact)
+
 		self.current_symtable = self.current_symtable.get_parent()
+		return node
+
+
+	def _visitNamespaceAccess(self, node: Node.NamespaceAccess):
+
+		self._visit(node.namespace)
+
+		if self.first_pass:
+			return node 
+
+		if node.namespace.refers is None:
+			raise ValueError("Nameppace not found")
+		
+		if not isinstance(node.namespace.refers, sym.Namespace):
+			raise ValueError("Namespace access only works on namespaces")
+
+		symbol = node.namespace.refers
+
+		if node.member.value not in symbol.symtable:
+			raise ValueError("unknwon memeber")
+
+		node.member.refers = symbol.symtable[node.member.value]
+		node.refers = node.member.refers
+
 		return node
 
 
@@ -106,6 +137,7 @@ class Resolver(NodeVisitor):
 			if symbol is None and not self.in_builtin_context:
 				raise ValueError(f"Unknown identifier: {node.value}")
 			node.refers = symbol
+			print(symbol)
 		return node
 
 

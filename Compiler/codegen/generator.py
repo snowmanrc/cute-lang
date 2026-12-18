@@ -75,6 +75,41 @@ class CodeGenerator(NodeVisitor):
 		return node
 
 
+	def _visitNamespaceAccess(self, node: Node.NamespaceAccess):
+		referred_sym = node.refers
+		assert referred_sym is not None
+
+		# todo: bad approach
+		# identifier should not here maybe?
+
+		if isinstance(referred_sym, syms.Variable):
+			self._state.pushSlot(self._state.getAssignedSlot(id(referred_sym)))
+
+		elif isinstance(referred_sym, syms.Function):
+			try:
+				proc_id = self._state.getAssignedProcId(id(referred_sym))
+			except KeyError:
+				self._assignProcedureId(referred_sym)
+				proc_id = self._state.getAssignedProcId(id(referred_sym))
+
+			slot = self._state.getTempSlot()
+
+			assert slot is not None
+
+			self._state.getCurrentProcedure().instructions.append(
+				Instruction(InstrSet.loadu32, [slot, proc_id])
+			)
+
+			self._state.pushSlot(slot)
+
+		else:
+			raise RuntimeWarning(f"Identifier {node} refers to {node.refers} which cannot be converted into any bytecode representative.")
+
+		return node
+
+
+
+
 	def _visitFunction(self, node: Node.Function):
 
 		assert node.symbol

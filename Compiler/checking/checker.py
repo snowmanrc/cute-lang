@@ -31,11 +31,10 @@ class TypeChecker(NodeVisitor):
 		self.first_pass = False
 		self._visitProgram(self.program)
 
+
 	def _visit(self, node: NodeType) -> NodeType:
-		print()
-		print(node.dump())
-		print(self.symbol_stack)
 		return super()._visit(node)
+
 
 	def _popSymbol(self) -> sym.Symbol:
 		if not self.symbol_stack:
@@ -91,6 +90,12 @@ class TypeChecker(NodeVisitor):
 		for index, artifact in enumerate(node.artifacts):
 			node.artifacts[index] = self._visit(artifact)
 		self.current_symtable = self.current_symtable.get_parent()
+		return node
+
+
+	def _visitNamespaceAccess(self, node: Node.NamespaceAccess):
+		assert node.refers
+		self.symbol_stack.append(node.refers)
 		return node
 
 	

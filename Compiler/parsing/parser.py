@@ -127,6 +127,17 @@ class Parser:
             if symbol_token is None:
                 raise ValueError("Expected symbol.")
 
+            if symbol_token.value == SymbolType.DoubleColon:
+                if not isinstance(lhs, (Node.Identifier, Node.NamespaceAccess)):
+                    raise ValueError("Invalid namespace access.")
+                
+                atom = self._parseAtom()
+                if not isinstance(atom, Node.Identifier):
+                    raise ValueError("Expected indentifier.")
+
+                lhs = Node.NamespaceAccess(lhs, atom)
+                continue
+
             if symbol_token.value == SymbolType.LParen:
                 self._tokens.backtrack()
                 if prev_bp >= Rules.PARENTHESIS_INFIX_BP:
@@ -396,7 +407,7 @@ class Parser:
 
         while True:
             self._eatStmtEnders()
-            
+
             if self._tokens.expectSymbol(SymbolType.RBrace):
                 break
             if self._tokens.peek().type == TokenType.EOF:
