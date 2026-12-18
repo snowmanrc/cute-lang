@@ -5,10 +5,10 @@ struct string_t*
 namespace string {
 
     func new(ref: datablobref) -> string_t {
-        let data = builtin::makeobj(ref)
-        let s = builtin::objcreate(2 as uint) as unknown as string_t
+        let size: uint = (builtin::dbreflength(ref) + 7 as uint) / 8 as uint + 1 as uint
+        let s = builtin::objcreate(size) as unknown as string_t
         builtin::objset(s as unknown as object, 0 as uint, builtin::dbreflength(ref) as unknown)
-        builtin::objset(s as unknown as object, 1 as uint, data as unknown)
+        builtin::objload(s as unknown as object, 8 as uint, ref)
         return s
     }
 
