@@ -13,21 +13,31 @@ git clone https://github.com/snowmanrc/cute-lang.git
 git clone git@github.com:snowmanrc/cute-lang.git
 ```
 
-### Building the Engine
-The build system used for the engine is `CMake` or my own build system `zero-build`.
-The configuration of both is the same so either would compile the engine correctly.
+### Install the Development Toolchain
+
+Run the installer from the repository root. It sets up the compiler's virtual environment, builds the engine, and creates `bin/cutelang` and `bin/cute` launchers. Choose CMake or zero-build interactively, or pass `--build-system`.
+
+```bash
+python install.py
+# or
+python install.py --build-system cmake
+python install.py --build-system zero
+```
+
+The default CMake build uses `build/cmake/`. zero-build is an optional Python extra and uses `build/zero/`; selecting it installs the extra in the project environment. Add the repository's `bin/` directory to `PATH` to run the commands.
+
+### Build the Engine Manually
 
 It is essential that either `gcc` or `clang` is used to compile the engine.
 
 ```bash
-cmake -B build -DBUILD=X # X is either "debug" or "release"
-cmake --build build --config=X
-# executable 'cute'
+cmake -S . -B build/cmake -DBUILD=release
+cmake --build build/cmake --config Release
 ```
-or using `zero-build`:
+or using zero-build (install it with `uv sync --extra zero-build`):
 
 ```bash
-zero make
+uv run zero make
 ```
 
 ### Setting up the Compiler

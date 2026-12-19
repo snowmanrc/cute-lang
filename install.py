@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import os
 import shutil
 import subprocess
@@ -33,22 +34,59 @@ def install_launcher(target: Path, link: Path) -> None:
 
 
 def main() -> None:
+	parser = argparse.ArgumentParser(description="Set up the Cute Lang development toolchain.")
+	parser.add_argument(
+		"--build-system",
+		choices=("cmake", "zero"),
+		help="engine build system to use (prompts when omitted)",
+	)
+	args = parser.parse_args()
+	build_system = args.build_system
+	if build_system is None:
+		try:
+			choice = input("Build system [cmake/zero] (cmake): ").strip().lower()
+		except EOFError:
+			choice = ""
+		build_system = choice or "cmake"
+		if build_system not in ("cmake", "zero"):
+			parser.error("build system must be 'cmake' or 'zero'")
+
 	if shutil.which("uv") is None:
 		print("install.py: uv is required to set up the Python compiler environment.", file=sys.stderr)
 		sys.exit(1)
-	if shutil.which("zero") is None:
-		print("install.py: zero-build (the 'zero' command) is required to build the VM.", file=sys.stderr)
+	if build_system == "cmake" and shutil.which("cmake") is None:
+		print("install.py: cmake is required for the selected build system.", file=sys.stderr)
 		sys.exit(1)
 
-	run(["uv", "sync"], "Setting up the compiler environment...")
-	run(["zero", "make"], "Building the engine...")
+	uv_sync = ["uv", "sync"]
+	if build_system == "zero":
+		uv_sync.extend(("--extra", "zero-build"))
+	run(uv_sync, "Setting up the compiler environment...")
+
+	if build_system == "cmake":
+		cmake_build_dir = PROJECT_DIR / "build" / "cmake"
+		run(
+			["cmake", "-S", ".", "-B", str(cmake_build_dir), "-DBUILD=release"],
+			"Configuring the engine with CMake...",
+		)
+		run(["cmake", "--build", str(cmake_build_dir), "--config", "Release"], "Building the engine...")
+	else:
+		run(["uv", "run", "zero", "make"], "Building the engine with zero-build...")
 
 	if os.name == "nt":
 		compiler = PROJECT_DIR / ".venv" / "Scripts" / "cutelang.exe"
-		vm = PROJECT_DIR / ".build" / "bin" / "cute.exe"
+		vm_candidates = (
+			PROJECT_DIR / "build" / "zero" / "bin" / "cute.exe",
+			PROJECT_DIR / "build" / "cmake" / "cute.exe",
+			PROJECT_DIR / "build" / "cmake" / "Release" / "cute.exe",
+		)
 	else:
 		compiler = PROJECT_DIR / ".venv" / "bin" / "cutelang"
-		vm = PROJECT_DIR / ".build" / "bin" / "cute"
+		vm_candidates = (
+			PROJECT_DIR / "build" / "zero" / "bin" / "cute",
+			PROJECT_DIR / "build" / "cmake" / "cute",
+		)
+	vm = next((path for path in vm_candidates if path.is_file()), vm_candidates[0])
 
 	for executable in (compiler, vm):
 		if not executable.is_file():

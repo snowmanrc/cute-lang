@@ -12,6 +12,9 @@ dependencies = [
     "mkdocs-redirects>=1.2.3",
 ]
 
+[project.optional-dependencies]
+zero-build = ["zero-build"]
+
 [project.scripts]
 cutelang = "Compiler:main"
 

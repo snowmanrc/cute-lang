@@ -14,7 +14,7 @@ if DEBUG:
 build = Build()
 
 build.compiler = "gcc"
-build.directory = ".build"
+build.directory = "build/zero"
 build.export_compile_commands = True
 build.arguments = Flags.gcc.Wall, Flags.gcc.Wextra
 
