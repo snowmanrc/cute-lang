@@ -2,6 +2,7 @@
 .vscode
 build/**
 .build/**
+/bin/
 .cache/
 __pycache__/**
 **/__pycache__/**
