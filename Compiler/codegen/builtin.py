@@ -1,3 +1,4 @@
+from Compiler.error import CodeGenError
 from Compiler.codegen.state import GeneratorState
 from Compiler.parsing.nodes import NodeVisitor, Node
 from Compiler.imagen.image import ImageBuilder
@@ -41,10 +42,10 @@ class BuiltinHandler:
 		handler = builtin_call.args[0]
 
 		if not isinstance(handler, Node.Identifier):
-			raise ValueError("__builtin__ handler can only be a word.")
+			raise CodeGenError("__builtin__ handler can only be a word.")
 
 		if handler.value not in self.handler_dispatch:
-			raise ValueError(f"Unknown __builtin__ handler: {handler.value}")
+			raise CodeGenError(f"Unknown __builtin__ handler: {handler.value}")
 
 		self.current_handler_arguments = builtin_call.args[1:] if len(builtin_call.args) >= 2 else []
 
@@ -54,7 +55,7 @@ class BuiltinHandler:
 	def builtin_out(self):
 
 		if len(self.current_handler_arguments) != 2:
-			raise ValueError(f"__builtin__ out requires 2 arguments.")
+			raise CodeGenError(f"__builtin__ out requires 2 arguments.")
 
 		fmt = self.current_handler_arguments[0]
 		slot = self.current_handler_arguments[1]
@@ -62,12 +63,12 @@ class BuiltinHandler:
 		if isinstance(fmt, Node.Identifier):
 			fmt_code = OUT_FMT.get(fmt.value, OUT_FMT["hex"])
 		else:
-			raise ValueError("Expected a fmt code for arg 1 of __builtin__ out.")
+			raise CodeGenError("Expected a fmt code for arg 1 of __builtin__ out.")
 
 		if isinstance(slot, Node.Identifier):
 			slot_num = self._encode_instruction_argument(slot, Format.u8, 0)
 		else:
-			raise ValueError("Expected an identifier for arg 2 of __builtin__ out.")
+			raise CodeGenError("Expected an identifier for arg 2 of __builtin__ out.")
 
 		out = Instruction(InstrSet.out, [fmt_code, slot_num])
 		self.state.getCurrentProcedure().instructions.append(out)
@@ -76,21 +77,21 @@ class BuiltinHandler:
 	def builtin_instr(self):
 
 		if not self.current_handler_arguments:
-			raise ValueError("__builtin__ instr requires an instruction name.")
+			raise CodeGenError("__builtin__ instr requires an instruction name.")
 
 		instruction_name = self.current_handler_arguments[0]
 		if not isinstance(instruction_name, Node.Identifier):
-			raise ValueError("Expected an instruction name for __builtin__ instr.")
+			raise CodeGenError("Expected an instruction name for __builtin__ instr.")
 
 		instruction = InstrSet.__members__.get(instruction_name.value)
 		if instruction is None:
-			raise ValueError(f"Unknown instruction for __builtin__ instr: {instruction_name.value}")
+			raise CodeGenError(f"Unknown instruction for __builtin__ instr: {instruction_name.value}")
 
 		arguments = self.current_handler_arguments[1:]
 		_, argument_formats = instruction.value
 		expected_argument_count = len(argument_formats)
 		if len(arguments) != expected_argument_count:
-			raise ValueError(
+			raise CodeGenError(
 				f"__builtin__ instr {instruction.name} requires {expected_argument_count} arguments; "
 				f"got {len(arguments)}."
 			)
@@ -106,7 +107,7 @@ class BuiltinHandler:
 
 		if isinstance(argument, Node.Identifier):
 			if fmt != Format.u8:
-				raise ValueError(
+				raise CodeGenError(
 					f"Argument {position} of __builtin__ instr must be a literal for format {fmt.value}."
 				)
 
@@ -123,4 +124,4 @@ class BuiltinHandler:
 			if isinstance(argument.value, str):
 				return ord(argument.value)
 
-		raise ValueError(f"Argument {position} of __builtin__ instr must be an identifier or literal.")
+		raise CodeGenError(f"Argument {position} of __builtin__ instr must be an identifier or literal.")

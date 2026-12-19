@@ -1,3 +1,4 @@
+from Compiler.error import CodeGenError
 from dataclasses import dataclass
 from abc import ABC, abstractmethod
 
@@ -42,7 +43,7 @@ class Instruction(CompileableUnit):
 	def __post_init__(self) -> None:
 		expected_argument_count = len(self.details.value[1])
 		if len(self.arguments) != expected_argument_count:
-			raise ValueError(
+			raise CodeGenError(
 				f"Instruction {self.details.name} requires {expected_argument_count} arguments; "
 				f"got {len(self.arguments)}."
 			)
@@ -66,7 +67,7 @@ class Instruction(CompileableUnit):
 				fmt = arg.refer(builder)
 
 				if fmt != arg_fmts[i]:
-					raise ValueError(f"Incompatible reference unit. Cannot write {fmt} in place of {arg_fmts[i]}")
+					raise CodeGenError(f"Incompatible reference unit. Cannot write {fmt} in place of {arg_fmts[i]}")
 				continue
 
 			builder.add_to_instr_pool(arg_fmts[i], arg)
@@ -112,13 +113,13 @@ class Constant(CompileableUnit, ReferenceUnit):
 	def refer(self, builder: ImageBuilder) -> Format:
 
 		if not hasattr(self, "_offset"):
-			raise ValueError(f"{self} not registered yet. Does not have offset!")
+			raise CodeGenError(f"{self} not registered yet. Does not have offset!")
 
 
 		if not (0 <= self._offset <= 0xFFFFFFFF):
-			raise ValueError(f"{self} offset {self._offset} does not fit in 32 bits")
+			raise CodeGenError(f"{self} offset {self._offset} does not fit in 32 bits")
 		if not (0 <= self.length <= 0xFFFFFFFF):
-			raise ValueError(f"{self} length {self.length} does not fit in 32 bits")
+			raise CodeGenError(f"{self} length {self.length} does not fit in 32 bits")
 
 		packed = (self._offset << 32) | self.length
 		builder.add_to_instr_pool(Format.u64, packed)

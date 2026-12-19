@@ -1,3 +1,4 @@
+from Compiler.error import CodeGenError
 from typing import Literal
 
 from Compiler.imagen.instructions import InstrSet
@@ -33,7 +34,7 @@ def map_typed_instruction(variants: list[InstrSet], t: Literal["int", "uint", "f
 		case "float":
 			return variants[2]
 		case _:
-			raise ValueError("Unknown operation type")
+			raise CodeGenError("Unknown operation type")
 
 
 # comparison operation to instruction mapping

@@ -1,3 +1,4 @@
+from Compiler.error import ResolutionError
 from typing import Optional
 
 from Compiler.parsing.basenode import NodeBase
@@ -79,15 +80,15 @@ class Resolver(NodeVisitor):
 			return node 
 
 		if node.namespace.refers is None:
-			raise ValueError("Nameppace not found")
+			raise ResolutionError("Nameppace not found")
 		
 		if not isinstance(node.namespace.refers, sym.Namespace):
-			raise ValueError("Namespace access only works on namespaces")
+			raise ResolutionError("Namespace access only works on namespaces")
 
 		symbol = node.namespace.refers
 
 		if node.member.value not in symbol.symtable:
-			raise ValueError("unknwon memeber")
+			raise ResolutionError("unknwon memeber")
 
 		node.member.refers = symbol.symtable[node.member.value]
 		node.refers = node.member.refers
@@ -100,7 +101,7 @@ class Resolver(NodeVisitor):
 		if self.first_pass:
 
 			if node.name in self.current_symtable:
-				raise ValueError(f"Redefinition of function: {node.name}")
+				raise ResolutionError(f"Redefinition of function: {node.name}")
 
 			node.symbol = sym.Function()
 			node.symbol.name = node.name
@@ -135,9 +136,8 @@ class Resolver(NodeVisitor):
 		if not self.first_pass:
 			symbol = self.current_symtable.recursive_get(node.value, default=None)
 			if symbol is None and not self.in_builtin_context:
-				raise ValueError(f"Unknown identifier: {node.value}")
+				raise ResolutionError(f"Unknown identifier: {node.value}")
 			node.refers = symbol
-			print(symbol)
 		return node
 
 
@@ -182,7 +182,7 @@ class Resolver(NodeVisitor):
 		if self.first_pass:
 
 			if node.name in self.current_symtable:
-				raise ValueError(f"Identifier already defined within scope: {node.name}")
+				raise ResolutionError(f"Identifier already defined within scope: {node.name}")
 
 			node.symbol = sym.Variable()
 			node.symbol.name = node.name
@@ -244,7 +244,7 @@ class Resolver(NodeVisitor):
 		if self.first_pass:
 
 			if node.name in self.current_symtable:
-				raise ValueError(f"Identifier already defined within scope: {node.name}")
+				raise ResolutionError(f"Identifier already defined within scope: {node.name}")
 
 			node.symbol = sym.Struct()
 			node.symbol.name = node.name

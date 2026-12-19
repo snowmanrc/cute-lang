@@ -1,5 +1,14 @@
 import sys
 
+from Compiler.error import (
+	CodeGenError,
+	CheckingError,
+	ImageError,
+	LexingError,
+	LoadingError,
+	ParsingError,
+	ResolutionError,
+)
 from Compiler.loading.loader import Loader
 from Compiler.resolution.resolver import Resolver
 from Compiler.checking.checker import TypeChecker
@@ -25,17 +34,28 @@ class Orchestrator:
 		Compiles a source file into a cute file
 		"""
 
-		loader = Loader()
-		program = loader.load(srcfile)
-		
-		resolver = Resolver()
-		resolver.resolve(program)
+		try:
+			loader = Loader()
+			program = loader.load(srcfile)
 			
-		checker = TypeChecker()
-		checker.check(program)
+			resolver = Resolver()
+			resolver.resolve(program)
+				
+			checker = TypeChecker()
+			checker.check(program)
 
-		gen = CodeGenerator()
-		gen.generate(program, outfile)
+			gen = CodeGenerator()
+			gen.generate(program, outfile)
+		except (
+			LexingError,
+			ParsingError,
+			ResolutionError,
+			CheckingError,
+			CodeGenError,
+			ImageError,
+			LoadingError,
+		) as error:
+			print(f"{error.__class__.__name__} :: {error}")
 
 
 	def run(self):

@@ -1,3 +1,4 @@
+from Compiler.error import CodeGenError
 from Compiler.codegen.units import Procedure
 
 # the number of slots in a procedure
@@ -66,7 +67,7 @@ class GeneratorState:
 	def getCurrentState(self) -> ProcedureState:
 		"Get the current procedure state."
 		if self._proc_state is None:
-			raise ValueError("No active procedure state.")
+			raise CodeGenError("No active procedure state.")
 		return self._proc_state
 
 

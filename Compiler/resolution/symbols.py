@@ -1,3 +1,4 @@
+from Compiler.error import ResolutionError
 from dataclasses import dataclass, field
 from typing import Literal, Optional, TypeVar
 
@@ -22,7 +23,7 @@ class SymbolTable(dict[str, Symbol]):
 	def get_parent(self) -> SymbolTable:
 		"Get the parent of the table, raises ValueError if no parent."
 		if self.parent is None:
-			raise ValueError("Symbol Table has no parent.")
+			raise ResolutionError("Symbol Table has no parent.")
 		return self.parent
 
 

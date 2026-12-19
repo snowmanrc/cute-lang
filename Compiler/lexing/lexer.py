@@ -1,3 +1,4 @@
+from Compiler.error import LexingError
 from typing import Optional
 
 from Compiler.lexing.stream import TokenStream
@@ -69,7 +70,7 @@ class Lexer:
 				tokens.append(symbol_token)
 				continue
 
-			raise ValueError(f"Unexpected character '{ch}' at index {self._pos}")
+			raise LexingError(f"Unexpected character '{ch}' at index {self._pos}")
 
 		tokens.append(Token(TokenType.EOF, self._line, self._col, 0))
 		return TokenStream(tokens)
@@ -179,7 +180,7 @@ class Lexer:
 			if ch == '\\':
 				self._advance() 
 				if self._pos >= self._length:
-					raise ValueError("Unterminated string literal")
+					raise LexingError("Unterminated string literal")
 				
 				escaped = self._peek()
 				if escaped == 'n':
@@ -202,7 +203,7 @@ class Lexer:
 			self._advance()
 
 		if self._pos >= self._length:
-			raise ValueError("Unterminated string literal")
+			raise LexingError("Unterminated string literal")
 
 		self._advance()
 		return self._makeToken(TokenType.String, "".join(chars), start, line, col)
@@ -216,13 +217,13 @@ class Lexer:
 		self._advance()
 
 		if self._pos >= self._length:
-			raise ValueError("Unterminated char literal")
+			raise LexingError("Unterminated char literal")
 
 		ch = self._peek()
 		if ch == '\\':
 			self._advance()
 			if self._pos >= self._length:
-				raise ValueError("Unterminated char literal")
+				raise LexingError("Unterminated char literal")
 
 			escaped = self._peek()
 			if escaped == 'n':
@@ -243,7 +244,7 @@ class Lexer:
 			self._advance()
 
 		if self._pos >= self._length or self._peek() != "'":
-			raise ValueError("Unterminated or multi-character char literal")
+			raise LexingError("Unterminated or multi-character char literal")
 
 		self._advance() 
 		return self._makeToken(TokenType.Char, val, start, line, col)

@@ -1,3 +1,4 @@
+from Compiler.error import LoadingError
 from Compiler.lexing.lexer import Lexer
 from Compiler.parsing.parser import Parser
 from Compiler.parsing.nodes import Node
@@ -42,13 +43,13 @@ class Loader:
 
     def _handle_load_directive(self, directive: Node.CompilerDirective) -> Path:
         if len(directive.args) != 1:
-            raise ValueError("Invalid load directive")
+            raise LoadingError("Invalid load directive")
         
         if not isinstance(directive.args[0], Node.Literal):
-            raise ValueError("Invalid load directive")
+            raise LoadingError("Invalid load directive")
 
         if directive.args[0].type != "string":
-            raise ValueError("Invalid load directive")
+            raise LoadingError("Invalid load directive")
         
         filepath = str(directive.args[0].value)
 
@@ -65,7 +66,7 @@ class Loader:
     def _load(self, filepath: Path):
 
         if not filepath.exists():
-            raise FileNotFoundError(f"Could not be loaded: {filepath}")
+            raise LoadingError(f"Could not be loaded: {filepath}")
 
         if str(filepath) in self._scanned_files:
             return 

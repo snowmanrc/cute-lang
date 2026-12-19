@@ -1,3 +1,4 @@
+from Compiler.error import CodeGenError
 from Compiler.codegen.defintions import CMP_INSTRUCTION_ENCODING_TABLE, INSTRUCTION_ENCODING_TABLE, map_typed_instruction
 from Compiler.codegen.state import GeneratorState
 from Compiler.parsing.op import BinaryOpType, UnaryOpType
@@ -31,9 +32,8 @@ class CodeGenerator(NodeVisitor):
 		self._visitProgram(program)
 
 		if not self._entrypoint_found:
-			raise ValueError("main not defined in root scope.")
+			raise CodeGenError("main not defined in root scope.")
 
-		print(self._program)
 		self._program.assemble(self._image_builder)
 		image = self._image_builder.generate()
 
@@ -103,7 +103,7 @@ class CodeGenerator(NodeVisitor):
 			self._state.pushSlot(slot)
 
 		else:
-			raise RuntimeWarning(f"Identifier {node} refers to {node.refers} which cannot be converted into any bytecode representative.")
+			raise CodeGenError(f"Identifier {node} refers to {node.refers} which cannot be converted into any bytecode representative.")
 
 		return node
 
@@ -142,7 +142,7 @@ class CodeGenerator(NodeVisitor):
 		value: int | float | ReferenceUnit = 0
 
 		if slot is None:
-			raise ValueError()
+			raise CodeGenError()
 
 		match node.type:
 			case "int":
@@ -199,7 +199,7 @@ class CodeGenerator(NodeVisitor):
 			self._state.pushSlot(slot)
 
 		else:
-			raise RuntimeWarning(f"Identifier {node.value} refers to {node.refers} which cannot be converted into any bytecode representative.")
+			raise CodeGenError(f"Identifier {node.value} refers to {node.refers} which cannot be converted into any bytecode representative.")
 
 		return node
 
@@ -397,7 +397,7 @@ class CodeGenerator(NodeVisitor):
 			case CastKind.F2U:
 				instr = InstrSet.f2u
 			case _:
-				raise ValueError("unsupported cast kind")
+				raise CodeGenError("unsupported cast kind")
 
 		slot = self._state.getTempSlot()
 		assert slot is not None

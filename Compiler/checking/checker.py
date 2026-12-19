@@ -1,3 +1,4 @@
+from Compiler.error import CheckingError
 from typing import Optional
 
 from Compiler.parsing.nodes import Node, NodeType, NodeVisitor
@@ -38,16 +39,16 @@ class TypeChecker(NodeVisitor):
 
 	def _popSymbol(self) -> sym.Symbol:
 		if not self.symbol_stack:
-			raise ValueError("Type checker expression stack is empty.")
+			raise CheckingError("Type checker expression stack is empty.")
 		return self.symbol_stack.pop()
 
 
 	def _getExpressionType(self, expression: Node.Expression, context: str) -> sym.Struct:
 		if not isinstance(expression, Node.Identifier):
-			raise TypeError(f"{context} must name a struct type.")
+			raise CheckingError(f"{context} must name a struct type.")
 		type_symbol = expression.refers
 		if not isinstance(type_symbol, sym.Struct):
-			raise TypeError(f"{expression.value} is not a valid {context}.")
+			raise CheckingError(f"{expression.value} is not a valid {context}.")
 		return type_symbol
 
 
@@ -132,7 +133,7 @@ class TypeChecker(NodeVisitor):
 		symbol = self._popSymbol()
 
 		if not isinstance(symbol, sym.Struct):
-			raise TypeError(f"{symbol} is not a valid type.")
+			raise CheckingError(f"{symbol} is not a valid type.")
 
 		self.current_func_sym.returns = symbol
 
@@ -161,7 +162,7 @@ class TypeChecker(NodeVisitor):
 	def _visitIdentifier(self, node: Node.Identifier):
 		symbol = self.current_symtable.recursive_get(node.value, default=None)
 		if symbol is None:
-			raise ValueError(f"Unknown identifier: {node.value}")
+			raise CheckingError(f"Unknown identifier: {node.value}")
 
 		self.symbol_stack.append(symbol)
 		return node
@@ -184,7 +185,7 @@ class TypeChecker(NodeVisitor):
 		condition = self.typeof(self._popSymbol())
 
 		if condition is not prim.BOOL_STRUCT:
-			raise ValueError("if condition must be bool.")
+			raise CheckingError("if condition must be bool.")
 
 		node.then_branch = self._visit(node.then_branch)
 		if node.else_branch:
@@ -197,7 +198,7 @@ class TypeChecker(NodeVisitor):
 		condition = self.typeof(self._popSymbol())
 
 		if condition is not prim.BOOL_STRUCT:
-			raise ValueError("while condition must be bool.")
+			raise CheckingError("while condition must be bool.")
 
 		node.body = self._visit(node.body)
 		return node
@@ -210,7 +211,7 @@ class TypeChecker(NodeVisitor):
 		condition = self.typeof(self._popSymbol())
 
 		if condition is not prim.BOOL_STRUCT:
-			raise ValueError("for condition must be bool.")
+			raise CheckingError("for condition must be bool.")
 
 		node.step = self._visit(node.step)
 		node.body = self._visit(node.body)
@@ -225,7 +226,7 @@ class TypeChecker(NodeVisitor):
 			node.type = self._visit(node.type)
 			type_sym = self._popSymbol()
 			if not isinstance(type_sym, sym.Struct):
-				raise ValueError(f"Expected type to be a Struct, not {type_sym}.")
+				raise CheckingError(f"Expected type to be a Struct, not {type_sym}.")
 			node.symbol.type = type_sym
 
 		if node.value is not None:
@@ -235,13 +236,13 @@ class TypeChecker(NodeVisitor):
 			if node.symbol.type is None:
 				node.symbol.type = value_type
 			elif value_type is not node.symbol.type:
-				raise ValueError(
+				raise CheckingError(
 					f"{value_type.name} is not assignable to {node.symbol.type.name} "
 					f"in declaration of {node.name}."
 				)
 
 		if node.symbol.type is None:
-			raise ValueError(f"Declaration of {node.name} needs a type or an initializer.")
+			raise CheckingError(f"Declaration of {node.name} needs a type or an initializer.")
 
 		return node
 
@@ -254,11 +255,11 @@ class TypeChecker(NodeVisitor):
 		left_type = self.typeof(self._popSymbol())
 
 		if right_type is not left_type:
-			raise ValueError(f"Cannot perform {node.op} between {node.left} and {node.right}.")
+			raise CheckingError(f"Cannot perform {node.op} between {node.left} and {node.right}.")
 
 		if node.op == BinaryOpType.Assign:
 			if not isinstance(node.left, Node.Identifier): # this should instead check for whether lhs is a Variable symbol todo
-				raise ValueError("The left side of an assignment must be a variable.")
+				raise CheckingError("The left side of an assignment must be a variable.")
 			self.symbol_stack.append(right_type)
 
 		elif node.op == BinaryOpType.Access:
@@ -276,7 +277,7 @@ class TypeChecker(NodeVisitor):
 
 		elif node.op in (BinaryOpType.And, BinaryOpType.Or):
 			if left_type is not prim.BOOL_STRUCT or right_type is not prim.BOOL_STRUCT:
-				raise ValueError(f"{node.op} requires bool operands.")
+				raise CheckingError(f"{node.op} requires bool operands.")
 			self.symbol_stack.append(prim.BOOL_STRUCT)
 
 		else:
@@ -287,7 +288,7 @@ class TypeChecker(NodeVisitor):
 			elif left_type is prim.FLOAT_STRUCT:
 				node.op_type = "float"
 			else:
-				raise ValueError(f"{node.op} requires numeric operands.")
+				raise CheckingError(f"{node.op} requires numeric operands.")
 
 		
 			self.symbol_stack.append(left_type)
@@ -302,10 +303,10 @@ class TypeChecker(NodeVisitor):
 		operand_type = self.typeof(operand)
 
 		if node.op is UnaryOpType.Not and operand_type is not prim.BOOL_STRUCT:
-			raise ValueError(f"Unary {node.op} requires a bool operand.")
+			raise CheckingError(f"Unary {node.op} requires a bool operand.")
 
 		if node.op is UnaryOpType.BitNot and operand_type not in (prim.INT_STRUCT, prim.UINT_STRUCT):
-			raise ValueError(f"Unary {node.op} requires an int/uint operand.")
+			raise CheckingError(f"Unary {node.op} requires an int/uint operand.")
 
 		if node.op is UnaryOpType.Negate:
 			if operand_type is prim.INT_STRUCT:
@@ -313,7 +314,7 @@ class TypeChecker(NodeVisitor):
 			elif operand_type is prim.FLOAT_STRUCT:
 				node.op_type = "float"
 			else: 
-				raise ValueError(f"Unary {node.op} requires an int/float operand")
+				raise CheckingError(f"Unary {node.op} requires an int/float operand")
 
 		self.symbol_stack.append(prim.BOOL_STRUCT if node.op is UnaryOpType.Not else operand_type)
 
@@ -327,10 +328,10 @@ class TypeChecker(NodeVisitor):
 		func_sym = self._popSymbol()
 
 		if not isinstance(func_sym, sym.Function):
-			raise ValueError(f"{node.callee} is not callable.")
+			raise CheckingError(f"{node.callee} is not callable.")
 
 		if len(node.args) != len(func_sym.arguments):
-			raise ValueError(
+			raise CheckingError(
 				f"Function {func_sym.name} expects {len(func_sym.arguments)} arguments, "
 				f"got {len(node.args)}."
 			)
@@ -343,7 +344,7 @@ class TypeChecker(NodeVisitor):
 			assert parameter.type
 			argument_type = self.typeof(argument)
 			if argument_type is not parameter.type:
-				raise ValueError(
+				raise CheckingError(
 					f"{argument_type.name} is not assignable to {parameter.type.name} "
 					f"in argument {index} to {func_sym.name}."
 				)
@@ -355,20 +356,20 @@ class TypeChecker(NodeVisitor):
 
 	def _visitReturn(self, node: Node.Return):
 		if self.current_func_sym is None:
-			raise TypeError("Return outside of function.")
+			raise CheckingError("Return outside of function.")
 
 		assert self.current_func_sym.returns
 
 		if node.value is None:
 			if self.current_func_sym.returns is not prim.NONE_STRUCT:
-				raise ValueError(f"Function {self.current_func_sym.name} must return a value.")
+				raise CheckingError(f"Function {self.current_func_sym.name} must return a value.")
 
 		else:
 			node.value = self._visit(node.value)
 			value = self._popSymbol()
 			value_type = self.typeof(value)
 			if value_type is not self.current_func_sym.returns:
-				raise ValueError(
+				raise CheckingError(
 					f"{value_type.name} is not assignable to {self.current_func_sym.returns.name} "
 					f"in return from {self.current_func_sym.name}."
 				)
@@ -388,7 +389,7 @@ class TypeChecker(NodeVisitor):
 		kind = classify_conversion(expr_type, to_type)
 
 		if kind is None:
-			raise ValueError(
+			raise CheckingError(
 				f"{expr_type.name} is not assignable to {to_type.name}."
 			)
 

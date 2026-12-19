@@ -1,3 +1,4 @@
+from Compiler.error import ImageError
 import struct
 from Compiler.imagen.definitions import MAGIC_ID, HEADER_FORMAT, Format
 
@@ -32,7 +33,7 @@ class ImageBuilder:
 		procedure_size = 8
 
 		if procedure_id < 0:
-			raise ValueError("procedure_id must be non-negative")
+			raise ImageError("procedure_id must be non-negative")
 
 		bytecode_index = len(self.instruction_pool)
 		required_size = (procedure_id + 1) * procedure_size
@@ -72,7 +73,7 @@ class ImageBuilder:
 	def mark_label(self, label_id: int):
 		"At the current address, mark a labe"
 		if label_id in self.label_addresses:
-			raise ValueError(f"Label already registered: {label_id}")
+			raise ImageError(f"Label already registered: {label_id}")
 		self.label_addresses[label_id] = self.get_address()
 
 
@@ -110,7 +111,7 @@ class ImageBuilder:
 
 		for refr_address, label in self.label_references.items():
 			if label not in self.label_addresses:
-				raise ValueError(f"Label {label} not found.")
+				raise ImageError(f"Label {label} not found.")
 
 			label_address = self.label_addresses[label]
 
