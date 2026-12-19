@@ -9,19 +9,18 @@ A list of stuff to do.
 - <del>Refactor the codegen</del>
 - <del>Add Typecasting</del>
 - <del>Add binary operation implementations for other types</del>
-- Add implicit typecasting for assignement? so `let u: float = 12` automatically gets converted to float.
+
 - <del>Add unary operations</del>
-- Add datablobs
-    - "hello world" is of type datablob[char] and the compiler will emit instructions to create it at runtime
-    - [1, 2, 3, 4] is the same but of type datablob[int]
-    - these will lay the foundation for later objects
+- <del>Add datablobrefs</del>
+- <del>Add namespaces</del>
+- <del>Add multiple file loading</del>
 - Add object creation, access, methods. basically everything
-- Add namespaces
-- Add multiple file loading
+- Add implicit typecasting for assignement? so `let u: float = 12` automatically gets converted to float.
 - Add generics
 
 
 ### Engine
-- Add a console module
+- <del>Ability to load n bytes from the data section directly into an object</del>
+- Add a console module `WIP`
+- Add a sys module
 - Add a file module
-- Ability to load n bytes from the data section directly into a container
