@@ -100,29 +100,36 @@ namespace console {
 
     func print(s: string_t) -> none {
         out::write(s as unknown as object)
-        out::flush()
         return
     }
 
 
     func log(s: string_t) -> none {
-        out::write(s as unknown as object)
+        err::write(s as unknown as object)
+        err::flush()
         return
     }
 
 
     func readline() -> string_t {
-        flush()
+        out::flush()
         return in::readline() as unknown as string_t
     }
 
 
     func error(s: string_t) -> none {
-        err::write(s as unknown as object) 
+        err::write(s as unknown as object)
         return
     }
 
+
     func flush() -> none {
+        out::flush()
+        return
+    }
+
+
+    func flushall() -> none {
         out::flush()
         err::flush()
         return
