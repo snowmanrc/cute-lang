@@ -13,5 +13,3 @@ code --install-extension cute-language-0.1.0.vsix
 ```
 
 Then open a `.ct` file. VS Code should show **Cute** in the language-mode selector.
-
-The grammar recognizes Cute's keywords, declarations, types, comments, strings, characters, numbers (including hexadecimal and binary), builtins, operators, and delimiters.

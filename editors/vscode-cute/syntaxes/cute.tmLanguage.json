@@ -4,9 +4,11 @@
   "scopeName": "source.cute",
   "patterns": [
     { "include": "#comments" },
+    { "include": "#directives" },
     { "include": "#strings" },
     { "include": "#numbers" },
     { "include": "#declarations" },
+    { "include": "#namespaces" },
     { "include": "#casts" },
     { "include": "#types" },
     { "include": "#builtins" },
@@ -14,6 +16,17 @@
     { "include": "#operators" }
   ],
   "repository": {
+    "directives": {
+      "patterns": [
+        {
+          "match": "(@)([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "punctuation.definition.directive.cute" },
+            "2": { "name": "keyword.control.directive.cute" }
+          }
+        }
+      ]
+    },
     "comments": {
       "patterns": [
         {
@@ -72,6 +85,17 @@
           "captures": {
             "1": { "name": "storage.type.cute" },
             "2": { "name": "entity.name.type.class.cute" }
+          }
+        }
+      ]
+    },
+    "namespaces": {
+      "patterns": [
+        {
+          "match": "\\b(namespace)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.namespace.cute" },
+            "2": { "name": "entity.name.namespace.cute" }
           }
         }
       ]
