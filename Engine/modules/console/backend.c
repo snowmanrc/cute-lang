@@ -61,16 +61,16 @@ ct_b_console_readline(uint8_t* buf, uint64_t cap, uint64_t* bytes_read) {
 	uint64_t size = 0;
 
 	while (true) {
+		if (size >= cap) {
+			*bytes_read = size;
+			return CtBConsoleStatus_BufOverflow;
+		}
+
 		int32_t c = getc(stdin);
 
 		if (c == -1) {
 			*bytes_read = size;
 			return CtBConsoleStatus_EOF;
-		}
-		
-		if (size >= cap) {
-			*bytes_read = size;
-			return CtBConsoleStatus_BufOverflow;
 		}
 
 		buf[size++] = (char) c;
@@ -89,16 +89,16 @@ ct_b_console_readall(uint8_t* buf, uint64_t cap, uint64_t* bytes_read)  {
 	uint64_t size = 0;
 
 	while (true) {
+		if (size >= cap) {
+			*bytes_read = size;
+			return CtBConsoleStatus_BufOverflow;
+		}
+
 		int32_t c = getc(stdin);
 
 		if (c == -1) {
 			*bytes_read = size;
 			return CtBConsoleStatus_EOF;
-		}
-		
-		if (size >= cap) {
-			*bytes_read = size;
-			return CtBConsoleStatus_BufOverflow;
 		}
 
 		buf[size++] = (char) c;

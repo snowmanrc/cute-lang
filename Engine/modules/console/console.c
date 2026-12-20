@@ -1,5 +1,7 @@
 #include <stdint.h>
+#include <stdbool.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "common/atom.h"
 #include "core/context.h"
@@ -118,11 +120,32 @@ ct_m_console_readline(CtModuleFuncArg* arg) {
 	CtObject* buffer = _newbuffer(arg, capacity);
 	uint8_t* data = (uint8_t*)ct_obj_atoms(buffer) + 8;
 	uint64_t bytes_read = 0;
+	CtConsoleStatus status;
 
-	CtConsoleStatus status = ct_b_console_readline(data, capacity, &bytes_read);
-	if (status != CtBConsoleStatus_Ok && status != CtBConsoleStatus_EOF) {
-		exit(3);
+	while (true) {
+		uint64_t bytes_read_now = 0;
+		status = ct_b_console_readline(data + bytes_read, capacity - bytes_read, &bytes_read_now);
+		bytes_read += bytes_read_now;
+
+		if (status != CtBConsoleStatus_BufOverflow) {
+			break;
+		}
+
+		uint64_t new_capacity = capacity == 0 ? 1 : capacity * 2;
+		if (new_capacity <= capacity || new_capacity > UINT32_MAX - 8) {
+			exit(3);
+		}
+
+		CtObject* new_buffer = _newbuffer(arg, new_capacity);
+		uint8_t* new_data = (uint8_t*)ct_obj_atoms(new_buffer) + 8;
+		memmove(new_data, data, bytes_read);
+
+		buffer = new_buffer;
+		data = new_data;
+		capacity = new_capacity;
 	}
+
+	if (status != CtBConsoleStatus_Ok && status != CtBConsoleStatus_EOF) exit(3);
 
 	ct_obj_set(buffer, 0, (CtTypedAtom) {
 		.type = CT_ATOM_PRIMITIVE,
@@ -145,10 +168,32 @@ ct_m_console_readall(CtModuleFuncArg* arg) {
 	uint8_t* data = (uint8_t*)ct_obj_atoms(buffer) + 8;
 	uint64_t bytes_read = 0;
 
-	CtConsoleStatus status = ct_b_console_readall(data, capacity, &bytes_read);
-	if (status != CtBConsoleStatus_Ok && status != CtBConsoleStatus_EOF) {
-		exit(3);
+	CtConsoleStatus status;
+
+	while (true) {
+		uint64_t bytes_read_now = 0;
+		status = ct_b_console_readall(data + bytes_read, capacity - bytes_read, &bytes_read_now);
+		bytes_read += bytes_read_now;
+
+		if (status != CtBConsoleStatus_BufOverflow) {
+			break;
+		}
+
+		uint64_t new_capacity = capacity == 0 ? 1 : capacity * 2;
+		if (new_capacity <= capacity || new_capacity > UINT32_MAX - 8) {
+			exit(3);
+		}
+
+		CtObject* new_buffer = _newbuffer(arg, new_capacity);
+		uint8_t* new_data = (uint8_t*)ct_obj_atoms(new_buffer) + 8;
+		memmove(new_data, data, bytes_read);
+
+		buffer = new_buffer;
+		data = new_data;
+		capacity = new_capacity;
 	}
+
+	if (status != CtBConsoleStatus_Ok && status != CtBConsoleStatus_EOF) exit(3);
 
 	ct_obj_set(buffer, 0, (CtTypedAtom) {
 		.type = CT_ATOM_PRIMITIVE,
