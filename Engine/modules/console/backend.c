@@ -14,8 +14,8 @@ ct_b_console_write(uint32_t stream, const uint8_t* data, uint64_t count, uint64_
 
 	FILE* fp;
 	
-	if (stream == 0) fp = stdout;
-	else if (stream == 1) fp = stderr;
+	if (stream == 1) fp = stdout;
+	else if (stream == 2) fp = stderr;
 	else fp = stdout; // default to stdout if we stream is wrong SOMEHOW
 
 	*bytes_written = fwrite(data, 1, count, fp);
@@ -30,8 +30,8 @@ ct_b_console_writebyte(uint32_t stream, const uint8_t byte) {
 
 	FILE* fp;
 	
-	if (stream == 0) fp = stdout;
-	else if (stream == 1) fp = stderr;
+	if (stream == 1) fp = stdout;
+	else if (stream == 2) fp = stderr;
 	else fp = stdout; // default to stdout if we stream is wrong SOMEHOW
 
 	fwrite(&byte, 1, 1, fp);
@@ -116,8 +116,8 @@ ct_b_console_flush(uint32_t stream) {
 
 	FILE* fp;
 	
-	if (stream == 0) fp = stdout;
-	else if (stream == 1) fp = stderr;
+	if (stream == 1) fp = stdout;
+	else if (stream == 2) fp = stderr;
 	else fp = stdout; // default to stdout if we stream is wrong SOMEHOW
 
 	fflush(fp);
