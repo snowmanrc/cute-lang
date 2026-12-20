@@ -4,20 +4,21 @@ project(cutelang C)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-if(NOT BUILD)
-    set(BUILD release CACHE STRING "Choose debug or release" FORCE)
+if(NOT DEFINED BUILD)
+    set(BUILD release CACHE STRING "Choose debug or release")
 endif()
 
-add_compile_options(-Wall -Wextra -g)
+add_compile_options(-Wall -Wextra)
 
 string(TOLOWER "${BUILD}" BUILD_LC)
 
 if(BUILD_LC STREQUAL "debug")
-    add_compile_options(-O0 -fsanitize=address -fno-omit-frame-pointer)
-    add_link_options(-fsanitize=address)
+    add_compile_options(-g)
     add_definitions(-DCT_CONF_DEBUG)
-elseif(BUILD_LC STREQUAL "release" OR BUILD_LC STREQUAL "prod")
+elseif(BUILD_LC STREQUAL "release")
     add_compile_options(-O3)
+else()
+    message(FATAL_ERROR "BUILD must be either debug or release")
 endif()
 
 add_executable(cute
@@ -28,6 +29,9 @@ add_executable(cute
     Engine/image/image.c
     Engine/objects/object.c
     Engine/objects/manager.c
+    Engine/modules/module.c
+    Engine/modules/console/console.c
+    Engine/modules/console/backend.c
     Engine/utils/utils.c
 )
 

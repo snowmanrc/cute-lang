@@ -37,6 +37,7 @@ cute.source = Source(
 	src / "modules" / "module.c",
 	src / "utils" / "utils.c",
 
+	src / "modules" / "console" / "console.c",
 	src / "modules" / "console" / "backend.c",
 )
 
