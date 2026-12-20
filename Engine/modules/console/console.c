@@ -115,7 +115,8 @@ ct_m_console_readchar(CtModuleFuncArg* arg) {
 
 void
 ct_m_console_readline(CtModuleFuncArg* arg) {
-	CT_MODULE_ARG(uint64_t capacity, 0, as_uint, CT_ATOM_PRIMITIVE);
+
+	uint32_t capacity = 8;
 
 	CtObject* buffer = _newbuffer(arg, capacity);
 	uint8_t* data = (uint8_t*)ct_obj_atoms(buffer) + 8;
@@ -162,7 +163,8 @@ ct_m_console_readline(CtModuleFuncArg* arg) {
 
 void
 ct_m_console_readall(CtModuleFuncArg* arg) {
-	CT_MODULE_ARG(uint64_t capacity, 0, as_uint, CT_ATOM_PRIMITIVE);
+	
+	uint32_t capacity = 8;
 
 	CtObject* buffer = _newbuffer(arg, capacity);
 	uint8_t* data = (uint8_t*)ct_obj_atoms(buffer) + 8;

@@ -26,7 +26,7 @@ typedef struct CtModuleFuncArg CtModuleFuncArg;
 	CtTypedAtom _ct_module_arg_##OFFSET; \
 	ct_ctx_load_atom(arg->currentctx, arg->arg_start_slot + OFFSET, &_ct_module_arg_##OFFSET.atom, (CtAtomType*)&_ct_module_arg_##OFFSET.type); \
 	if (_ct_module_arg_##OFFSET.type != TYPE) { \
-		exit(3); \
+		abort(); \
 	} \
 	DECL = _ct_module_arg_##OFFSET.atom.FIELD
 

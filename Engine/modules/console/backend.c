@@ -75,10 +75,11 @@ ct_b_console_readline(uint8_t* buf, uint64_t cap, uint64_t* bytes_read) {
 
 		buf[size++] = (char) c;
 
-		if (c == '\n') break;
+		if (c == '\n') {
+			*bytes_read = size;
+			return CtBConsoleStatus_Ok;
+		}
 	}
-
-	return CtBConsoleStatus_Ok;
 }
 
 
