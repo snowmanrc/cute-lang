@@ -7,21 +7,20 @@
 
 #include "common/instr.h"
 
-// Versioning
-
+// versioning
 typedef struct {
 	uint32_t major;
 	uint32_t minor;
 	uint32_t patch;
 } CtVersion;
 
-static const CtVersion ct_version = {1, 0, 0};
+static const CtVersion ct_version = {0, 0, 0}; // todoo: should not be here
 
-
+// Spells out "cute"
 static const uint32_t ct_magic_id = 0x63757465; 
 
-typedef uint8_t CtDataBlobUnit;
 
+// The image header, always occurs at the start of the image file
 typedef struct {
 	uint32_t magic_id;
 	CtVersion version;
@@ -31,69 +30,44 @@ typedef struct {
 } CtImageHeader;
 
 
+// An entry for a procedure. Only takes the bare minimum required.
+// The ID of the procedure is its index in the procedure table.
 typedef struct {
 	uint32_t bytecode_index;
 	uint32_t arg_count;
 } CtImageProcedure;
 
 
+typedef uint8_t CtDataBlobUnit;
+
+
+/*
+The image format.
+
+[header]
+	[magic] (32)
+	[version] (32,32,32)
+	[data blob size] (32)
+	[procedure count] (32)
+	[instruction count] (32)
+[datablob]
+	[unit] (8)
+	...
+[procedure table]
+	[procedure entry] (32, 32)
+	...
+[instruction pool]
+	[instruction/data] (8)
+	...
+[end]
+
+*/
 typedef struct {
 	CtImageHeader       header;
 	CtDataBlobUnit*     data_blob;
 	CtImageProcedure*   procedure_table;
 	CtInstrSize*        instruction_pool;
 } CtImage;
-
-
-typedef struct {
-	CtImage  image;
-	uint32_t procedure_cap;
-	uint32_t instruction_cap;
-	uint32_t data_blob_cap;
-} CtImageBuilder;
-
-
-// Intialize an empty image builder
-void
-ct_image_builder_init(CtImageBuilder* builder, uint32_t blob_reserve, uint32_t procedure_reserve, uint32_t instr_reserve);
-
-// Frees the image's resources
-void
-ct_image_builder_del(CtImageBuilder* builder);
-
-// Create a new procedure entry at the current instruction pool index.
-// The return number is the address of the procedure.
-uint32_t
-ct_image_builder_new_proc(CtImageBuilder* builder, uint32_t id, uint32_t arg_count);
-
-// Get the address of a specific byte offset in the pool.
-uint8_t*
-ct_image_builder_get_address(CtImageBuilder* builder, uint32_t index);
-
-// Add an instruction to the pool
-void
-ct_image_builder_add_instr(CtImageBuilder* builder, CtInstrSize instr);
-
-// Add a u8 to the instruction pool
-void
-ct_image_builder_add_u8(CtImageBuilder* builder, uint8_t i);
-
-// Add a u16 to the instruction pool. Handles endian-ness
-void
-ct_image_builder_add_u16(CtImageBuilder* builder, uint16_t i);
-
-// Add a u32 to the instruction pool.  Handles endian-ness
-void
-ct_image_builder_add_u32(CtImageBuilder* builder, uint32_t i);
-
-// Add a f32 to the instruction pool. Handles endian-ness
-void
-ct_image_builder_add_f32(CtImageBuilder* builder, float f);
-
-// Add data to the data blob, returns the offset.
-// Does NOT handle endian-ness for integars, thats the user's responsibility.
-uint32_t
-ct_image_builder_append_data(CtImageBuilder* builder, uint8_t* data, uint32_t size);
 
 
 typedef enum {
@@ -105,11 +79,11 @@ typedef enum {
 } CtImageStatus;
 
 
-// Write an already initialized image to a file
+// Write an already initialized image to a file.
 CtImageStatus
 ct_image_dump(CtImage *img, const char *filepath);
 
-// Set an image from a file
+// Load an image from a file.
 CtImageStatus
 ct_image_load(CtImage *img, const char *filepath);
 
@@ -117,7 +91,7 @@ ct_image_load(CtImage *img, const char *filepath);
 void 
 ct_image_free(CtImage *img);
 
-
+// Prints the contents of the image. Maybe used for debugging by piping the formatted output to a file.
 void 
 ct_image_print(const CtImage* image);
 
@@ -207,21 +181,35 @@ ct_image_byteswap_u16(uint16_t value) {
 // Convert big endian f32 to little endian f32 while perserves little endian values.
 static inline float
 ct_image_byteswap_f32(float value) {
+	#if CT_HOST_IS_LITTLE_ENDIAN
+	
+	return value;
+
+	#else
 	uint32_t as_int;
 	memcpy(&as_int, &value, sizeof(uint32_t));
 	as_int = ct_image_byteswap_u32(as_int);
 	memcpy(&value, &as_int, sizeof(uint32_t));
 	return value;
+
+	#endif
 }
 
 // Convert big endian f64 to little endian f64 while perserves little endian values.
 static inline double
 ct_image_byteswap_f64(double value) {
+	#if CT_HOST_IS_LITTLE_ENDIAN
+	
+	return value;
+
+	#else
 	uint64_t as_int;
 	memcpy(&as_int, &value, sizeof(uint64_t));
 	as_int = ct_image_byteswap_u64(as_int);
 	memcpy(&value, &as_int, sizeof(uint64_t));
 	return value;
+
+	#endif
 }
 
 #endif // CUTE_IMAGE_H
