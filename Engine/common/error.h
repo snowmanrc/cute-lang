@@ -1,6 +1,11 @@
-
 #ifndef CT_ERROR_H
 #define CT_ERROR_H
+
+/*
+
+Definition of the error types, error raising and reporting in the Engine
+
+*/
 
 #include <stdint.h>
 #include <stdio.h>
@@ -8,6 +13,7 @@
 
 #include "common/config.h"
 
+// todoo: improve
 typedef enum {
 	CT_ERROR_LEVEL_ENGINE = 0x00,
 	CT_ERROR_LEVEL_LIB = 0x01,

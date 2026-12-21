@@ -2,6 +2,14 @@
 #define CUTE_INSTR_H
 
 
+/*
+
+Defintion of the main cute instruction set.
+Functionality and behaviour of each is in the docs.
+
+*/
+
+
 #include <stdint.h>
 
 
@@ -99,6 +107,7 @@ typedef enum {
     CT_INSTR_OBJ_LOAD       = 0xC7,
 
 } CtInstr;
+
 
 // All instructions should be able to fit inside this. Allows for 256 different instructions
 typedef uint8_t CtInstrSize;

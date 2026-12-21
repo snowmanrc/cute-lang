@@ -1,13 +1,12 @@
 #ifndef CUTE_CONFIG_H
 #define CUTE_CONFIG_H
 
-#include "stdlib.h"
-
 /* 
 
 Cute Engine configuration options. Can customize these to change the behavior of the engine
 
 */
+
 
 // Maximum recursive calls allowed.
 #define CT_CONF_CALLSTACK_SIZE 1000
@@ -27,8 +26,8 @@ Whether to run in debug mode or not.
 For now, debug mode offers:
 - Rich logs for each and every subsystem of the engine.
 */
-// #define CT_CONF_DEBUG
 
+// #define CT_CONF_DEBUG
 
 #ifdef CT_CONF_DEBUG
 
@@ -38,6 +37,9 @@ For example, if one is working on the object manager, and the rest of the logs a
 */
 #define CT_CONF_LOG_FILTER(DOMAIN) true
 
+/*
+For logging inside the engine.
+*/
 #define CT_LOG(DOMAIN, ...) \
 do { \
 	if (CT_CONF_LOG_FILTER(DOMAIN)) {\
@@ -47,6 +49,10 @@ do { \
 } while (0)
 
 
+/*
+For making expected asserts. Note that this is NOT for error handling or any thing that fails due to user/compiler errors.
+It exists primarily to make sure that any internal functions get the expected data.
+*/
 #define CT_ASSERT(COND, MSG) \
 do { \
 	if (!(COND)) {\
@@ -66,6 +72,8 @@ do { \
 
 // Constants, These should not be changed at all.
 // Just here for the sake of it.
+
+// Maximum count of slots in a single procedure frame.
 #define CT_CONF_FIXED_SLOT_COUNT 256
 
 

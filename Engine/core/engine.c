@@ -1,27 +1,27 @@
 #include <stdint.h>
 #include <stdlib.h>
-#include <time.h>
 
-
-#include "common/atom.h"
 #include "common/config.h"
-#include "common/instr.h"
 #include "common/error.h"
-
-#include "modules/definitions.h"
-#include "modules/module.h"
-#include "objects/manager.h"
-#include "objects/object.h"
-#include "utils/utils.h"
 
 #include "core/engine.h"
 #include "core/context.h"
 #include "core/exec.h"
 
+#include "objects/manager.h"
+
+#include "modules/definitions.h"
+#include "modules/module.h"
+
 
 void
 ct_engine_init(CtEngine* engine, int argc, char** argv) {
-	CT_LOG("engine", "vroom vroom\n");
+
+	if (argc <= 1) {
+		printf("usage: cute <image>\n");
+		exit(2);
+	}
+
 	*engine = (CtEngine) {
 		.argc = argc,
 		.argv = argv,
@@ -32,10 +32,7 @@ ct_engine_init(CtEngine* engine, int argc, char** argv) {
 		.exit_code = false
 	};
 
-	if (argc <= 1) {
-		printf("usage: cute <image>\n");
-		exit(2);
-	}
+	CT_LOG("engine", "vroom vroom\n");
 
 	ct_engine_load(engine, argv[1]);
 	ct_objmgr_init(&engine->objects);
