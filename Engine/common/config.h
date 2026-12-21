@@ -70,12 +70,4 @@ do { \
 #endif // CT_CONF_DEBUG
 
 
-// Constants, These should not be changed at all.
-// Just here for the sake of it.
-
-// Maximum count of slots in a single procedure frame.
-#define CT_CONF_FIXED_SLOT_COUNT 256
-
-
-
 #endif // CUTE_CONFIG_H

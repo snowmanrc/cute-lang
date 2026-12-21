@@ -131,12 +131,12 @@ ct_ctx_call_procedure(CtContext* ctx, uint32_t procedure_id, uint8_t arg_start_s
 
 	// check if it demands more arguments then required
 	// todo: proc.arg_count should be uint8 so this check does not need to be made
-	if (proc.arg_count >= CT_CONF_FIXED_SLOT_COUNT) {
+	if (proc.arg_count >= CT_FRAME_SLOT_COUNT) {
 		CT_ERROR_ENGINE(
 			ct_thread_error, 
 			"Engine", 
 			"TooManyArguments", 
-			"Too many arguments requested by procedure(%u): '%u' (>=%u)", procedure_id, proc.arg_count, CT_CONF_FIXED_SLOT_COUNT
+			"Too many arguments requested by procedure(%u): '%u' (>=%u)", procedure_id, proc.arg_count, CT_FRAME_SLOT_COUNT
 		);
 		return;
 	};
@@ -150,7 +150,7 @@ ct_ctx_call_procedure(CtContext* ctx, uint32_t procedure_id, uint8_t arg_start_s
 	frame->return_value_slot = return_slot;
 	frame->args_count = proc.arg_count;
 	
-	memset(frame->file.types, 0, CT_CONF_FIXED_SLOT_COUNT);
+	memset(frame->file.types, 0, CT_FRAME_SLOT_COUNT);
 
 	for (size_t i = 0; i < proc.arg_count; i++) {
 		frame->file.atoms[i] = ctx->current_frame->file.atoms[arg_start_slot + i];
