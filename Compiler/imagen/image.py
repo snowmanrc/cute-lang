@@ -9,7 +9,7 @@ class ImageBuilder:
 	def __init__(self):
 
 		self.magic = MAGIC_ID
-		self.version = (1,0,0)
+		self.version = (0,0,0)
 
 		self.data_blob = bytearray()
 		self.procedure_table = bytearray()
