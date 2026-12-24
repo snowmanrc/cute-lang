@@ -29,57 +29,64 @@ namespace builtin {
     }
     
 
-    func objcreate(size: uint) -> object {
-        let o: object
-        __builtin__ instr objcreate o size
-        return o
+    namespace slotobj {
+
+        func create(size: uint) -> object {
+            let o: object
+            __builtin__ instr socreate o size
+            return o
+        }
+
+
+        func size(obj: object) -> uint {
+            let s: uint
+            __builtin__ instr sosize s obj
+            return s
+        }
+
+
+        func set(obj: object, idx: uint, val: unknown) -> none {
+            __builtin__ instr soset obj idx val
+            return
+        }
+
+
+        func get(obj: object, idx: uint) -> unknown {
+            let val: unknown
+            __builtin__ instr soget val obj idx
+            return val
+        }
+
     }
 
 
-    func objsize(obj: object) -> uint {
-        let s: uint
-        __builtin__ instr objsize s obj
-        return s
+    namespace byteobj {
+
+        func create(size: uint) -> object {
+            let o: object
+            __builtin__ instr bocreate o size
+            return o
+        }
+
+        func setbyte(obj: object, idx: uint, val: uint) -> none {
+            __builtin__ instr bosetbyte obj idx val
+            return
+        }
+
+
+        func getbyte(obj: object, idx: uint) -> uint {
+            let val: uint
+            __builtin__ instr bogetbyte val obj idx
+            return val
+        }
+
+
+        func load(obj: object, offset: uint, ref: datablobref) -> none {
+            __builtin__ instr boload obj offset ref
+            return
+        }
     }
-
-
-    func objset(obj: object, idx: uint, val: unknown) -> none {
-        __builtin__ instr objset obj idx val
-        return
-    }
-
-
-    func objget(obj: object, idx: uint) -> unknown {
-        let val: unknown
-        __builtin__ instr objget val obj idx
-        return val
-    }
-
-
-    func objsetbyte(obj: object, idx: uint, val: uint) -> none {
-        __builtin__ instr objsetbyte obj idx val
-        return
-    }
-
-
-    func objgetbyte(obj: object, idx: uint) -> uint {
-        let val: uint
-        __builtin__ instr objget val obj idx
-        return val
-    }
-
-
-    func objcopy(obj: object) -> object {
-        let copy: object
-        __builtin__ instr objcopy copy obj
-        return copy
-    }
-
-
-    func objload(obj: object, offset: uint, ref: datablobref) -> none {
-        __builtin__ instr objload obj offset ref
-        return
-    }
+    
 
     
     func dbrefoffset(ref: datablobref) -> uint {
@@ -93,8 +100,8 @@ namespace builtin {
 
     
     func makeobj(ref: datablobref) -> object {
-        let o = objcreate((dbreflength(ref) + 7 as uint) / 8 as uint)
-        objload(o, 0 as uint, ref)
+        let o = byteobj::create(dbreflength(ref))
+        byteobj::load(o, 0 as uint, ref)
         return o
     }
 

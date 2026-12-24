@@ -5,26 +5,25 @@ struct string_t*
 namespace string {
 
     func new(ref: datablobref) -> string_t {
-        let size: uint = (builtin::dbreflength(ref) + 7 as uint) / 8 as uint + 1 as uint
-        let s = builtin::objcreate(size) as unknown as string_t
-        builtin::objset(s as unknown as object, 0 as uint, builtin::dbreflength(ref) as unknown)
-        builtin::objload(s as unknown as object, 8 as uint, ref)
+        let size: uint = builtin::dbreflength(ref)
+        let s = builtin::byteobj::create(size) as unknown as string_t
+        builtin::byteobj::load(s as unknown as object, 0 as uint, ref)
         return s
     }
 
     func len(s: string_t) -> uint {
-        return builtin::objget(s as unknown as object, 0 as uint) as uint
+        // return builtin::byteobj::(s as unknown as object, 0 as uint) as uint
+        return 0 as uint
     }
 
 
     func get(s: string_t, idx: uint) -> char {
-        return builtin::objget(s as unknown as object, (8 as uint + idx) as uint) as char
+        return builtin::byteobj::getbyte(s as unknown as object, idx as uint) as char
     }
 
 
     func set(s: string_t, idx: uint, c: char) -> string_t {
-        let s2 = builtin::objcopy(s as unknown as object) as unknown as string_t
-        builtin::objsetbyte(s2 as unknown as object, (8 as uint) + idx, c as uint)
-        return s2
+        builtin::byteobj::setbyte(s as unknown as object, idx as uint, c as uint)
+        return s
     }
 }

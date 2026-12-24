@@ -27,15 +27,23 @@ cute = Executable()
 cute.headers.private = src
 
 cute.source = Source(
+
 	src / "main" / "main.c",
+
+	src / "image" / "image.c",
+
+	src / "utils" / "utils.c",
+
 	src / "core" / "engine.c",
 	src / "core" / "exec.c",
 	src / "core" / "context.c",
-	src / "image" / "image.c",
-	src / "objects" / "object.c",
+
+
 	src / "objects" / "manager.c",
+	src / "objects" / "slot.c",
+	src / "objects" / "bytes.c",
+
 	src / "modules" / "module.c",
-	src / "utils" / "utils.c",
 
 	src / "modules" / "console" / "console.c",
 	src / "modules" / "console" / "backend.c",
