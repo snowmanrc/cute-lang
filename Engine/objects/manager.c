@@ -75,18 +75,18 @@ ct_om_create_so(CtObjectManager* mgr, uint32_t slot_count) {
 
 
 CtBytesObject*
-ct_om_create_bo(CtObjectManager* mgr, uint32_t len) {
+ct_om_create_bo(CtObjectManager* mgr, uint32_t cap) {
 
-	uint32_t size_in_bytes = sizeof(CtBytesObject) + len;
+	uint32_t size_in_bytes = sizeof(CtBytesObject) + cap;
 	CtBytesObject* obj = (CtBytesObject*) malloc(size_in_bytes);
 
 	memcpy(
 		obj, 
-		&(CtBytesObject) {.object = {CtObjectKind_Bytes, false,}, .length = len, .limit = len},
+		&(CtBytesObject) {.object = {CtObjectKind_Bytes, false,}, .cap = cap, .len = cap},
 		sizeof(CtSlotsObject)
 	);
 
-	memset(ct_bo_data(obj), 0, obj->length);
+	memset(ct_bo_data(obj), 0, obj->len);
 
 	CT_LOG("objects", "Byte Object [%p] allocated. length = %u bytes sb = %lu bytes.\n", obj, obj->length, size_in_bytes);
 

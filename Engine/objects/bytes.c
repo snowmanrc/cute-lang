@@ -17,7 +17,7 @@ ct_bo_set_len(CtBytesObject* obj, uint32_t l) {
 			ct_thread_error,
 			"Container",
 			"TooLarge",
-			"Can not access container slot #%u (>= %u)", index, obj->len
+			"Can not access container slot #%u (>= %u)", l, obj->len
 		);
 		return;
 	}

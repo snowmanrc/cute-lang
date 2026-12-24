@@ -15,7 +15,7 @@
 
 static inline CtBytesObject*
 _newbuffer(CtModuleFuncArg* arg, uint64_t capacity) {
-	CT_ASSERT(capacity <= UINT32_MAX, "Console buffer capacity exceeds BytesObject limit");
+	CT_ASSERT(capacity <= UINT32_MAX, "Console buffer capacity exceeds BytesObject len");
 	return ct_om_create_bo(&arg->engine->objects, (uint32_t)capacity);
 }
 
@@ -28,7 +28,7 @@ ct_m_console_write(CtModuleFuncArg* arg) {
 	CT_ASSERT(obj->kind == CtObjectKind_Bytes, "Console write expects a BytesObject");
 	
 	CtBytesObject* text = (CtBytesObject*) obj;
-	uint64_t size = text->limit;
+	uint64_t size = text->len;
 	uint8_t* data = ct_bo_data(text);
 	uint64_t bytes_written = 0;
 
@@ -77,7 +77,7 @@ ct_m_console_read(CtModuleFuncArg* arg) {
 	}
 
 	CT_ASSERT(bytes_read <= buffer->length, "Console read exceeded BytesObject capacity");
-	ct_bo_set_limit(buffer, (uint32_t)bytes_read);
+	ct_bo_set_len(buffer, (uint32_t)bytes_read);
 
 	CtTypedAtom result = {
 		.type = CT_ATOM_OBJECT,
@@ -138,7 +138,7 @@ ct_m_console_readline(CtModuleFuncArg* arg) {
 	if (status != CtBConsoleStatus_Ok && status != CtBConsoleStatus_EOF) exit(3);
 
 	CT_ASSERT(bytes_read <= buffer->length, "Console line read exceeded BytesObject capacity");
-	ct_bo_set_limit(buffer, (uint32_t)bytes_read);
+	ct_bo_set_len(buffer, (uint32_t)bytes_read);
 
 	CtTypedAtom result = {
 		.type = CT_ATOM_OBJECT,
@@ -183,7 +183,7 @@ ct_m_console_readall(CtModuleFuncArg* arg) {
 	if (status != CtBConsoleStatus_Ok && status != CtBConsoleStatus_EOF) exit(3);
 
 	CT_ASSERT(bytes_read <= buffer->length, "Console read exceeded BytesObject capacity");
-	ct_bo_set_limit(buffer, (uint32_t)bytes_read);
+	ct_bo_set_len(buffer, (uint32_t)bytes_read);
 
 	CtTypedAtom result = {
 		.type = CT_ATOM_OBJECT,
