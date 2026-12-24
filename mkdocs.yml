@@ -51,6 +51,7 @@ nav:
   - Compiler:
       - Overview: compiler/overview.md
   - Development:
+      - Changelog: dev/changelog.md
       - Project: dev/project.md
       - Records: dev/records.md
       - Todo: dev/todo.md
