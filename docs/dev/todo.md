@@ -14,13 +14,19 @@ A list of stuff to do.
 - <del>Add datablobrefs</del>
 - <del>Add namespaces</del>
 - <del>Add multiple file loading</del>
-- Add object creation, access, methods. basically everything
-- Add implicit typecasting for assignement? so `let u: float = 12` automatically gets converted to float.
+- Add structs: object creation, access, methods. basically everything
+    - Start with simple sturcts. Objects can be casted to structs.
+    - A field access becomes `builtin::obj::get`
+    - Methods can be done later.
+- Add implicit typecasting for assignment? so `let u: float = 12` automatically gets converted to float.
 - Add generics
 
 
 ### Engine
 - <del>Ability to load n bytes from the data section directly into an object</del>
-- Add a console module `WIP`
+- <del>Add a console module </del>
+- Add a proper error system and convention
+- Clean and refactor code
+- Add more logs
 - Add a sys module
 - Add a file module
