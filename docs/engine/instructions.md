@@ -434,91 +434,115 @@ The module function ID is packed such that the upper 32 bits hold the module ID 
 
 ---
 
-### objcreate `0xC0`
-Engine Repr: *CT_INSTR_OBJ_CREATE*
+### bocreate `0xC0`
+Engine Repr: *CT_INSTR_BO_CREATE*
 
-Allocate a new object of specific size.
+Allocate a bytes object with capacity `$y` bytes and store it in `$x`.
 ```
-objcreate $x $y
+bocreate $x $y
 ```
-The slot $y indicates the object size, and $x is the destination slot.
 
 ---
 
-### objsize `0xC1`
-Engine Repr: *CT_INSTR_OBJ_SIZE*
+### bogetbyte `0xC1`
+Engine Repr: *CT_INSTR_BO_GET_BYTE*
 
-Get the size of an object.
+Read the byte at index `$z` from bytes object `$y` into `$x`.
 ```
-objsize $x $y
+bogetbyte $x $y $z
 ```
-Where $x is the destination slot and $y is the object.
+The index must be less than the object's current length.
 
 ---
 
-### objget `0xC2`
-Engine Repr: *CT_INSTR_OBJ_GET*
+### bosetbyte `0xC2`
+Engine Repr: *CT_INSTR_BO_SET_BYTE*
 
-Get an atom from an object.
+Write the low byte of `$z` at index `$y` in bytes object `$x`.
 ```
-objget $x $y $z
+bosetbyte $x $y $z
 ```
-Where $x is the destination slot, $y is the object, $z is the index to be accessed. 
+The index must be less than the object's current length.
 
 ---
 
-### objset `0xC3`
-Engine Repr: *CT_INSTR_OBJ_SET*
+### bogetcap `0xC3`
+Engine Repr: *CT_INSTR_BO_GET_CAP*
 
-Set an atom in an object.
+Write bytes object `$y`'s capacity in bytes to `$x`.
 ```
-objset $x $y $z
+bogetcap $x $y
 ```
-Where $x is the object, $y is the index, $z is the atom to be stored. 
 
 ---
 
-### objgetbyte `0xC4`
-Engine Repr: *CT_INSTR_OBJ_GET_BYTE*
+### bogetlen `0xC4`
+Engine Repr: *CT_INSTR_BO_GET_LEN*
 
-Read a byte from an object.
+Write bytes object `$y`'s current length in bytes to `$x`.
 ```
-objgetbyte $x $y $z
+bogetlen $x $y
 ```
-Where $x is the destination slot, $y is the object, and $z is the byte index.
 
 ---
 
-### objsetbyte `0xC5`
-Engine Repr: *CT_INSTR_OBJ_SET_BYTE*
+### bosetlen `0xC5`
+Engine Repr: *CT_INSTR_BO_SET_LEN*
 
-Write a byte to an object.
+Set bytes object `$x`'s current length to the value in `$y`. The requested length must not exceed the object's capacity.
 ```
-objsetbyte $x $y $z
+bosetlen $x $y
 ```
-Where $x is the object, $y is the byte index, and $z is the byte value.
 
 ---
 
-### objcopy `0xC6`
-Engine Repr: *CT_INSTR_OBJ_COPY*
+### boload `0xC6`
+Engine Repr: *CT_INSTR_BO_LOAD*
 
-Create a shallow copy of an object.
+Copy bytes from the image data section into a bytes object.
 ```
-objcopy $x $y
+boload $x $y $z
 ```
-
-Where `$x` receives a shallow copy of the object in `$y`.
+`$x` is the destination bytes object, `$y` is the destination byte offset, and `$z` packs the data-section offset in its upper 32 bits and the byte count in its lower 32 bits.
 
 ---
 
-### objload `0xC7`
-Engine Repr: *CT_INSTR_OBJ_LOAD*
+### socreate `0xCA`
+Engine Repr: *CT_INSTR_SO_CREATE*
 
-Copy bytes from the image data section into an object.
+Allocate a slot object with `$y` slots and store it in `$x`.
 ```
-objload $x $y
+socreate $x $y
 ```
-`$x` is the destination object. `$y` packs the data-section offset in its upper 32 bits and the byte count in its lower 32 bits. If the requested data range is unavailable, the instruction leaves the object unchanged.
+
+---
+
+### socount `0xCB`
+Engine Repr: *CT_INSTR_SO_COUNT*
+
+Write the number of slots in slot object `$y` to `$x`.
+```
+socount $x $y
+```
+
+---
+
+### soget `0xCC`
+Engine Repr: *CT_INSTR_SO_GET*
+
+Read slot `$z` from slot object `$y` into `$x`.
+```
+soget $x $y $z
+```
+
+---
+
+### soset `0xCD`
+Engine Repr: *CT_INSTR_SO_SET*
+
+Write the value in `$z` to slot `$y` of slot object `$x`.
+```
+soset $x $y $z
+```
 
 ---

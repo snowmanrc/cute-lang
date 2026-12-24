@@ -47,3 +47,16 @@ This is created so:
 
 1. Runtime can use strings without having to implement them.
 2. Console, File and all other modules that require strings now have a unified interface.
+
+
+## 24-12-2026 | Record 05
+
+`Removal of the 'text' object and New object kinds`
+
+The `text object` convention was removed because of its brittle nature. 
+
+Instead, object kinds were introduced.
+
+1. Slots Object: The basic/normal object type. Holds atoms and their type. Is the only object kind that can be internally scanned by the GC.
+2. Bytes Object: The byte manipulation object. Fixed size capacity and resizeable length. This is introduced to replace the text object.
+3. Special/Opaque Obejct: Object kind for handles like file, socket etc. Later on, these objects may get a destructor.
