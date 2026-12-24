@@ -1,6 +1,14 @@
 
+///
+Namespace exposing engine internals directly.
+This includes the most primitive of functions so that the rest of the language/library
+may be built
+///
+
 namespace builtin {
 
+    // Prints the value of a variable.
+    // Only used for debugging.
     func out(val: unknown, fmt: int) -> none {
 
         if fmt == 0 {
@@ -24,33 +32,40 @@ namespace builtin {
     }
 
 
+    // Exit the program with the given exit code.
     func exit(code: uint) -> none {
         __builtin__ instr halt code
     }
     
 
-    namespace slotobj {
+    // Functions for the normal objects
+    namespace obj {
 
+        // Create a object with the given number of fields
         func create(size: uint) -> object {
             let o: object
             __builtin__ instr socreate o size
             return o
         }
 
-
-        func size(obj: object) -> uint {
+        // Number of fields of the object
+        // Ideally speaking, this should be a compile time constant but exists
+        // since it is supported by the engine
+        func count(obj: object) -> uint {
             let s: uint
-            __builtin__ instr sosize s obj
+            __builtin__ instr socount s obj
             return s
         }
 
 
+        // Set the value of a field
         func set(obj: object, idx: uint, val: unknown) -> none {
             __builtin__ instr soset obj idx val
             return
         }
 
 
+        // Get the value of a field
         func get(obj: object, idx: uint) -> unknown {
             let val: unknown
             __builtin__ instr soget val obj idx
@@ -60,20 +75,49 @@ namespace builtin {
     }
 
 
+    // Bytes object for raw byte manipulation
     namespace byteobj {
 
+        // Create a bytes object with the given byte capacity
+        // Note that length is equal to capacity for all created byte objects
         func create(size: uint) -> object {
             let o: object
             __builtin__ instr bocreate o size
             return o
         }
 
+
+        // Get the capacity of the bytes object
+        func getcap(obj: object) -> uint {
+            let r: uint
+            __builtin__ instr bogetcap r obj
+            return r
+        }
+
+
+        // Get the length of the bytes object
+        func getlen(obj: object) -> uint {
+            let r: uint
+            __builtin__ instr bogetlen r obj
+            return r
+        }
+
+
+        // Set the length of the bytes object. 0 <= len <= cap.
+        func setlen(obj: object, len: uint) -> none {
+            __builtin__ instr bosetlen obj len
+            return r
+        }
+
+
+        // Set the byte at the given location.
         func setbyte(obj: object, idx: uint, val: uint) -> none {
             __builtin__ instr bosetbyte obj idx val
             return
         }
 
 
+        // Get the byte at the given location.
         func getbyte(obj: object, idx: uint) -> uint {
             let val: uint
             __builtin__ instr bogetbyte val obj idx
@@ -81,6 +125,8 @@ namespace builtin {
         }
 
 
+        // Load data from a datablobref to the bytes object. 
+        // Note that len == len(ref)
         func load(obj: object, offset: uint, ref: datablobref) -> none {
             __builtin__ instr boload obj offset ref
             return
@@ -88,17 +134,19 @@ namespace builtin {
     }
     
 
-    
+    // Get the byte offset of the datablobref
     func dbrefoffset(ref: datablobref) -> uint {
         return ((ref as unknown as int) >> 32) as uint
     }
 
 
+    // Get the byte length of the datablobref
     func dbreflength(ref: datablobref) -> uint {
         return ((ref as unknown as int) & (~0 >> 32)) as uint
     }
 
     
+    // Makes a byte object directly from the dbref
     func makeobj(ref: datablobref) -> object {
         let o = byteobj::create(dbreflength(ref))
         byteobj::load(o, 0 as uint, ref)

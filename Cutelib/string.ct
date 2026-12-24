@@ -11,9 +11,9 @@ namespace string {
         return s
     }
 
+
     func len(s: string_t) -> uint {
-        // return builtin::byteobj::(s as unknown as object, 0 as uint) as uint
-        return 0 as uint
+        return builtin::byteobj::getlen(s as unknown as object)
     }
 
 
