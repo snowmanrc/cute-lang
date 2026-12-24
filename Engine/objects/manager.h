@@ -35,17 +35,17 @@ ct_objmgr_add_context(CtObjectManager* mgr, CtContext* ctx);
 void
 ct_objmgr_end(CtObjectManager* mgr);
 
-// Allocate a new object.
-CtObject*
-ct_objmgr_create(CtObjectManager* mgr, uint32_t size);
+// Allocate a new slots object.
+CtSlotsObject*
+ct_objmgr_create_so(CtObjectManager* mgr, uint32_t slot_count);
 
 // Delete an object.
 void
 ct_objmgr_delete(CtObjectManager* mgr, CtObject* obj);
 
 // Create a shallow copy of an object
-CtObject*
-ct_objmgr_copy(CtObjectManager* manager, CtObject* obj);
+// CtObject*
+// ct_objmgr_copy(CtObjectManager* manager, CtObject* obj);
 
 
 // triggers gc

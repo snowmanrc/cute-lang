@@ -10,6 +10,7 @@
 
 #include "core/context.h"
 #include "objects/object.h"
+#include "objects/slot.h"
 #include "objects/manager.h"
 
 
@@ -44,29 +45,30 @@ ct_objmgr_add_context(CtObjectManager* mgr, CtContext* ctx) {
 	mgr->ctx = ctx;
 };
 
-CtObject*
-ct_objmgr_create(CtObjectManager* mgr, uint32_t size) {
 
-	uint64_t size_in_bytes = sizeof(CtObject) + sizeof(CtAtom) * size + CT_OBJ_BITMASK_SIZE(size);
-	CtObject* obj = (CtObject*) malloc(size_in_bytes);
+CtSlotsObject*
+ct_objmgr_create_so(CtObjectManager* mgr, uint32_t slot_count) {
 
-	CtObject header = (CtObject) {
-		.size = size,
-		.flag = 0,
-	};
+	uint64_t size_in_bytes = sizeof(CtSlotsObject) + sizeof(CtAtom) * slot_count + CT_SO_BITMASK_SIZE(slot_count);
+	CtSlotsObject* obj = (CtSlotsObject*) malloc(size_in_bytes);
 
-	memcpy(obj, &header, sizeof(header));
-	memset(ct_obj_atoms(obj), 0, sizeof(CtAtom) * size);
-	memset(ct_obj_types(obj), 0, CT_OBJ_BITMASK_SIZE(size));
+	memcpy(
+		obj, 
+		&(CtSlotsObject) {.object = {CtObjectKind_Slots, false,}, .count = slot_count, .bitmaplen = CT_SO_BITMASK_SIZE(slot_count)},
+		sizeof(CtSlotsObject)
+	);
 
-	_ct_obj_push_object(mgr, obj);
+	memset(ct_so_atoms(obj), 0, obj->count);
+	memset(ct_so_types(obj), 0, obj->bitmaplen);
 
-	CT_LOG("objects", "Object [%p] allocated. size = %u atoms. sb = %lu bytes.\n", obj, obj->size, size_in_bytes);
+	_ct_obj_push_object(mgr, (CtObject*) obj);
+
+	CT_LOG("objects", "Slot Object [%p] allocated. count = %u atoms. sb = %lu bytes.\n", obj, obj->count, size_in_bytes);
 
 	if (mgr->store_size > CT_CONF_MAX_OBJECTS_THRESHOLD) {
 		ct_objmgr_collect(mgr);
 	}
-
+	
 	return obj;
 }
 
@@ -93,22 +95,22 @@ ct_objmgr_delete(CtObjectManager* mgr, CtObject* obj) {
 }
 
 
-CtObject*
-ct_objmgr_copy(CtObjectManager* manager, CtObject* obj) {
-	CtObject* copy = ct_objmgr_create(manager, obj->size);
-	memcpy(ct_obj_atoms(copy), ct_obj_atoms(obj), obj->size * sizeof(CtAtom));
-	memcpy(ct_obj_types(copy), ct_obj_types(obj),CT_OBJ_BITMASK_SIZE(obj->size));
-	CT_LOG("objects", "Object [%p] copied from Object [%p]\n", copy, obj);
-	return copy;
-}
+// CtObject*
+// ct_objmgr_copy(CtObjectManager* manager, CtObject* obj) {
+// 	CtObject* copy = ct_objmgr_create(manager, obj->size);
+// 	memcpy(ct_obj_atoms(copy), ct_obj_atoms(obj), obj->size * sizeof(CtAtom));
+// 	memcpy(ct_obj_types(copy), ct_obj_types(obj),CT_OBJ_BITMASK_SIZE(obj->size));
+// 	CT_LOG("objects", "Object [%p] copied from Object [%p]\n", copy, obj);
+// 	return copy;
+// }
 
 
 static inline void
-_ct_objmgr_mark(CtObject* obj) {
-	obj->flag = true;
-	for (uint32_t i = 0; i < obj->size; i++) {
-		if (ct_obj_get_type(obj, i) == CT_ATOM_OBJECT) {
-			_ct_objmgr_mark(ct_obj_atoms(obj)[i].as_object);
+_ct_objmgr_scan_so(CtSlotsObject* obj) {
+	for (uint32_t i = 0; i < obj->count; i++) {
+		if (ct_so_get_type(obj, i) == CT_ATOM_OBJECT) {
+			CtObject* o = ct_so_atoms(obj)[i].as_object;
+			if (o->kind == CtObjectKind_Slots) _ct_objmgr_scan_so((CtSlotsObject*) o);
 		}
 	}
 }
@@ -138,7 +140,9 @@ ct_objmgr_collect(CtObjectManager* mgr) {
 
 		for (uint32_t j = 0; j < sizeof(frame->file.atoms)/sizeof(frame->file.atoms[0]); j++) {
 			if (frame->file.types[j] == CT_ATOM_OBJECT) {
-				_ct_objmgr_mark(frame->file.atoms[j].as_object);
+				CtObject* o = frame->file.atoms[j].as_object;
+				o->gcflag = true;
+				if (o->kind == CtObjectKind_Slots) _ct_objmgr_scan_so((CtSlotsObject*) o);
 			}
 		}
 	}
@@ -152,8 +156,8 @@ ct_objmgr_collect(CtObjectManager* mgr) {
 
 		CtObject* obj = mgr->objects_store[i];
 
-		if (obj->flag) {
-			obj->flag = false;
+		if (obj->gcflag) {
+			obj->gcflag = false;
 			continue;
 		}
 
