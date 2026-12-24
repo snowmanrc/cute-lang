@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <stdint.h>
 
+#define CT_NAME "kitten"
 
 static const uint32_t CT_VERSION[3] = {0, 1, 0};
 
