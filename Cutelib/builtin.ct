@@ -106,7 +106,7 @@ namespace builtin {
         // Set the length of the bytes object. 0 <= len <= cap.
         func setlen(obj: object, len: uint) -> none {
             __builtin__ instr bosetlen obj len
-            return r
+            return
         }
 
 
