@@ -1,0 +1,10 @@
+@load "cute/string"
+@load "cute/console"
+
+func main() -> none {
+	console::print(string::new("What is your name?\n>> "))
+	let s = console::readline()
+	console::print(string::new("Hello "))
+	console::print(s)
+    return
+}
