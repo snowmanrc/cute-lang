@@ -615,7 +615,7 @@ HANDLER_OBJ_CREATE:
 	r1 = instrs[ctx->ip++];
 	r2 = instrs[ctx->ip++];
 	ct_ctx_load_atom(ctx, r2, &a1, &t1);
-	a2.as_object = (CtObject*) ct_objmgr_create(&engine->objects, a1.as_uint);
+	a2.as_object = (CtObject*) ct_om_create(&engine->objects, a1.as_uint);
 	ct_ctx_store_atom(ctx, r1, a2, CT_ATOM_OBJECT);
 	NEXT();
 
@@ -675,7 +675,7 @@ HANDLER_OBJ_COPY:
 	r2 = instrs[ctx->ip++];
 	ct_ctx_load_atom(ctx, r2, &a2, &t2);
 	CT_CHECK_IF_OBJECT(t2);
-	a1.as_object = (CtObject*) ct_objmgr_copy(&engine->objects, a2.as_object);
+	a1.as_object = (CtObject*) ct_om_copy(&engine->objects, a2.as_object);
 	ct_ctx_store_atom(ctx, r1, a1, CT_ATOM_OBJECT);
 	NEXT();
 

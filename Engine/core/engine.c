@@ -35,7 +35,7 @@ ct_engine_init(CtEngine* engine, int argc, char** argv) {
 	CT_LOG("engine", "vroom vroom\n");
 
 	ct_engine_load(engine, argv[1]);
-	ct_objmgr_init(&engine->objects);
+	ct_om_init(&engine->objects);
 }
 
 
@@ -123,7 +123,7 @@ ct_engine_load(CtEngine* engine, const char* filepath) {
 CtContext*
 ct_engine_newctx(CtEngine* engine, uint32_t proc_id) {
 	CtContext* ctx = ct_ctx_new(&engine->image,  proc_id);
-	ct_objmgr_add_context(&engine->objects, ctx);
+	ct_om_add_context(&engine->objects, ctx);
 	return ctx;
 }	
 

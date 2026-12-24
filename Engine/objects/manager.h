@@ -25,35 +25,35 @@ struct CtObjectManager {
 
 // Startup the object manager.
 void
-ct_objmgr_init(CtObjectManager* mgr);
+ct_om_init(CtObjectManager* mgr);
 
 // Add a context as root in object manager
 void
-ct_objmgr_add_context(CtObjectManager* mgr, CtContext* ctx);
+ct_om_add_context(CtObjectManager* mgr, CtContext* ctx);
 
 // End the Object manager and all its resources.
 void
-ct_objmgr_end(CtObjectManager* mgr);
+ct_om_end(CtObjectManager* mgr);
 
 // Allocate a new slots object.
 CtSlotsObject*
-ct_objmgr_create_so(CtObjectManager* mgr, uint32_t slot_count);
+ct_om_create_so(CtObjectManager* mgr, uint32_t slot_count);
 
 // Allocate a new slots object.
 CtBytesObject*
-ct_objmgr_create_bo(CtObjectManager* mgr, uint32_t len);
+ct_om_create_bo(CtObjectManager* mgr, uint32_t len);
 
 // Delete an object.
 void
-ct_objmgr_delete(CtObjectManager* mgr, CtObject* obj);
+ct_om_delete(CtObjectManager* mgr, CtObject* obj);
 
 // Create a shallow copy of an object
 // CtObject*
-// ct_objmgr_copy(CtObjectManager* manager, CtObject* obj);
+// ct_om_copy(CtObjectManager* manager, CtObject* obj);
 
 
 // triggers gc
 void
-ct_objmgr_collect(CtObjectManager* mgr);
+ct_om_collect(CtObjectManager* mgr);
 
 #endif // CUTE_OBJECT_MANAGER_H
