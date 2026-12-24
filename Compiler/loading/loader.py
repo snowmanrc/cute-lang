@@ -30,15 +30,20 @@ class Loader:
 
 
     def _resolve_path(self, path: Path) -> Path:
-
+        
         # the order for the file checking would be
         # 1. the directory of the file thats calling the load
         # 2. the directory of the root file
         # 3. system directories (laterrr)
-
+        
         # todooo
-        pass
-        return Path()
+        
+        if path.parent == Path("cute"):
+            path = Path("Lib") / path
+
+        path = path.parent / (path.name + ".ct")
+
+        return path.absolute()
 
 
     def _handle_load_directive(self, directive: Node.CompilerDirective) -> Path:
@@ -81,7 +86,8 @@ class Loader:
         for artif in self._iter_artifacts(source.artifacts):
             if not isinstance(artif, Node.CompilerDirective): continue
             if artif.name != "load": continue
-            path_to_load = self._handle_load_directive(artif).resolve().absolute()
+            path_to_load = self._handle_load_directive(artif)
+            path_to_load = self._resolve_path(path_to_load)
             self._load(path_to_load)
 
         self._scanned_files.add(str(filepath))
