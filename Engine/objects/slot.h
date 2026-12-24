@@ -38,7 +38,7 @@ ct_so_types(CtSlotsObject* obj) {
 // Get the type at a specific index. Will assert whether the index is within the size of the object.
 static inline CtAtomTypeSize
 ct_so_get_type(CtSlotsObject* obj, uint32_t i) {
-	CT_ASSERT(i < obj->size, "can't get type at specific index, out of bounds wrt object size");
+	CT_ASSERT(i < obj->count, "can't get type at specific index, out of bounds wrt object size");
 	return ct_utils_is_bit_set(ct_so_types(obj), obj->bitmaplen, i);
 	// CT_ATOM_OBJECT is 0x01 so just returning the bool also works
 }
@@ -47,7 +47,7 @@ ct_so_get_type(CtSlotsObject* obj, uint32_t i) {
 // Set the type to primitive at a specific index. Will assert whether the index is within the size of the object.
 static inline void
 ct_so_set_primtype(CtSlotsObject* obj, uint32_t i) {
-	CT_ASSERT(i < obj->size, "can't get type at specific index, out of bounds wrt object size");
+	CT_ASSERT(i < obj->count, "can't get type at specific index, out of bounds wrt object size");
 	ct_utils_clear_bit(ct_so_types(obj), obj->bitmaplen, i);
 }
 
@@ -55,7 +55,7 @@ ct_so_set_primtype(CtSlotsObject* obj, uint32_t i) {
 // Set the type to object at a specific index. Will assert whether the index is within the size of the object.
 static inline void
 ct_so_set_objtype(CtSlotsObject* obj, uint32_t i) {
-	CT_ASSERT(i < obj->size, "can't get type at specific index, out of bounds wrt object size");
+	CT_ASSERT(i < obj->count, "can't get type at specific index, out of bounds wrt object size");
 	ct_utils_set_bit(ct_so_types(obj), obj->bitmaplen, i);
 }
 
