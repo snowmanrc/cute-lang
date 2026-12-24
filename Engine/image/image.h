@@ -7,14 +7,6 @@
 
 #include "common/instr.h"
 
-// versioning
-typedef struct {
-	uint32_t major;
-	uint32_t minor;
-	uint32_t patch;
-} CtVersion;
-
-static const CtVersion ct_version = {0, 0, 0}; // todoo: should not be here
 
 // Spells out "cute"
 static const uint32_t ct_magic_id = 0x63757465; 
@@ -23,7 +15,7 @@ static const uint32_t ct_magic_id = 0x63757465;
 // The image header, always occurs at the start of the image file
 typedef struct {
 	uint32_t magic_id;
-	CtVersion version;
+	uint32_t version[3];
 	uint32_t data_blob_size;
 	uint32_t procedure_count;
 	uint32_t instruction_count;

@@ -2,6 +2,10 @@
 #define CUTE_CONFIG_H
 
 #include <stdlib.h>
+#include <stdint.h>
+
+
+static const uint32_t CT_VERSION[3] = {0, 1, 0};
 
 /* 
 

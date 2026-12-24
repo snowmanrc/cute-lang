@@ -3,6 +3,7 @@
 #include <string.h>
 #include <stdint.h>
 
+#include "common/config.h"
 #include "common/instr.h"
 
 #include "image/image.h"
@@ -15,7 +16,7 @@ ct_image_dump(CtImage *img, const char *filepath) {
 	if (!fp) {return CT_IMAGE_STATUS_FILE_NOT_FOUND;}
 
 	img->header.magic_id = ct_magic_id;
-	img->header.version = ct_version;
+	memcpy(&img->header.version, CT_VERSION, sizeof(CT_VERSION));
 
 	uint32_t items_written;
 
@@ -54,7 +55,7 @@ ct_image_load(CtImage *img, const char *filepath) {
 		return CT_IMAGE_STATUS_CORRUPTED_IMAGE;
 	}
 
-	if (memcmp(&img->header.version, &ct_version, sizeof(ct_version)) != 0) {
+	if (memcmp(&img->header.version, &CT_VERSION, sizeof(CT_VERSION)) != 0) {
 		img->header.magic_id = 0;
 		return CT_IMAGE_STATUS_VERSION_MISTMATCH;
 	}
@@ -107,7 +108,7 @@ void ct_image_print(const CtImage* image) {
     printf("================ [ CtImage ] ================\n");
     printf("Header:\n");
     printf("  Magic ID:          0x%08X\n", image->header.magic_id);
-    printf("  Version:           %d.%d.%d\n", image->header.version.major, image->header.version.minor, image->header.version.patch);
+    printf("  Version:           %d.%d.%d\n", image->header.version[0], image->header.version[1], image->header.version[2]);
     printf("  Data Blob Size:    0x%08X (%u bytes)\n", image->header.data_blob_size, image->header.data_blob_size);
     printf("  Procedure Count:   0x%X (%u)\n", image->header.procedure_count, image->header.procedure_count);
     printf("  Instruction Count: 0x%X (%u)\n", image->header.instruction_count, image->header.instruction_count);
