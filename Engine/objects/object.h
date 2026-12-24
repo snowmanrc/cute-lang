@@ -14,14 +14,14 @@ typedef struct CtObject CtObject;
 
 
 typedef enum {
-	CtObjectKind_Slots   = 0x0,
+	CtObjectKind_Struct  = 0x0,
 	CtObjectKind_Bytes   = 0x1,
 	CtObjectKind_Special = 0x2
 } CtObjectKind;
 
 /*
 
-Slots Object:
+Struct Object:
 - Stores slots along with a type bitmap
 - Is the only object to be internally scanned by the GC.
 
@@ -44,13 +44,13 @@ struct CtObject {
 }; 
 
 
-struct CtSlotsObject {
+struct CtStruct {
 	CtObject        object; // header
 	const uint32_t  count; // the number of slots
 	const uint32_t  bitmaplen; // the bitmap is is an array of uint16, this gives the length of that array.
 	// remaining data is inlined
 };
-typedef struct CtSlotsObject CtSlotsObject;
+typedef struct CtStruct CtStruct;
 
 
 struct CtBytesObject { 

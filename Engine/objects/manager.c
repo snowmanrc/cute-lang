@@ -47,16 +47,16 @@ ct_om_add_context(CtObjectManager* mgr, CtContext* ctx) {
 };
 
 
-CtSlotsObject*
+CtStruct*
 ct_om_create_so(CtObjectManager* mgr, uint32_t slot_count) {
 
-	uint64_t size_in_bytes = sizeof(CtSlotsObject) + sizeof(CtAtom) * slot_count + CT_SO_BITMASK_SIZE(slot_count);
-	CtSlotsObject* obj = (CtSlotsObject*) malloc(size_in_bytes);
+	uint64_t size_in_bytes = sizeof(CtStruct) + sizeof(CtAtom) * slot_count + CT_SO_BITMASK_SIZE(slot_count);
+	CtStruct* obj = (CtStruct*) malloc(size_in_bytes);
 
 	memcpy(
 		obj, 
-		&(CtSlotsObject) {.object = {CtObjectKind_Slots, false,}, .count = slot_count, .bitmaplen = CT_SO_BITMASK_SIZE(slot_count)},
-		sizeof(CtSlotsObject)
+		&(CtStruct) {.object = {CtObjectKind_Struct, false,}, .count = slot_count, .bitmaplen = CT_SO_BITMASK_SIZE(slot_count)},
+		sizeof(CtStruct)
 	);
 
 	memset(ct_so_atoms(obj), 0, obj->count);
@@ -64,7 +64,7 @@ ct_om_create_so(CtObjectManager* mgr, uint32_t slot_count) {
 
 	_ct_obj_push_object(mgr, (CtObject*) obj);
 
-	CT_LOG("objects", "Slot Object [%p] allocated. count = %u atoms. sb = %lu bytes.\n", obj, obj->count, size_in_bytes);
+	CT_LOG("objects", "Struct Object [%p] allocated. count = %u atoms. sb = %lu bytes.\n", obj, obj->count, size_in_bytes);
 
 	if (mgr->store_size > CT_CONF_MAX_OBJECTS_THRESHOLD) {
 		ct_om_collect(mgr);
@@ -83,7 +83,7 @@ ct_om_create_bo(CtObjectManager* mgr, uint32_t cap) {
 	memcpy(
 		obj, 
 		&(CtBytesObject) {.object = {CtObjectKind_Bytes, false,}, .cap = cap, .len = cap},
-		sizeof(CtSlotsObject)
+		sizeof(CtStruct)
 	);
 
 	memset(ct_bo_data(obj), 0, obj->len);
@@ -131,11 +131,11 @@ ct_om_delete(CtObjectManager* mgr, CtObject* obj) {
 
 
 static inline void
-_ct_om_scan_so(CtSlotsObject* obj) {
+_ct_om_scan_so(CtStruct* obj) {
 	for (uint32_t i = 0; i < obj->count; i++) {
 		if (ct_so_get_type(obj, i) == CT_ATOM_OBJECT) {
 			CtObject* o = ct_so_atoms(obj)[i].as_object;
-			if (o->kind == CtObjectKind_Slots) _ct_om_scan_so((CtSlotsObject*) o);
+			if (o->kind == CtObjectKind_Struct) _ct_om_scan_so((CtStruct*) o);
 		}
 	}
 }
@@ -167,7 +167,7 @@ ct_om_collect(CtObjectManager* mgr) {
 			if (frame->file.types[j] == CT_ATOM_OBJECT) {
 				CtObject* o = frame->file.atoms[j].as_object;
 				o->gcflag = true;
-				if (o->kind == CtObjectKind_Slots) _ct_om_scan_so((CtSlotsObject*) o);
+				if (o->kind == CtObjectKind_Struct) _ct_om_scan_so((CtStruct*) o);
 			}
 		}
 	}

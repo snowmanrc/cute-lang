@@ -12,7 +12,7 @@
 
 /*
 
-Methods for the slot object.
+Methods for the bytes object.
 
 ct_bo_*
 

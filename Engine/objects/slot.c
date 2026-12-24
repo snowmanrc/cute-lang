@@ -12,7 +12,7 @@
 
 // Get an atom at a specific index
 CtTypedAtom
-ct_so_get(CtSlotsObject* obj, uint32_t index) {
+ct_so_get(CtStruct* obj, uint32_t index) {
     
     if (index >= obj->count) {
 		CT_ERROR_ENGINE(
@@ -30,7 +30,7 @@ ct_so_get(CtSlotsObject* obj, uint32_t index) {
 
 // Set an atom at a specific index
 void
-ct_so_set(CtSlotsObject* obj, uint32_t index, CtTypedAtom atom) {
+ct_so_set(CtStruct* obj, uint32_t index, CtTypedAtom atom) {
 
     if (index >= obj->count) {
 		CT_ERROR_ENGINE(

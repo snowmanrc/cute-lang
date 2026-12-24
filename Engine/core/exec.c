@@ -629,8 +629,8 @@ HANDLER_SO_COUNT:
 	r2 = instrs[ctx->ip++];
 	ct_ctx_load_atom(ctx, r2, &a2, &t2);
 	CT_CHECK_IF_OBJECT(t2);
-	CT_ASSERT(a2.as_object->kind == CtObjectKind_Slots, "Expected a Slots Object");
-	a1.as_uint = ((CtSlotsObject*)(a2.as_object))->count;
+	CT_ASSERT(a2.as_object->kind == CtObjectKind_Struct, "Expected a Struct Object");
+	a1.as_uint = ((CtStruct*)(a2.as_object))->count;
 	ct_ctx_store_atom(ctx, r1, a1, CT_ATOM_PRIMITIVE);
 	NEXT();
 
@@ -641,8 +641,8 @@ HANDLER_SO_GET:
 	ct_ctx_load_atom(ctx, r2, &a2, &t2);
 	ct_ctx_load_atom(ctx, r3, &a3, &t3);
 	CT_CHECK_IF_OBJECT(t2);
-	CT_ASSERT(a2.as_object->kind == CtObjectKind_Slots, "Expected a Slots Object");
-	typed_atom = ct_so_get((CtSlotsObject*)(a2.as_object), a3.as_uint);
+	CT_ASSERT(a2.as_object->kind == CtObjectKind_Struct, "Expected a Struct Object");
+	typed_atom = ct_so_get((CtStruct*)(a2.as_object), a3.as_uint);
 	ct_ctx_store_atom(ctx, r1, typed_atom.atom, typed_atom.type);
 	NEXT();
 
@@ -654,8 +654,8 @@ HANDLER_SO_SET:
 	ct_ctx_load_atom(ctx, r2, &a2, &t2);
 	ct_ctx_load_atom(ctx, r3, &a3, &t3);
 	CT_CHECK_IF_OBJECT(t1);
-	CT_ASSERT(a1.as_object->kind == CtObjectKind_Slots, "Expected a Slots Object");
-	ct_so_set((CtSlotsObject*)(a1.as_object), a2.as_uint, (CtTypedAtom) {t3, a3});
+	CT_ASSERT(a1.as_object->kind == CtObjectKind_Struct, "Expected a Struct Object");
+	ct_so_set((CtStruct*)(a1.as_object), a2.as_uint, (CtTypedAtom) {t3, a3});
 	NEXT();
 
 HANDLER_BO_CREATE:

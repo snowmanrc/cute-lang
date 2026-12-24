@@ -35,11 +35,11 @@ ct_om_add_context(CtObjectManager* mgr, CtContext* ctx);
 void
 ct_om_end(CtObjectManager* mgr);
 
-// Allocate a new slots object.
-CtSlotsObject*
+// Allocate a new Struct object.
+CtStruct*
 ct_om_create_so(CtObjectManager* mgr, uint32_t slot_count);
 
-// Allocate a new slots object.
+// Allocate a new bytes object.
 CtBytesObject*
 ct_om_create_bo(CtObjectManager* mgr, uint32_t len);
 
