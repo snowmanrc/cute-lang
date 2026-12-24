@@ -86,11 +86,12 @@ class InstrSet(Enum):
 	modcall  = (0xBA, [Format.u8, Format.u8, Format.u8])
 
 	socreate   = (0xC0, [Format.u8, Format.u8])
-	sosize     = (0xC1, [Format.u8, Format.u8])
+	socount    = (0xC1, [Format.u8, Format.u8])
 	soget      = (0xC2, [Format.u8, Format.u8, Format.u8])
 	soset      = (0xC3, [Format.u8, Format.u8, Format.u8])
 
 	bocreate   = (0xCA, [Format.u8, Format.u8])
-	bogetbyte  = (0xCB, [Format.u8, Format.u8, Format.u8])
-	bosetbyte  = (0xCC, [Format.u8, Format.u8, Format.u8])
-	boload     = (0xCD, [Format.u8, Format.u8, Format.u8])
+	bolen      = (0xCB, [Format.u8, Format.u8])
+	bogetbyte  = (0xCC, [Format.u8, Format.u8, Format.u8])
+	bosetbyte  = (0xCD, [Format.u8, Format.u8, Format.u8])
+	boload     = (0xCE, [Format.u8, Format.u8, Format.u8])
