@@ -55,9 +55,8 @@ typedef struct CtSlotsObject CtSlotsObject;
 
 struct CtBytesObject { 
 	CtObject        object; // header
-	const uint32_t  length; // the total number of bytes that this object can store
-	uint32_t        limit; /* the length of usable bytes, can be modified at runtime but remain less than cap.
-	Note that this only tells the internals about how many bytes to use. get/set operations still use cap. */
+	const uint32_t  cap; // the total number of bytes that this object can store
+	uint32_t        len; /* the length of the bytes */
 	// remaining data is inlined
 };
 

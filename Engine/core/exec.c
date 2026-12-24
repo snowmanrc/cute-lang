@@ -233,15 +233,17 @@ ct_engine_exec(CtEngine* engine, CtContext* ctx) {
 		[CT_INSTR_RETURN_VAL] = &&HANDLER_RETURN_VAL,
 		[CT_INSTR_MODCALL]    = &&HANDLER_MODCALL,
 
+		[CT_INSTR_BO_CREATE]     = &&HANDLER_BO_CREATE,
+		[CT_INSTR_BO_GET_BYTE]   = &&HANDLER_BO_GET_BYTE,
+		[CT_INSTR_BO_SET_BYTE]   = &&HANDLER_BO_SET_BYTE,
+		[CT_INSTR_BO_GET_CAP]    = &&HANDLER_BO_GET_CAP,
+		[CT_INSTR_BO_GET_LEN]    = &&HANDLER_BO_GET_LEN,
+		[CT_INSTR_BO_SET_LEN]    = &&HANDLER_BO_SET_LEN,
+		[CT_INSTR_BO_LOAD]       = &&HANDLER_BO_LOAD,
 		[CT_INSTR_SO_CREATE]     = &&HANDLER_SO_CREATE,
 		[CT_INSTR_SO_COUNT]      = &&HANDLER_SO_COUNT,
 		[CT_INSTR_SO_GET]        = &&HANDLER_SO_GET,
 		[CT_INSTR_SO_SET]        = &&HANDLER_SO_SET,
-		[CT_INSTR_BO_CREATE]     = &&HANDLER_BO_CREATE,
-		[CT_INSTR_BO_LEN]        = &&HANDLER_BO_LEN,
-		[CT_INSTR_BO_GET_BYTE]   = &&HANDLER_BO_GET_BYTE,
-		[CT_INSTR_BO_SET_BYTE]   = &&HANDLER_BO_SET_BYTE,
-		[CT_INSTR_BO_LOAD]       = &&HANDLER_BO_LOAD,
 	};
 
 	for (uint32_t i = 0; i < sizeof(dispatch_table)/sizeof(dispatch_table[0]); i++) {
@@ -629,7 +631,7 @@ HANDLER_SO_COUNT:
 	CT_CHECK_IF_OBJECT(t2);
 	CT_ASSERT(a2.as_object->kind == CtObjectKind_Slots, "Expected a Slots Object");
 	a1.as_uint = ((CtSlotsObject*)(a2.as_object))->count;
-	ct_ctx_store_atom(ctx, r1, a1, CT_ATOM_OBJECT);
+	ct_ctx_store_atom(ctx, r1, a1, CT_ATOM_PRIMITIVE);
 	NEXT();
 
 HANDLER_SO_GET:
@@ -664,14 +666,34 @@ HANDLER_BO_CREATE:
 	ct_ctx_store_atom(ctx, r1, a1, CT_ATOM_OBJECT);
 	NEXT();
 
-HANDLER_BO_LEN:
+HANDLER_BO_GET_CAP:
 	r1 = instrs[ctx->ip++];
 	r2 = instrs[ctx->ip++];
 	ct_ctx_load_atom(ctx, r2, &a2, &t2);
 	CT_CHECK_IF_OBJECT(t2);
 	CT_ASSERT(a2.as_object->kind == CtObjectKind_Bytes, "Expected a Bytes Object");
-	a1.as_uint = ((CtBytesObject*)(a2.as_object))->length;
+	a1.as_uint = ct_bo_get_cap((CtBytesObject*)(a2.as_object));
 	ct_ctx_store_atom(ctx, r1, a1, CT_ATOM_PRIMITIVE);
+	NEXT();
+
+HANDLER_BO_GET_LEN:
+	r1 = instrs[ctx->ip++];
+	r2 = instrs[ctx->ip++];
+	ct_ctx_load_atom(ctx, r2, &a2, &t2);
+	CT_CHECK_IF_OBJECT(t2);
+	CT_ASSERT(a2.as_object->kind == CtObjectKind_Bytes, "Expected a Bytes Object");
+	a1.as_uint = ct_bo_get_len((CtBytesObject*)(a2.as_object));
+	ct_ctx_store_atom(ctx, r1, a1, CT_ATOM_PRIMITIVE);
+	NEXT();
+
+HANDLER_BO_SET_LEN:
+	r1 = instrs[ctx->ip++];
+	r2 = instrs[ctx->ip++];
+	ct_ctx_load_atom(ctx, r1, &a1, &t1);
+	ct_ctx_load_atom(ctx, r2, &a2, &t2);
+	CT_CHECK_IF_OBJECT(t1);
+	CT_ASSERT(a1.as_object->kind == CtObjectKind_Bytes, "Expected a Bytes Object");
+	ct_bo_set_len((CtBytesObject*)(a1.as_object), a2.as_uint);
 	NEXT();
 
 HANDLER_BO_GET_BYTE:
@@ -683,7 +705,7 @@ HANDLER_BO_GET_BYTE:
 	CT_CHECK_IF_OBJECT(t2);
 	CT_ASSERT(a2.as_object->kind == CtObjectKind_Bytes, "Expected a Bytes Object");
 	a1.as_uint = ct_bo_get_byte((CtBytesObject*)(a2.as_object), a3.as_uint);
-	ct_ctx_store_atom(ctx, r1, typed_atom.atom, typed_atom.type);
+	ct_ctx_store_atom(ctx, r1, a1, CT_ATOM_PRIMITIVE);
 	NEXT();
 
 HANDLER_BO_SET_BYTE:

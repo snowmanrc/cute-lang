@@ -97,16 +97,18 @@ typedef enum {
 
 	CT_INSTR_MODCALL        = 0xBA,
 
-    CT_INSTR_SO_CREATE      = 0xC0,
-    CT_INSTR_SO_COUNT       = 0xC1,
-    CT_INSTR_SO_GET         = 0xC2,
-    CT_INSTR_SO_SET         = 0xC3,
+	CT_INSTR_BO_CREATE      = 0xC0,
+    CT_INSTR_BO_GET_BYTE    = 0xC1,
+	CT_INSTR_BO_SET_BYTE    = 0xC2,
+    CT_INSTR_BO_GET_CAP     = 0xC3,
+    CT_INSTR_BO_GET_LEN     = 0xC4,
+    CT_INSTR_BO_SET_LEN     = 0xC5,
+    CT_INSTR_BO_LOAD        = 0xC6,
 
-	CT_INSTR_BO_CREATE      = 0xCA,
-    CT_INSTR_BO_LEN         = 0xCB,
-    CT_INSTR_BO_GET_BYTE    = 0xCC,
-	CT_INSTR_BO_SET_BYTE    = 0xCD,
-    CT_INSTR_BO_LOAD        = 0xCE,
+    CT_INSTR_SO_CREATE      = 0xCA,
+    CT_INSTR_SO_COUNT       = 0xCB,
+    CT_INSTR_SO_GET         = 0xCC,
+    CT_INSTR_SO_SET         = 0xCD,
 
 } CtInstr;
 

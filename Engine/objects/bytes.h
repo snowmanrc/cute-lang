@@ -24,12 +24,22 @@ ct_bo_data(CtBytesObject* obj) {
     return (uint8_t*) obj + sizeof(CtBytesObject);
 }
 
-// Set the limit of the bytes object, will always truncate to length if l > length
-static inline void
-ct_bo_set_limit(CtBytesObject* obj, uint32_t l) {
-    obj->limit = l < obj->length ? l: obj->length;
+// Get the capacity of the bytes object
+static inline uint32_t
+ct_bo_get_cap(CtBytesObject* obj) {
+    return obj->cap;
 }
 
+// Get the length of the bytes object
+static inline uint32_t
+ct_bo_get_len(CtBytesObject* obj) {
+    return obj->len;
+}
+
+
+// Set the length of the bytes object
+void
+ct_bo_set_len(CtBytesObject* obj, uint32_t l);
 
 // Get a byte at a specific index
 uint8_t
