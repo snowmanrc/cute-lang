@@ -1,0 +1,139 @@
+@load "cute/string"
+@load "cute/builtin"
+
+
+namespace console {
+
+    namespace out {
+
+        func write(obj: object) -> uint {
+            let id = (0 << 32) | 0
+            let a1 = 1
+            let a2 = obj
+            let bytes_read: uint
+            __builtin__ instr modcall id a1 bytes_read
+            return bytes_read
+        } 
+
+        func writechar(c: char) -> uint {
+            let id = (0 << 32) | 1
+            let a1 = 1
+            let a2 = c
+            let bytes_read: uint
+            __builtin__ instr modcall id a1 bytes_read
+            return bytes_read
+        } 
+
+        func flush() -> none {
+            let id = (0 << 32) | 6
+            let a1 = 1
+            let no_return: unknown
+            __builtin__ instr modcall id a1 no_return
+            return
+        } 
+    }
+    
+
+    namespace err {
+
+        func write(obj: object) -> uint {
+            let id = (0 << 32) | 0
+            let a1 = 2
+            let a2 = obj
+            let bytes_read: uint
+            __builtin__ instr modcall id a1 bytes_read
+            return bytes_read
+        } 
+
+        func writechar(c: char) -> uint {
+            let id = (0 << 32) | 1
+            let a1 = 2
+            let a2 = c
+            let bytes_read: uint
+            __builtin__ instr modcall id a1 bytes_read
+            return bytes_read
+        } 
+
+        func flush() -> none {
+            let id = (0 << 32) | 6
+            let a1 = 2
+            let no_return: unknown
+            __builtin__ instr modcall id a1 no_return
+            return
+        } 
+    }
+
+    namespace in {
+
+        func read(n: uint) -> object {
+            let id = (0 << 32) | 2
+            let a1 = n
+            let obj: object
+            __builtin__ instr modcall id a1 obj
+            return obj
+        }
+
+        func readchar() -> char {
+            let id = (0 << 32) | 3
+            let a1: unknown
+            let c: char
+            __builtin__ instr modcall id a1 c
+            return c
+        }
+
+        func readline() -> object {
+            let id = (0 << 32) | 4
+            let a1: unknown
+            let obj: object
+            __builtin__ instr modcall id a1 obj
+            return obj
+        }
+
+        func readall() -> object {
+            let id = (0 << 32) | 5
+            let a1: unknown
+            let obj: object
+            __builtin__ instr modcall id a1 obj
+            return obj
+        }
+    }
+
+
+    func print(s: string_t) -> none {
+        out::write(s as unknown as object)
+        return
+    }
+
+
+    func log(s: string_t) -> none {
+        err::write(s as unknown as object)
+        err::flush()
+        return
+    }
+
+
+    func readline() -> string_t {
+        out::flush()
+        return in::readline() as unknown as string_t
+    }
+
+
+    func error(s: string_t) -> none {
+        err::write(s as unknown as object)
+        return
+    }
+
+
+    func flush() -> none {
+        out::flush()
+        return
+    }
+
+
+    func flushall() -> none {
+        out::flush()
+        err::flush()
+        return
+    }
+    
+}
