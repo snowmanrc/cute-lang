@@ -39,6 +39,10 @@ ct_objmgr_end(CtObjectManager* mgr);
 CtSlotsObject*
 ct_objmgr_create_so(CtObjectManager* mgr, uint32_t slot_count);
 
+// Allocate a new slots object.
+CtBytesObject*
+ct_objmgr_create_bo(CtObjectManager* mgr, uint32_t len);
+
 // Delete an object.
 void
 ct_objmgr_delete(CtObjectManager* mgr, CtObject* obj);

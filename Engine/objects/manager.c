@@ -9,6 +9,7 @@
 #include "common/error.h"
 
 #include "core/context.h"
+#include "objects/bytes.h"
 #include "objects/object.h"
 #include "objects/slot.h"
 #include "objects/manager.h"
@@ -64,6 +65,30 @@ ct_objmgr_create_so(CtObjectManager* mgr, uint32_t slot_count) {
 	_ct_obj_push_object(mgr, (CtObject*) obj);
 
 	CT_LOG("objects", "Slot Object [%p] allocated. count = %u atoms. sb = %lu bytes.\n", obj, obj->count, size_in_bytes);
+
+	if (mgr->store_size > CT_CONF_MAX_OBJECTS_THRESHOLD) {
+		ct_objmgr_collect(mgr);
+	}
+	
+	return obj;
+}
+
+
+CtBytesObject*
+ct_objmgr_create_bo(CtObjectManager* mgr, uint32_t len) {
+
+	uint32_t size_in_bytes = sizeof(CtBytesObject) + len;
+	CtBytesObject* obj = (CtBytesObject*) malloc(size_in_bytes);
+
+	memcpy(
+		obj, 
+		&(CtBytesObject) {.object = {CtObjectKind_Bytes, false,}, .length = len, .limit = len},
+		sizeof(CtSlotsObject)
+	);
+
+	memset(ct_bo_data(obj), 0, obj->length);
+
+	CT_LOG("objects", "Slot Object [%p] allocated. length = %u bytes sb = %lu bytes.\n", obj, obj->length, size_in_bytes);
 
 	if (mgr->store_size > CT_CONF_MAX_OBJECTS_THRESHOLD) {
 		ct_objmgr_collect(mgr);
