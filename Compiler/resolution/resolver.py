@@ -72,30 +72,6 @@ class Resolver(NodeVisitor):
 		return node
 
 
-	def _visitNamespaceAccess(self, node: Node.NamespaceAccess):
-
-		self._visit(node.namespace)
-
-		if self.first_pass:
-			return node 
-
-		if node.namespace.refers is None:
-			raise ResolutionError("Nameppace not found")
-		
-		if not isinstance(node.namespace.refers, sym.Namespace):
-			raise ResolutionError("Namespace access only works on namespaces")
-
-		symbol = node.namespace.refers
-
-		if node.member.value not in symbol.symtable:
-			raise ResolutionError("unknwon memeber")
-
-		node.member.refers = symbol.symtable[node.member.value]
-		node.refers = node.member.refers
-
-		return node
-
-
 	def _visitFunction(self, node: Node.Function):
 
 		if self.first_pass:
@@ -128,16 +104,26 @@ class Resolver(NodeVisitor):
 		return node
 
 
-	def _visitLiteral(self, node: Node.Literal):
-		return node
+	def _visitStruct(self, node: Node.Struct):
 
+		if self.first_pass:
 
-	def _visitIdentifier(self, node: Node.Identifier):
-		if not self.first_pass:
-			symbol = self.current_symtable.recursive_get(node.value, default=None)
-			if symbol is None and not self.in_builtin_context:
-				raise ResolutionError(f"Unknown identifier: {node.value}")
-			node.refers = symbol
+			if node.name in self.current_symtable:
+				raise ResolutionError(f"Identifier already defined within scope: {node.name}")
+
+			node.symbol = sym.Struct()
+			node.symbol.name = node.name
+			node.symbol.primitive = node.virtual
+
+			self.current_symtable[node.symbol.name] = node.symbol
+
+		assert node.symbol
+
+		for member in node.fields:
+			self._visit(member)
+			assert member.symbol
+			node.symbol.fields[member.symbol.name] = member.symbol
+
 		return node
 
 
@@ -198,6 +184,28 @@ class Resolver(NodeVisitor):
 		return node
 
 
+	def _visitBuiltinCommand(self, node: Node.BuiltinCommand):
+		# fix for now, we want the builtin handler to handle errors
+		self.in_builtin_context = True
+		for arg in node.args:
+			self._visit(arg)
+		self.in_builtin_context = False
+		return node
+
+
+	def _visitLiteral(self, node: Node.Literal):
+		return node
+
+
+	def _visitIdentifier(self, node: Node.Identifier):
+		if not self.first_pass:
+			symbol = self.current_symtable.recursive_get(node.value, default=None)
+			if symbol is None and not self.in_builtin_context:
+				raise ResolutionError(f"Unknown identifier: {node.value}")
+			node.refers = symbol
+		return node
+
+
 	def _visitBinaryOp(self, node: Node.BinaryOp):
 		self._visit(node.left)
 		self._visit(node.right)
@@ -230,12 +238,27 @@ class Resolver(NodeVisitor):
 		return node
 
 
-	def _visitBuiltinCommand(self, node: Node.BuiltinCommand):
-		# fix for now, we want the builtin handler to handle errors
-		self.in_builtin_context = True
-		for arg in node.args:
-			self._visit(arg)
-		self.in_builtin_context = False
+	def _visitNamespaceAccess(self, node: Node.NamespaceAccess):
+
+		self._visit(node.namespace)
+
+		if self.first_pass:
+			return node 
+
+		if node.namespace.refers is None:
+			raise ResolutionError("Nameppace not found")
+		
+		if not isinstance(node.namespace.refers, sym.Namespace):
+			raise ResolutionError("Namespace access only works on namespaces")
+
+		symbol = node.namespace.refers
+
+		if node.member.value not in symbol.symtable:
+			raise ResolutionError("unknwon memeber")
+
+		node.member.refers = symbol.symtable[node.member.value]
+		node.refers = node.member.refers
+
 		return node
 
 
@@ -245,28 +268,5 @@ class Resolver(NodeVisitor):
 			self._visit(node.parent)
 			node.refers = node.parent.refers
 			
-		return node
-
-
-	def _visitStruct(self, node: Node.Struct):
-
-		if self.first_pass:
-
-			if node.name in self.current_symtable:
-				raise ResolutionError(f"Identifier already defined within scope: {node.name}")
-
-			node.symbol = sym.Struct()
-			node.symbol.name = node.name
-			node.symbol.primitive = node.virtual
-
-			self.current_symtable[node.symbol.name] = node.symbol
-
-		assert node.symbol
-
-		for member in node.fields:
-			self._visit(member)
-			assert member.symbol
-			node.symbol.fields[member.symbol.name] = member.symbol
-
 		return node
 

@@ -65,6 +65,7 @@ class CodeGenerator(NodeVisitor):
 		return node
 
 
+
 	def _visitCompilerDirective(self, node: Node.CompilerDirective):
 		return node
 
@@ -73,41 +74,6 @@ class CodeGenerator(NodeVisitor):
 		for artifact in node.artifacts:
 			self._visit(artifact)
 		return node
-
-
-	def _visitNamespaceAccess(self, node: Node.NamespaceAccess):
-		referred_sym = node.refers
-		assert referred_sym is not None
-
-		# todo: bad approach
-		# identifier should not here maybe?
-
-		if isinstance(referred_sym, syms.Variable):
-			self._state.pushSlot(self._state.getAssignedSlot(id(referred_sym)))
-
-		elif isinstance(referred_sym, syms.Function):
-			try:
-				proc_id = self._state.getAssignedProcId(id(referred_sym))
-			except KeyError:
-				self._assignProcedureId(referred_sym)
-				proc_id = self._state.getAssignedProcId(id(referred_sym))
-
-			slot = self._state.getTempSlot()
-
-			assert slot is not None
-
-			self._state.getCurrentProcedure().instructions.append(
-				Instruction(InstrSet.loadu32, [slot, proc_id])
-			)
-
-			self._state.pushSlot(slot)
-
-		else:
-			raise CodeGenError(f"Identifier {node} refers to {node.refers} which cannot be converted into any bytecode representative.")
-
-		return node
-
-
 
 
 	def _visitFunction(self, node: Node.Function):
@@ -136,72 +102,8 @@ class CodeGenerator(NodeVisitor):
 		return node
 
 
-	def _visitLiteral(self, node: Node.Literal):
-		slot = self._state.getTempSlot()
-
-		value: int | float | ReferenceUnit = 0
-
-		if slot is None:
-			raise CodeGenError()
-
-		match node.type:
-			case "int":
-				instr = InstrSet.loadi32
-				value = int(node.value)
-			case "float":
-				instr = InstrSet.loadf32
-				value = float(node.value)
-			case "bool":
-				instr = InstrSet.loadbyte
-				value = 1 if node.value else 0
-			case "char":
-				instr = InstrSet.loadbyte
-				value = ord(str(node.value))
-			case "string":
-				data = str(node.value).encode()
-				const = Constant(data, len(data), f"{len(data)}s")
-				self._program.constants.append(const)
-				instr = InstrSet.loadu64
-				value = const
-
-		self._state.getCurrentProcedure().instructions.append(Instruction(instr, [slot, value]))
-		self._state.pushSlot(slot)
-
-		return node
-
-
-	def _visitIdentifier(self, node: Node.Identifier):
-
-		referred_sym = node.refers
-		assert referred_sym is not None
-
-		# todo: bad approach
-		# identifier should not here maybe?
-
-		if isinstance(referred_sym, syms.Variable):
-			self._state.pushSlot(self._state.getAssignedSlot(id(referred_sym)))
-
-		elif isinstance(referred_sym, syms.Function):
-			try:
-				proc_id = self._state.getAssignedProcId(id(referred_sym))
-			except KeyError:
-				self._assignProcedureId(referred_sym)
-				proc_id = self._state.getAssignedProcId(id(referred_sym))
-
-			slot = self._state.getTempSlot()
-
-			assert slot is not None
-
-			self._state.getCurrentProcedure().instructions.append(
-				Instruction(InstrSet.loadu32, [slot, proc_id])
-			)
-
-			self._state.pushSlot(slot)
-
-		else:
-			raise CodeGenError(f"Identifier {node.value} refers to {node.refers} which cannot be converted into any bytecode representative.")
-
-		return node
+	def _visitStruct(self, node: Node.Struct):
+		return super()._visitStruct(node)
 
 
 	def _visitBlock(self, node: Node.Block):
@@ -297,6 +199,79 @@ class CodeGenerator(NodeVisitor):
 		return node
 
 
+	def _visitBuiltinCommand(self, node: Node.BuiltinCommand):
+		self._builtin_handler.handle(node)
+		return node
+
+
+	def _visitLiteral(self, node: Node.Literal):
+		slot = self._state.getTempSlot()
+
+		value: int | float | ReferenceUnit = 0
+
+		if slot is None:
+			raise CodeGenError()
+
+		match node.type:
+			case "int":
+				instr = InstrSet.loadi32
+				value = int(node.value)
+			case "float":
+				instr = InstrSet.loadf32
+				value = float(node.value)
+			case "bool":
+				instr = InstrSet.loadbyte
+				value = 1 if node.value else 0
+			case "char":
+				instr = InstrSet.loadbyte
+				value = ord(str(node.value))
+			case "string":
+				data = str(node.value).encode()
+				const = Constant(data, len(data), f"{len(data)}s")
+				self._program.constants.append(const)
+				instr = InstrSet.loadu64
+				value = const
+
+		self._state.getCurrentProcedure().instructions.append(Instruction(instr, [slot, value]))
+		self._state.pushSlot(slot)
+
+		return node
+
+
+	def _visitIdentifier(self, node: Node.Identifier):
+
+		referred_sym = node.refers
+		assert referred_sym is not None
+
+		# todo: bad approach
+		# identifier should not here maybe?
+
+		if isinstance(referred_sym, syms.Variable):
+			self._state.pushSlot(self._state.getAssignedSlot(id(referred_sym)))
+
+		elif isinstance(referred_sym, syms.Function):
+			try:
+				proc_id = self._state.getAssignedProcId(id(referred_sym))
+			except KeyError:
+				self._assignProcedureId(referred_sym)
+				proc_id = self._state.getAssignedProcId(id(referred_sym))
+
+			slot = self._state.getTempSlot()
+
+			assert slot is not None
+
+			self._state.getCurrentProcedure().instructions.append(
+				Instruction(InstrSet.loadu32, [slot, proc_id])
+			)
+
+			self._state.pushSlot(slot)
+
+		else:
+			raise CodeGenError(f"Identifier {node.value} refers to {node.refers} which cannot be converted into any bytecode representative.")
+
+		return node
+
+
 	def _visitBinaryOp(self, node: Node.BinaryOp):
 
 		self._visit(node.left)
@@ -361,6 +336,42 @@ class CodeGenerator(NodeVisitor):
 		return node
 
 
+	def _visitCall(self, node: Node.Call):
+
+		slots = self._state.getContinousTempSlots(len(node.args))
+
+		if len(node.args) > 0:
+			assert slots is not None
+
+			for i, arg in enumerate(node.args):
+				self._visit(arg)
+				expr_slot = self._state.popSlot()
+				mov = Instruction(InstrSet.mov, [slots[i], expr_slot])
+				self._state.getCurrentProcedure().instructions.append(mov)
+				self._state.freeSlotIfTemp(expr_slot)
+
+		self._visit(node.callee)
+
+		callee_slot = self._state.popSlot()
+		return_slot = self._state.getTempSlot()
+
+		assert return_slot is not None
+		arg_start_slot = slots[0] if slots is not None else 0
+
+		self._state.getCurrentProcedure().instructions.append(
+			Instruction(InstrSet.call, [callee_slot, arg_start_slot, return_slot])
+		)
+
+		self._state.pushSlot(return_slot)
+		self._state.freeSlotIfTemp(callee_slot)
+
+		if slots is not None:
+			for slot in slots:
+				self._state.freeSlotIfTemp(slot)
+
+		return node
+
+
 	def _visitReturn(self, node: Node.Return):
 		if node.value is not None:
 			self._visit(node.value)
@@ -410,51 +421,39 @@ class CodeGenerator(NodeVisitor):
 		return node
 
 
-	def _visitCall(self, node: Node.Call):
+	def _visitNamespaceAccess(self, node: Node.NamespaceAccess):
+		referred_sym = node.refers
+		assert referred_sym is not None
 
-		slots = self._state.getContinousTempSlots(len(node.args))
+		# todo: bad approach
+		# identifier should not here maybe?
 
-		if len(node.args) > 0:
-			assert slots is not None
+		if isinstance(referred_sym, syms.Variable):
+			self._state.pushSlot(self._state.getAssignedSlot(id(referred_sym)))
 
-			for i, arg in enumerate(node.args):
-				self._visit(arg)
-				expr_slot = self._state.popSlot()
-				mov = Instruction(InstrSet.mov, [slots[i], expr_slot])
-				self._state.getCurrentProcedure().instructions.append(mov)
-				self._state.freeSlotIfTemp(expr_slot)
+		elif isinstance(referred_sym, syms.Function):
+			try:
+				proc_id = self._state.getAssignedProcId(id(referred_sym))
+			except KeyError:
+				self._assignProcedureId(referred_sym)
+				proc_id = self._state.getAssignedProcId(id(referred_sym))
 
-		self._visit(node.callee)
+			slot = self._state.getTempSlot()
 
-		callee_slot = self._state.popSlot()
-		return_slot = self._state.getTempSlot()
+			assert slot is not None
 
-		assert return_slot is not None
-		arg_start_slot = slots[0] if slots is not None else 0
+			self._state.getCurrentProcedure().instructions.append(
+				Instruction(InstrSet.loadu32, [slot, proc_id])
+			)
 
-		self._state.getCurrentProcedure().instructions.append(
-			Instruction(InstrSet.call, [callee_slot, arg_start_slot, return_slot])
-		)
+			self._state.pushSlot(slot)
 
-		self._state.pushSlot(return_slot)
-		self._state.freeSlotIfTemp(callee_slot)
+		else:
+			raise CodeGenError(f"Identifier {node} refers to {node.refers} which cannot be converted into any bytecode representative.")
 
-		if slots is not None:
-			for slot in slots:
-				self._state.freeSlotIfTemp(slot)
-
-		return node
-
-
-	def _visitBuiltinCommand(self, node: Node.BuiltinCommand):
-		self._builtin_handler.handle(node)
 		return node
 
 
 	def _visitMemberAccess(self, node: Node.MemberAccess):
 		return node
-
-
-	def _visitStruct(self, node: Node.Struct):
-		return super()._visitStruct(node)
 

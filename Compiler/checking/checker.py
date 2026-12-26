@@ -94,19 +94,6 @@ class TypeChecker(NodeVisitor):
 		return node
 
 
-	def _visitNamespaceAccess(self, node: Node.NamespaceAccess):
-		assert node.refers
-		self.symbol_stack.append(node.refers)
-		return node
-
-
-	def _visitMemberAccess(self, node: Node.MemberAccess):
-		assert node.refers
-
-		
-		return node 
-
-	
 	def _visitFunction(self, node: Node.Function):
 
 		self.current_symtable = node.symtable.set_parent(self.current_symtable)
@@ -151,27 +138,13 @@ class TypeChecker(NodeVisitor):
 		return node
 
 
-	def _visitLiteral(self, node: Node.Literal):
-		match node.type:
-			case "int":
-				self.symbol_stack.append(prim.INT_STRUCT)
-			case "float":
-				self.symbol_stack.append(prim.FLOAT_STRUCT)
-			case "bool":
-				self.symbol_stack.append(prim.BOOL_STRUCT)
-			case "char":
-				self.symbol_stack.append(prim.CHAR_STRUCT)
-			case "string":
-				self.symbol_stack.append(prim.DBR_STRUCT) 
-		return node
+	def _visitStruct(self, node: Node.Struct):
 
+		assert node.symbol
 
-	def _visitIdentifier(self, node: Node.Identifier):
-		symbol = self.current_symtable.recursive_get(node.value, default=None)
-		if symbol is None:
-			raise CheckingError(f"Unknown identifier: {node.value}")
+		for index, member in enumerate(node.fields):
+			node.fields[index] = self._visit(member)
 
-		self.symbol_stack.append(symbol)
 		return node
 
 
@@ -251,6 +224,34 @@ class TypeChecker(NodeVisitor):
 		if node.symbol.type is None:
 			raise CheckingError(f"Declaration of {node.name} needs a type or an initializer.")
 
+		return node
+
+
+	def _visitBuiltinCommand(self, node: Node.BuiltinCommand):
+		return node
+
+
+	def _visitLiteral(self, node: Node.Literal):
+		match node.type:
+			case "int":
+				self.symbol_stack.append(prim.INT_STRUCT)
+			case "float":
+				self.symbol_stack.append(prim.FLOAT_STRUCT)
+			case "bool":
+				self.symbol_stack.append(prim.BOOL_STRUCT)
+			case "char":
+				self.symbol_stack.append(prim.CHAR_STRUCT)
+			case "string":
+				self.symbol_stack.append(prim.DBR_STRUCT) 
+		return node
+
+
+	def _visitIdentifier(self, node: Node.Identifier):
+		symbol = self.current_symtable.recursive_get(node.value, default=None)
+		if symbol is None:
+			raise CheckingError(f"Unknown identifier: {node.value}")
+
+		self.symbol_stack.append(symbol)
 		return node
 
 
@@ -404,17 +405,16 @@ class TypeChecker(NodeVisitor):
 		self.symbol_stack.append(to_type_sym)
 		return node
 
-	
-	def _visitBuiltinCommand(self, node: Node.BuiltinCommand):
+
+	def _visitNamespaceAccess(self, node: Node.NamespaceAccess):
+		assert node.refers
+		self.symbol_stack.append(node.refers)
 		return node
 
 
-	def _visitStruct(self, node: Node.Struct):
+	def _visitMemberAccess(self, node: Node.MemberAccess):
+		assert node.refers
 
-		assert node.symbol
-
-		for index, member in enumerate(node.fields):
-			node.fields[index] = self._visit(member)
-
+		
 		return node
 

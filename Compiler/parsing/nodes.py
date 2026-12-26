@@ -190,83 +190,103 @@ class NodeVisitor(ABC):
 	def _visitProgram(self, node: Node.Program) -> NodeBase:
 		pass
 
+
 	@abstractmethod
 	def _visitSource(self, node: Node.Source) -> NodeBase:
 		pass
+
 
 	@abstractmethod
 	def _visitCompilerDirective(self, node: Node.CompilerDirective) -> NodeBase:
 		pass
 
+
 	@abstractmethod
 	def _visitNamespace(self, node: Node.Namespace) -> NodeBase:
 		pass
 
-	@abstractmethod
-	def _visitNamespaceAccess(self, node: Node.NamespaceAccess) -> NodeBase:
-		pass
-
-	@abstractmethod
-	def _visitMemberAccess(self, node: Node.MemberAccess) -> NodeBase:
-		pass
 
 	@abstractmethod
 	def _visitFunction(self, node: Node.Function) -> NodeBase:
 		pass
 
-	@abstractmethod
-	def _visitLiteral(self, node: Node.Literal) -> NodeBase:
-		pass
 
 	@abstractmethod
-	def _visitIdentifier(self, node: Node.Identifier) -> NodeBase:
+	def _visitStruct(self, node: Node.Struct) -> NodeBase:
 		pass
+
 
 	@abstractmethod
 	def _visitBlock(self, node: Node.Block) -> NodeBase:
 		pass
 
+
 	@abstractmethod
 	def _visitIf(self, node: Node.If) -> NodeBase:
 		pass
+
 
 	@abstractmethod
 	def _visitWhile(self, node: Node.While) -> NodeBase:
 		pass
 
+
 	@abstractmethod
 	def _visitFor(self, node: Node.For) -> NodeBase:
 		pass
+
 
 	@abstractmethod
 	def _visitDeclaration(self, node: Node.Declaration) -> NodeBase:
 		pass
 
-	@abstractmethod
-	def _visitBinaryOp(self, node: Node.BinaryOp) -> NodeBase:
-		pass
-
-	@abstractmethod
-	def _visitUnaryOp(self, node: Node.UnaryOp) -> NodeBase:
-		pass
-
-	@abstractmethod
-	def _visitCall(self, node: Node.Call) -> NodeBase:
-		pass
-
-	@abstractmethod
-	def _visitReturn(self, node: Node.Return) -> NodeBase:
-		pass
-
-	@abstractmethod
-	def _visitTypeCast(self, node: Node.TypeCast) -> NodeBase:
-		pass
 
 	@abstractmethod
 	def _visitBuiltinCommand(self, node: Node.BuiltinCommand) -> NodeBase:
 		pass
 
+
 	@abstractmethod
-	def _visitStruct(self, node: Node.Struct) -> NodeBase:
+	def _visitLiteral(self, node: Node.Literal) -> NodeBase:
+		pass
+
+
+	@abstractmethod
+	def _visitIdentifier(self, node: Node.Identifier) -> NodeBase:
+		pass
+
+
+	@abstractmethod
+	def _visitBinaryOp(self, node: Node.BinaryOp) -> NodeBase:
+		pass
+
+
+	@abstractmethod
+	def _visitUnaryOp(self, node: Node.UnaryOp) -> NodeBase:
+		pass
+
+
+	@abstractmethod
+	def _visitCall(self, node: Node.Call) -> NodeBase:
+		pass
+
+
+	@abstractmethod
+	def _visitReturn(self, node: Node.Return) -> NodeBase:
+		pass
+
+
+	@abstractmethod
+	def _visitTypeCast(self, node: Node.TypeCast) -> NodeBase:
+		pass
+
+
+	@abstractmethod
+	def _visitNamespaceAccess(self, node: Node.NamespaceAccess) -> NodeBase:
+		pass
+
+
+	@abstractmethod
+	def _visitMemberAccess(self, node: Node.MemberAccess) -> NodeBase:
 		pass
 
