@@ -11,11 +11,20 @@
 #include "objects/manager.h"
 #include "objects/object.h"
 #include "objects/bytes.h"
+#include "utils/utils.h"
 
 
 static inline CtBytesObject*
-_newbuffer(CtModuleFuncArg* arg, uint64_t capacity) {
-	CT_ASSERT(capacity <= UINT32_MAX, "Console buffer capacity exceeds BytesObject len");
+_ct_m_console_newbuffer(CtModuleFuncArg* arg, uint64_t capacity) {
+	if (capacity > UINT32_MAX) {
+		CT_ERROR(
+			ct_thread_error,
+			"Module/Console",
+			"BufferCapacity",
+			"Console buffer capacity exceeds BytesObject len: %lu.", capacity
+		);
+		return NULL;
+	}
 	return ct_om_create_bo(&arg->engine->objects, (uint32_t)capacity);
 }
 
@@ -25,7 +34,15 @@ ct_m_console_write(CtModuleFuncArg* arg) {
 	
 	CT_MODULE_ARG(uint32_t stream, 0, as_uint, CT_ATOM_PRIMITIVE);
 	CT_MODULE_ARG(CtObject* obj, 1, as_object, CT_ATOM_OBJECT);
-	CT_ASSERT(obj->kind == CtObjectKind_Bytes, "Console write expects a BytesObject");
+	if (obj->kind != CtObjectKind_Bytes) {
+		CT_ERROR(
+			ct_thread_error,
+			"Module/Console",
+			"InvalidObject",
+			"Console write expects a BytesObject (object kind: %u).", obj->kind
+		);
+		return;
+	}
 	
 	CtBytesObject* text = (CtBytesObject*) obj;
 	uint64_t size = text->len;
@@ -34,7 +51,13 @@ ct_m_console_write(CtModuleFuncArg* arg) {
 
 	CtConsoleStatus status = ct_b_console_write(stream, data, size, &bytes_written);
 	if (status != CtBConsoleStatus_Ok) {
-		exit(3);
+		CT_ERROR(
+			ct_thread_error,
+			"Module/Console",
+			"IOError",
+			"Console write failed with status %u.", status
+		);
+		return;
 	}
 
 	CtTypedAtom result = {
@@ -52,7 +75,13 @@ ct_m_console_writechar(CtModuleFuncArg* arg) {
 
 	CtConsoleStatus status = ct_b_console_writebyte(stream, character);
 	if (status != CtBConsoleStatus_Ok) {
-		exit(3);
+		CT_ERROR(
+			ct_thread_error,
+			"Module/Console",
+			"IOError",
+			"Console writebyte failed with status %u.", status
+		);
+		return;
 	}
 
 	CtTypedAtom result = {
@@ -67,16 +96,31 @@ void
 ct_m_console_read(CtModuleFuncArg* arg) {
 	CT_MODULE_ARG(uint64_t capacity, 0, as_uint, CT_ATOM_PRIMITIVE);
 
-	CtBytesObject* buffer = _newbuffer(arg, capacity);
+	CtBytesObject* buffer = _ct_m_console_newbuffer(arg, capacity);
+	if (buffer == NULL) return;
 	uint8_t* data = ct_bo_data(buffer);
 	uint64_t bytes_read = 0;
 
 	CtConsoleStatus status = ct_b_console_read(data, capacity, &bytes_read);
 	if (status != CtBConsoleStatus_Ok && status != CtBConsoleStatus_EOF) {
-		exit(3);
+		CT_ERROR(
+			ct_thread_error,
+			"Module/Console",
+			"IOError",
+			"Console read failed with status %u.", status
+		);
+		return;
 	}
 
-	CT_ASSERT(bytes_read <= buffer->len, "Console read exceeded BytesObject capacity");
+	if (bytes_read > buffer->len) {
+		CT_ERROR(
+			ct_thread_error,
+			"Module/Console",
+			"BufferOverflow",
+			"Console read returned %lu bytes for a buffer of length %u.", bytes_read, buffer->len
+		);
+		return;
+	}
 	ct_bo_set_len(buffer, (uint32_t)bytes_read);
 
 	CtTypedAtom result = {
@@ -93,7 +137,13 @@ ct_m_console_readchar(CtModuleFuncArg* arg) {
 	CtConsoleStatus status = ct_b_console_readbyte(&character);
 
 	if (status != CtBConsoleStatus_Ok && status != CtBConsoleStatus_EOF) {
-		exit(3);
+		CT_ERROR(
+			ct_thread_error,
+			"Module/Console",
+			"IOError",
+			"Console readbyte failed with status %u.", status
+		);
+		return;
 	}
 
 	CtTypedAtom result = {
@@ -109,7 +159,8 @@ ct_m_console_readline(CtModuleFuncArg* arg) {
 
 	uint32_t capacity = 8;
 
-	CtBytesObject* buffer = _newbuffer(arg, capacity);
+	CtBytesObject* buffer = _ct_m_console_newbuffer(arg, capacity);
+	if (buffer == NULL) return;
 	uint8_t* data = ct_bo_data(buffer);
 	uint64_t bytes_read = 0;
 	CtConsoleStatus status;
@@ -124,9 +175,18 @@ ct_m_console_readline(CtModuleFuncArg* arg) {
 		}
 
 		uint64_t new_capacity = capacity == 0 ? 1 : capacity * 2;
-		CT_ASSERT(new_capacity <= UINT32_MAX, "Console line buffer capacity overflow");
+		if (new_capacity > UINT32_MAX) {
+			CT_ERROR(
+				ct_thread_error,
+				"Module/Console",
+				"BufferCapacity",
+				"Console line buffer capacity exceeds BytesObject len: %lu.", new_capacity
+			);
+			return;
+		}
 
-		CtBytesObject* new_buffer = _newbuffer(arg, new_capacity);
+		CtBytesObject* new_buffer = _ct_m_console_newbuffer(arg, new_capacity);
+		if (new_buffer == NULL) return;
 		uint8_t* new_data = ct_bo_data(new_buffer);
 		memmove(new_data, data, bytes_read);
 
@@ -135,9 +195,25 @@ ct_m_console_readline(CtModuleFuncArg* arg) {
 		capacity = new_capacity;
 	}
 
-	if (status != CtBConsoleStatus_Ok && status != CtBConsoleStatus_EOF) exit(3);
+	if (status != CtBConsoleStatus_Ok && status != CtBConsoleStatus_EOF) {
+		CT_ERROR(
+			ct_thread_error,
+			"Module/Console",
+			"IOError",
+			"Console readline failed with status %u.", status
+		);
+		return;
+	}
 
-	CT_ASSERT(bytes_read <= buffer->len, "Console line read exceeded BytesObject capacity");
+	if (bytes_read > buffer->len) {
+		CT_ERROR(
+			ct_thread_error,
+			"Module/Console",
+			"BufferOverflow",
+			"Console line read returned %lu bytes for a buffer of length %u.", bytes_read, buffer->len
+		);
+		return;
+	}
 	ct_bo_set_len(buffer, (uint32_t)bytes_read);
 
 	CtTypedAtom result = {
@@ -153,7 +229,8 @@ ct_m_console_readall(CtModuleFuncArg* arg) {
 	
 	uint32_t capacity = 8;
 
-	CtBytesObject* buffer = _newbuffer(arg, capacity);
+	CtBytesObject* buffer = _ct_m_console_newbuffer(arg, capacity);
+	if (buffer == NULL) return;
 	uint8_t* data = ct_bo_data(buffer);
 	uint64_t bytes_read = 0;
 
@@ -169,9 +246,18 @@ ct_m_console_readall(CtModuleFuncArg* arg) {
 		}
 
 		uint64_t new_capacity = capacity == 0 ? 1 : capacity * 2;
-		CT_ASSERT(new_capacity <= UINT32_MAX, "Console read buffer capacity overflow");
+		if (new_capacity > UINT32_MAX) {
+			CT_ERROR(
+				ct_thread_error,
+				"Module/Console",
+				"BufferCapacity",
+				"Console read buffer capacity exceeds BytesObject len: %lu.", new_capacity
+			);
+			return;
+		}
 
-		CtBytesObject* new_buffer = _newbuffer(arg, new_capacity);
+		CtBytesObject* new_buffer = _ct_m_console_newbuffer(arg, new_capacity);
+		if (new_buffer == NULL) return;
 		uint8_t* new_data = ct_bo_data(new_buffer);
 		memmove(new_data, data, bytes_read);
 
@@ -180,9 +266,25 @@ ct_m_console_readall(CtModuleFuncArg* arg) {
 		capacity = new_capacity;
 	}
 
-	if (status != CtBConsoleStatus_Ok && status != CtBConsoleStatus_EOF) exit(3);
+	if (status != CtBConsoleStatus_Ok && status != CtBConsoleStatus_EOF) {
+		CT_ERROR(
+			ct_thread_error,
+			"Module/Console",
+			"IOError",
+			"Console readall failed with status %u.", status
+		);
+		return;
+	}
 
-	CT_ASSERT(bytes_read <= buffer->len, "Console read exceeded BytesObject capacity");
+	if (bytes_read > buffer->len) {
+		CT_ERROR(
+			ct_thread_error,
+			"Module/Console",
+			"BufferOverflow",
+			"Console read returned %lu bytes for a buffer of length %u.", bytes_read, buffer->len
+		);
+		return;
+	}
 	ct_bo_set_len(buffer, (uint32_t)bytes_read);
 
 	CtTypedAtom result = {
@@ -199,7 +301,13 @@ ct_m_console_flush(CtModuleFuncArg* arg) {
 
 	CtConsoleStatus status = ct_b_console_flush(stream);
 	if (status != CtBConsoleStatus_Ok) {
-		exit(3);
+		CT_ERROR(
+			ct_thread_error,
+			"Module/Console",
+			"IOError",
+			"Console flush failed with status %u.", status
+		);
+		return;
 	}
 
 	CtTypedAtom result = {

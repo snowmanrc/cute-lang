@@ -144,6 +144,7 @@ void
 ct_engine_modcall(CtEngine* engine, CtContext* ctx, uint64_t id, uint8_t arg_start_slot, uint8_t return_slot) {
 
 	CtModuleFunc func = ct_module_getfunc(id);
+	if (func == NULL) return;
 
 	CtModuleFuncArg arg = (CtModuleFuncArg) {
 		engine,
