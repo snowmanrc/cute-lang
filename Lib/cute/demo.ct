@@ -1,0 +1,41 @@
+@load "cute/string"
+@load "cute/console"
+
+///
+
+Temporary libary file, showcasing random stuff that i manage to build in cute lang
+
+///
+
+
+// an implementation of a string-to-int function
+// ignores any non-numerical character
+func stoi(s: string_t) -> int {
+	let n: int = 0
+    let is_neg: bool = false
+
+    if string::len(s) == 0 as uint {
+        return 0
+    }
+
+
+	for let i = 0 as uint, i < string::len(s), i = i + 1 as uint {
+        
+		let c: char = string::get(s, i)
+		let x: int = c as int
+
+        if string::get(s, i as uint) == '-' && i == 0 as uint {
+            is_neg = true
+        } else if ('0' as int <= x && x <= '9' as int) {
+			n = n * 10 + (x - '0' as int)
+		} else {
+            i = string::len(s)
+        }
+	}
+
+    if is_neg {
+        n = -n
+    }
+
+	return n
+}
