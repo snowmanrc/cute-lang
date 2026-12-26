@@ -34,7 +34,7 @@ For now, debug mode offers:
 - Rich logs for each and every subsystem of the engine.
 */
 
-#define CT_CONF_DEBUG
+// #define CT_CONF_DEBUG
 
 #ifdef CT_CONF_DEBUG
 
@@ -42,7 +42,7 @@ For now, debug mode offers:
 The log filter to use.
 For example, if one is working on the object manager, and the rest of the logs are unneeded, the filter can be set to (DOMAIN == "objects")
 */
-#define CT_CONF_LOG_FILTER(DOMAIN) true
+#define CT_CONF_LOG_FILTER(DOMAIN) (true)
 
 /*
 For logging inside the engine.

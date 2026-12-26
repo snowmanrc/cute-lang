@@ -88,6 +88,8 @@ ct_om_create_bo(CtObjectManager* mgr, uint32_t cap) {
 
 	memset(ct_bo_data(obj), 0, obj->len);
 
+	_ct_obj_push_object(mgr, (CtObject*) obj);
+
 	CT_LOG("objects", "Byte Object [%p] allocated. length = %u bytes sb = %lu bytes.\n", obj, obj->len, size_in_bytes);
 
 	if (mgr->store_size > CT_CONF_MAX_OBJECTS_THRESHOLD) {
