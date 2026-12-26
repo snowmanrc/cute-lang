@@ -58,9 +58,9 @@ ct_ctx_store_atom(ctx, r1, (CtAtom){.as_bool = ctx->cmp_diff OP 0 ? 1 : 0}, CT_A
 _ct_load_bytes(instrs, &ctx->ip, 4, &i32); \
 ctx->ip += i32; \
 if (ctx->ip >= engine->image.header.instruction_count) { \
-	CT_ERROR_ENGINE( \
+	CT_ERROR( \
 		ct_thread_error, \
-		"Engine", \
+		"Core", \
 		"IllegalJump", \
 		"Out of range ip: 0x%08lX", ctx->ip \
 	); \
@@ -70,11 +70,11 @@ if (ctx->ip >= engine->image.header.instruction_count) { \
 
 #define CT_CHECK_IF_OBJECT(TYPE) \
 if (TYPE != CT_ATOM_OBJECT) { \
-	CT_ERROR_ENGINE( \
+	CT_ERROR( \
 		ct_thread_error, \
-		"Engine", \
-		"TypeError", \
-		"Expected Container, Got Primitive", NULL \
+		"Core", \
+		"UnexpectedType", \
+		"Expected Object, Got Primitive", NULL \
 	); \
 	return; \
 }; \
@@ -305,10 +305,10 @@ HANDLER_CAST_F2I:
 	ct_ctx_load_atom(ctx, r2, &a1, &t1);
 
 	if (!isfinite(a1.as_float) || a1.as_float > INT64_MAX || a1.as_float < INT64_MIN) {
-		CT_ERROR_ENGINE(
+		CT_ERROR(
 			ct_thread_error, 
-			"Engine", 
-			"Overflow", 
+			"Core", 
+			"IntOverflow", 
 			"Unable to cast %f to int.",
 			a1.as_float
 		);
@@ -331,10 +331,10 @@ HANDLER_CAST_F2U:
 	ct_ctx_load_atom(ctx, r2, &a1, &t1);
 
 	if (!isfinite(a1.as_float) || a1.as_float > UINT64_MAX || a1.as_float < 0) {
-		CT_ERROR_ENGINE(
+		CT_ERROR(
 			ct_thread_error, 
-			"Engine", 
-			"Overflow", 
+			"Core", 
+			"IntOverflow", 
 			"Unable to cast %f to uint.",
 			a1.as_float
 		);
@@ -737,9 +737,9 @@ HANDLER_BO_LOAD:
 	NEXT();
 
 HANDLER_ILLEGAL_INSTRUCTION:
-	CT_ERROR_ENGINE(
+	CT_ERROR(
 		ct_thread_error,
-		"Engine",
+		"Core",
 		"IllegalInstruction",
 		"0x%x",
 		instrs[--ctx->ip]

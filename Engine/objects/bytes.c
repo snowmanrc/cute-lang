@@ -13,11 +13,11 @@
 void
 ct_bo_set_len(CtBytesObject* obj, uint32_t l) {
 	if (l > obj->cap) {
-		CT_ERROR_ENGINE(
+		CT_ERROR(
 			ct_thread_error,
-			"Container",
-			"TooLarge",
-			"Can not access container slot #%u (>= %u)", l, obj->len
+			"Object",
+			"TooLargeBuffer",
+			"Can not set bytes object len to #%u (>= %u)", l, obj->cap
 		);
 		return;
 	}
@@ -28,11 +28,11 @@ ct_bo_set_len(CtBytesObject* obj, uint32_t l) {
 uint8_t
 ct_bo_get_byte(CtBytesObject* obj, uint32_t index) {
     if (index >= obj->len) {
-		CT_ERROR_ENGINE(
+		CT_ERROR(
 			ct_thread_error,
-			"Container",
-			"Access",
-			"Can not access container slot #%u (>= %u)", index, obj->len
+			"Object",
+			"ByteAccess",
+			"Can not access byte object index #%u (>= %u)", index, obj->len
 		);
 		return 0;
 	}
@@ -44,11 +44,11 @@ ct_bo_get_byte(CtBytesObject* obj, uint32_t index) {
 void
 ct_bo_set_byte(CtBytesObject* obj, uint32_t index, uint8_t byte) {
     if (index >= obj->len) {
-		CT_ERROR_ENGINE(
+		CT_ERROR(
 			ct_thread_error,
-			"Container",
-			"Access",
-			"Can not access container slot #%u (>= %u)", index, obj->len
+			"Object",
+			"ByteAccess",
+			"Can not access byte object index #%u (>= %u)", index, obj->len
 		);
 		return;
 	}
@@ -61,12 +61,12 @@ ct_bo_set_byte(CtBytesObject* obj, uint32_t index, uint8_t byte) {
 void
 ct_bo_load_data(CtBytesObject* obj, uint32_t offset, const uint8_t* data, uint32_t count) {
     if (offset + count - 1 >= obj->len) {
-		CT_ERROR_ENGINE(
+		CT_ERROR(
 			ct_thread_error,
-			"Container",
-			"DataOverflow",
-			"Object [%p] not large enought #%u (>= %u)", obj, count, obj->len
-		); // todoo fix
+			"Object",
+			"BufferOverflow",
+			"Bytes object [%p] not large enough #%u (>= %u)", obj, count, obj->len
+		);
 		return;
 	}
 

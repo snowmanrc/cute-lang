@@ -92,9 +92,9 @@ ct_ctx_call_procedure(CtContext* ctx, uint32_t procedure_id, uint8_t arg_start_s
 	// if full, then recursion depth has been reached
 	if (ctx->callstack.size >= CT_CONF_CALLSTACK_SIZE) {
 		
-		CT_ERROR_ENGINE(
+		CT_ERROR(
 			ct_thread_error, 
-			"Engine", 
+			"Core", 
 			"RecursionDepth", 
 			"Recursion depth reached. Too many calls. (%u)", CT_CONF_CALLSTACK_SIZE
 		);
@@ -105,9 +105,9 @@ ct_ctx_call_procedure(CtContext* ctx, uint32_t procedure_id, uint8_t arg_start_s
 	// not a valid procedure
 	if (procedure_id >= ctx->image->header.procedure_count) {
 
-		CT_ERROR_ENGINE(
+		CT_ERROR(
 			ct_thread_error, 
-			"Engine", 
+			"Core", 
 			"InvalidProcedure", 
 			"Procedure %u does not exist.", procedure_id
 		);
@@ -120,10 +120,10 @@ ct_ctx_call_procedure(CtContext* ctx, uint32_t procedure_id, uint8_t arg_start_s
 
 	// checks if the root procedure requires arguments
 	if ((ctx->current_frame == NULL) && proc.arg_count != 0) {
-		CT_ERROR_ENGINE(
+		CT_ERROR(
 			ct_thread_error, 
-			"Engine", 
-			"TooManyArguments", 
+			"Core", 
+			"InvalidRootProcedure", 
 			"Arguments requested by procedure(%u) but it is the root procedure called: '%u' (>0)", procedure_id, proc.arg_count
 		);
 		return;
@@ -132,9 +132,9 @@ ct_ctx_call_procedure(CtContext* ctx, uint32_t procedure_id, uint8_t arg_start_s
 	// check if it demands more arguments then required
 	// todo: proc.arg_count should be uint8 so this check does not need to be made
 	if (proc.arg_count >= CT_FRAME_SLOT_COUNT) {
-		CT_ERROR_ENGINE(
+		CT_ERROR(
 			ct_thread_error, 
-			"Engine", 
+			"Core", 
 			"TooManyArguments", 
 			"Too many arguments requested by procedure(%u): '%u' (>=%u)", procedure_id, proc.arg_count, CT_FRAME_SLOT_COUNT
 		);
@@ -194,11 +194,11 @@ const uint8_t*
 ct_ctx_read_data(CtContext* ctx, uint32_t offset, uint32_t len) {
 
 	if (offset + len - 1 >= ctx->image->header.data_blob_size) {
-		CT_ERROR_ENGINE(
+		CT_ERROR(
 			ct_thread_error, 
-			"Engine", 
-			"InvalidAccess", 
-			"Cannot access data.", NULL
+			"Core", 
+			"InvalidDataAccess", 
+			"Cannot access data (+%u till %u) from datablob. (>=%u)", offset, len, ctx->image->header.data_blob_size
 		);
 		return NULL;
 	}

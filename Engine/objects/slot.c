@@ -15,11 +15,11 @@ CtTypedAtom
 ct_so_get(CtStruct* obj, uint32_t index) {
     
     if (index >= obj->count) {
-		CT_ERROR_ENGINE(
+		CT_ERROR(
 			ct_thread_error,
-			"Container",
-			"Access",
-			"Can not access container slot #%u (>= %u)", index, obj->count
+			"Object",
+			"SlotAccess",
+			"Can not access object slot #%u (>= %u)", index, obj->count
 		);
 		return (CtTypedAtom){CT_ATOM_PRIMITIVE, (CtAtom){0}};
 	}
@@ -33,11 +33,11 @@ void
 ct_so_set(CtStruct* obj, uint32_t index, CtTypedAtom atom) {
 
     if (index >= obj->count) {
-		CT_ERROR_ENGINE(
+		CT_ERROR(
 			ct_thread_error,
-			"Container",
-			"Access",
-			"Can not access container slot #%u (>= %u)", index, obj->count
+			"Object",
+			"SlotAccess",
+			"Can not access object slot #%u (>= %u)", index, obj->count
 		);
 		return;
 	}

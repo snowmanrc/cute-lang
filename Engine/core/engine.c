@@ -66,45 +66,45 @@ ct_engine_load(CtEngine* engine, const char* filepath) {
 			break;
 
 			case CT_IMAGE_STATUS_FILE_NOT_FOUND:
-			CT_ERROR_ENGINE(
+			CT_ERROR(
 				engine->error, 
-				"Engine", 
+				"Core", 
 				"ImageNotFound", 
 				"Cannot find image file: %s", filepath
 			);
 			break;
 
 		case CT_IMAGE_STATUS_READ_WRITE_FAILURE:
-			CT_ERROR_ENGINE(
+			CT_ERROR(
 				engine->error, 
-				"Engine", 
+				"Core", 
 				"ImageReadWriteFailure", 
 				"Failed to read image file: %s", filepath
 			);
 			break;
 
 		case CT_IMAGE_STATUS_CORRUPTED_IMAGE:
-			CT_ERROR_ENGINE(
+			CT_ERROR(
 				engine->error, 
-				"Engine", 
+				"Core", 
 				"CorruptedImage", 
 				"Invalid image file: %s", filepath
 			);
 			break;
 
 		case CT_IMAGE_STATUS_VERSION_MISTMATCH:
-			CT_ERROR_ENGINE(
+			CT_ERROR(
 				engine->error, 
-				"Engine", 
-				"VersionMismatch", 
+				"Core", 
+				"ImageVersionMismatch", 
 				"Version mismatch.", NULL
 			);
 			break;
 
 		default:
-			CT_ERROR_ENGINE(
+			CT_ERROR(
 				engine->error, 
-				"Engine", 
+				"Core", 
 				"UnknownImageError", 
 				"Unknown failure while reading image file: %s", filepath
 			);
