@@ -139,11 +139,11 @@ _ct_out(uint8_t fmt, CtAtom atom) {
 
 #ifndef CT_CONF_DEBUG
 
-#define NEXT() if (ctx->running) {goto *dispatch_table[instrs[ctx->ip++]];} else { return; };
+#define NEXT() if (ctx->running && !ct_thread_error.raised) {goto *dispatch_table[instrs[ctx->ip++]];} else { return; };
 
 #else 
 
-#define NEXT() if (ctx->running) { \
+#define NEXT() if (ctx->running && !ct_thread_error.raised) { \
 	CT_LOG("trace", "ip: 0x%08lX | instr: 0x%02X | ctx: %p\n", ctx->ip, instrs[ctx->ip], ctx); goto *dispatch_table[instrs[ctx->ip++]]; \
 } else { return; }
 

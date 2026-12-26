@@ -160,8 +160,8 @@ ct_ctx_call_procedure(CtContext* ctx, uint32_t procedure_id, uint8_t arg_start_s
 	
 	CT_LOG(
 		"context", 
-		"Called procedure(%u) with %u arguments passed from previous frame's slot %d. Jumped to address %u.\n", 
-		procedure_id, proc.arg_count, arg_start_slot, proc.bytecode_index
+		"Called procedure(%u) with %u arguments passed from previous frame's slot %d. Stack size: %u. Jumped to address %u.\n", 
+		procedure_id, proc.arg_count, arg_start_slot, ctx->callstack.size, proc.bytecode_index
 	);
 }
 
@@ -184,7 +184,7 @@ ct_ctx_return_procedure(CtContext* ctx, CtAtom returned_atom, CtAtomType returne
 	ct_ctx_store_atom(ctx, frame->return_value_slot, returned_atom, returned_atom_type);
 
 
-	CT_LOG("context", "Returned from procedure(%u) with return value: 0x%lx\n", frame->procedure_id, returned_atom.raw);
+	CT_LOG("context", "Returned from procedure(%u) with return value: 0x%lx. Stack size: %u.\n", frame->procedure_id, returned_atom.raw, ctx->callstack.size);
 }
 
 
