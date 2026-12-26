@@ -239,6 +239,15 @@ class Resolver(NodeVisitor):
 		return node
 
 
+	def _visitMemberAccess(self, node: Node.MemberAccess):
+
+		if self.first_pass:
+			self._visit(node.parent)
+			node.refers = node.parent.refers
+			
+		return node
+
+
 	def _visitStruct(self, node: Node.Struct):
 
 		if self.first_pass:

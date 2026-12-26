@@ -159,6 +159,13 @@ class Node:
 
 
 	@dataclass
+	class MemberAccess(Expression):
+		parent: Node.Identifier | Node.MemberAccess
+		member: Node.Identifier
+		refers: Optional[sym.Symbol] = None # same as member's refers
+
+		
+	@dataclass
 	class NamespaceAccess(Expression):
 		namespace: Node.Identifier | Node.NamespaceAccess
 		member: Node.Identifier
@@ -197,6 +204,10 @@ class NodeVisitor(ABC):
 
 	@abstractmethod
 	def _visitNamespaceAccess(self, node: Node.NamespaceAccess) -> NodeBase:
+		pass
+
+	@abstractmethod
+	def _visitMemberAccess(self, node: Node.MemberAccess) -> NodeBase:
 		pass
 
 	@abstractmethod

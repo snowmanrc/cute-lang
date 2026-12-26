@@ -451,6 +451,10 @@ class CodeGenerator(NodeVisitor):
 		return node
 
 
+	def _visitMemberAccess(self, node: Node.MemberAccess):
+		return node
+
+
 	def _visitStruct(self, node: Node.Struct):
 		return super()._visitStruct(node)
 

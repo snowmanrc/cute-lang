@@ -99,6 +99,13 @@ class TypeChecker(NodeVisitor):
 		self.symbol_stack.append(node.refers)
 		return node
 
+
+	def _visitMemberAccess(self, node: Node.MemberAccess):
+		assert node.refers
+
+		
+		return node 
+
 	
 	def _visitFunction(self, node: Node.Function):
 
