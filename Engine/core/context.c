@@ -91,14 +91,12 @@ ct_ctx_call_procedure(CtContext* ctx, uint32_t procedure_id, uint8_t arg_start_s
 	// checking if the call stack is full
 	// if full, then recursion depth has been reached
 	if (ctx->callstack.size >= CT_CONF_CALLSTACK_SIZE) {
-		
 		CT_ERROR(
 			ct_thread_error, 
 			"Core", 
 			"RecursionDepth", 
 			"Recursion depth reached. Too many calls. (%u)", CT_CONF_CALLSTACK_SIZE
 		);
-
 		return;
 	};
 

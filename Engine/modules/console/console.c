@@ -76,7 +76,7 @@ ct_m_console_read(CtModuleFuncArg* arg) {
 		exit(3);
 	}
 
-	CT_ASSERT(bytes_read <= buffer->length, "Console read exceeded BytesObject capacity");
+	CT_ASSERT(bytes_read <= buffer->len, "Console read exceeded BytesObject capacity");
 	ct_bo_set_len(buffer, (uint32_t)bytes_read);
 
 	CtTypedAtom result = {
@@ -137,7 +137,7 @@ ct_m_console_readline(CtModuleFuncArg* arg) {
 
 	if (status != CtBConsoleStatus_Ok && status != CtBConsoleStatus_EOF) exit(3);
 
-	CT_ASSERT(bytes_read <= buffer->length, "Console line read exceeded BytesObject capacity");
+	CT_ASSERT(bytes_read <= buffer->len, "Console line read exceeded BytesObject capacity");
 	ct_bo_set_len(buffer, (uint32_t)bytes_read);
 
 	CtTypedAtom result = {
@@ -182,7 +182,7 @@ ct_m_console_readall(CtModuleFuncArg* arg) {
 
 	if (status != CtBConsoleStatus_Ok && status != CtBConsoleStatus_EOF) exit(3);
 
-	CT_ASSERT(bytes_read <= buffer->length, "Console read exceeded BytesObject capacity");
+	CT_ASSERT(bytes_read <= buffer->len, "Console read exceeded BytesObject capacity");
 	ct_bo_set_len(buffer, (uint32_t)bytes_read);
 
 	CtTypedAtom result = {

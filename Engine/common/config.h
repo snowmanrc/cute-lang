@@ -34,7 +34,7 @@ For now, debug mode offers:
 - Rich logs for each and every subsystem of the engine.
 */
 
-// #define CT_CONF_DEBUG
+#define CT_CONF_DEBUG
 
 #ifdef CT_CONF_DEBUG
 
