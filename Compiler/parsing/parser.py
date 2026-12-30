@@ -15,6 +15,16 @@ class Parser:
     def __init__(self) -> None:
         self._tokens: TokenStream
 
+        self._stmtexpr_handlers: dict = {
+            KeywordType.Let:     self._parseDecl,
+            KeywordType.If:      self._parseIf,
+            KeywordType.While:   self._parseWhile,
+            KeywordType.For:     self._parseFor,
+            KeywordType.Return:  self._parseReturn,
+            KeywordType.Builtin: self._parseBuiltin,
+            SymbolType.LBrace:   self._parseBlock,
+        }
+
 
     def parse(self, path: Path, tokens: TokenStream) -> Node.Source:
         "Parses a token stream and returns an AST representation of the source code."
@@ -60,51 +70,30 @@ class Parser:
             self._tokens.advance()
 
 
-    def _parseStatement(self) -> Node.Statement:
-        """Parse an individual statement or expression statement."""
-        
-        self._eatStmtEnders()
-
-        handlers: dict = {
-            KeywordType.Let:     self._parseDecl,
-            KeywordType.If:      self._parseIf,
-            KeywordType.While:   self._parseWhile,
-            KeywordType.For:     self._parseFor,
-            KeywordType.Return:  self._parseReturn,
-            KeywordType.Builtin: self._parseBuiltin,
-            SymbolType.LBrace:   self._parseBlock,
-        }
-
-        current_token = self._tokens.peek()
-
-        if current_token.value in handlers:
-            node = handlers[current_token.value]()
-        else:
-            node = self._parseExpression()
-
-        self._eatStmtEnders()
-        return node
-
 
     def _parseExpression(self, prev_bp: float = 0) -> Node.Expression:
         """Parse expressions using Pratt parsing (binding powers)."""
-        
-        symbol_token = self._tokens.expectToken(TokenType.Symbol)
 
-        # Handle prefix / atomic expressions
-        if symbol_token is None:
-            lhs = self._parseAtom()
-        elif symbol_token.value == SymbolType.LParen:
-            lhs = self._parseExpression()
-            if self._tokens.expectSymbol(SymbolType.RParen) is None:
-                raise ParsingError("Unterminated paran.")
-        elif symbol_token.value in Rules.UNARY_OP_MAPPING:
-            unary = Rules.UNARY_OP_MAPPING[symbol_token.value]
-            l_bp, r_bp = Rules.OPERATOR_BINDING_POWER[unary]
-            lhs = self._parseExpression(r_bp)
-            lhs = Node.UnaryOp(unary, lhs)
+        if self._tokens.peek().value in self._stmtexpr_handlers:
+            current_token = self._tokens.peek()
+            lhs = self._stmtexpr_handlers[current_token.value]()
         else:
-            raise ParsingError(f"Unexpected token {self._tokens.peek()}")
+            symbol_token = self._tokens.expectToken(TokenType.Symbol)
+        
+            # Handle prefix / atomic expressions
+            if symbol_token is None:
+                lhs = self._parseAtom()
+            elif symbol_token.value == SymbolType.LParen:
+                lhs = self._parseExpression()
+                if self._tokens.expectSymbol(SymbolType.RParen) is None:
+                    raise ParsingError("Unterminated paran.")
+            elif symbol_token.value in Rules.UNARY_OP_MAPPING:
+                unary = Rules.UNARY_OP_MAPPING[symbol_token.value]
+                l_bp, r_bp = Rules.OPERATOR_BINDING_POWER[unary]
+                lhs = self._parseExpression(r_bp)
+                lhs = Node.UnaryOp(unary, lhs)
+            else:
+                raise ParsingError(f"Unexpected token {self._tokens.peek()}")
 
         # Handle infix / postfix operators
         while True:
@@ -126,6 +115,7 @@ class Parser:
             symbol_token = self._tokens.expectToken(TokenType.Symbol)
 
             if symbol_token is None:
+                print(self._tokens.peek())
                 raise ParsingError("Expected symbol.")
 
             if symbol_token.value == SymbolType.DoubleColon:
@@ -217,7 +207,9 @@ class Parser:
 
         stmts = []
         while self._tokens.expectSymbol(SymbolType.RBrace) is None:
-            stmts.append(self._parseStatement())
+            self._eatStmtEnders()
+            stmts.append(self._parseExpression())
+            self._eatStmtEnders()
 
         return Node.Block(stmts)
 
@@ -257,7 +249,7 @@ class Parser:
 
         condition = self._parseExpression()
         then_block = self._parseBlock()
-        else_stmt = self._parseStatement() if self._tokens.expectKeyword(KeywordType.Else) is not None else None
+        else_stmt = self._parseExpression() if self._tokens.expectKeyword(KeywordType.Else) is not None else None
 
         return Node.If(condition, then_block, else_stmt)
 
@@ -280,7 +272,7 @@ class Parser:
         if self._tokens.expectKeyword(KeywordType.For) is None:
             raise ParsingError("Expected keyword For")
 
-        init = self._parseStatement()
+        init = self._parseExpression()
         if self._tokens.expectSymbol(SymbolType.Comma) is None:
             raise ParsingError("Expected comma after init")
 
@@ -355,6 +347,8 @@ class Parser:
                 raise ParsingError("Expected word argument")
             args.append(Node.Identifier(token.extract(str)))
 
+        self._tokens.backtrack() # back to the stmt ender
+        
         return Node.BuiltinCommand(args)
 
 

@@ -1,14 +1,17 @@
-from dataclasses import dataclass, field
 from pathlib import Path
-from typing import List, Literal, Optional, TypeVar, Union
 from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
+from typing import List, Literal, Optional, TypeVar, Union
 
 from Compiler.checking.conversions import CastKind
+
 from Compiler.parsing.op import BinaryOpType, UnaryOpType
 from Compiler.parsing.basenode import NodeBase
+
 import Compiler.resolution.symbols as sym
 
 
+# the type can be NodeBase or any of its subclasses
 NodeType = TypeVar("NodeType", bound=NodeBase)
 
 
@@ -18,6 +21,7 @@ class Node:
 
 	@dataclass
 	class Program(NodeBase):
+		"Root Node containing all nodes."
 		sources: dict[str, Node.Source] # path to source node
 		symtable: sym.SymbolTable = field(default_factory=sym.SymbolTable)
 		# this symtable is temporary for now, causes all source node defintions to lie in the global
@@ -72,60 +76,69 @@ class Node:
 		symbol: Optional[sym.Struct] = None
 
 
-	class Statement(NodeBase):
+
+	class Expression(Artifact):
 		pass
 
-	class Expression(Statement):
-		pass
-
-	# Statements
 
 	@dataclass
-	class Block(Statement):
-		statements: List[Node.Statement]
+	class Block(Expression):
+		statements: List[Node.Expression]
 		symtable: sym.SymbolTable = field(default_factory=sym.SymbolTable)
+		# last expression resolved is the value of the block
+
 
 	@dataclass
-	class If(Statement):
+	class If(Expression):
 		condition: Node.Expression
-		then_branch: Node.Statement
-		else_branch: Optional[Node.Statement] = None
+		then_branch: Node.Expression
+		else_branch: Optional[Node.Expression] = None
+		# resolves to the value of the block executed
+
 
 	@dataclass
-	class While(Statement):
+	class While(Expression):
 		condition: Node.Expression
-		body: Node.Statement
+		body: Node.Expression
+		# the value of the block at the last iteration
+
 
 	@dataclass
-	class For(Statement):
-		init: Node.Statement
+	class For(Expression):
+		init: Node.Expression
 		condition: Node.Expression
 		step: Node.Expression
-		body: Node.Statement
+		body: Node.Expression
 		symtable: sym.SymbolTable = field(default_factory=sym.SymbolTable)
+		# the value of the block at the last iteration
+
 
 	@dataclass
-	class Declaration(Statement):
+	class Declaration(Expression):
 		name: str
 		type: Optional[Node.Expression]
 		value: Optional[Node.Expression]
 		symbol: Optional[sym.Variable] = None
+		# the value of the variable itself IF its value is indicated, fails otherwise
+
 
 	@dataclass
-	class BuiltinCommand(Statement):
+	class BuiltinCommand(Expression):
 		args: list[Node.Identifier]
+		# always none
 
-	# expressions
 
 	@dataclass
 	class Literal(Expression):
 		type: Literal["int", "float", "string", "char", "bool"]
 		value: Union[int, float, str, bool]
 
+
 	@dataclass
 	class Identifier(Expression):
 		value: str
 		refers: Optional[sym.Symbol] = None
+
 
 	@dataclass
 	class BinaryOp(Expression):
@@ -134,11 +147,13 @@ class Node:
 		right: Node.Expression
 		op_type: Literal["int", "uint", "float"] | None = None
 
+
 	@dataclass
 	class UnaryOp(Expression):
 		op: UnaryOpType
 		operand: Node.Expression
 		op_type: Literal["int", "float"] | None = None # todo: improve
+
 
 	@dataclass
 	class Call(Expression):
