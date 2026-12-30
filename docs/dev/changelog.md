@@ -40,4 +40,6 @@ Lexing -> Parsing -> Loading -> Resolution -> Checking  -> Codegen
 
 ## Unreleased
 
++ All statements are now expressions
+
 

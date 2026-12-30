@@ -18,6 +18,9 @@ A list of stuff to do.
     - Start with simple sturcts. Objects can be casted to structs.
     - A field access becomes `builtin::obj::get`
     - Methods can be done later.
+- Add proper namespaced `@load`
+- Fix the type checking related to the new `all statments are expression` problems
+- Fix the various `todoo` present in the compiler
 - Add implicit typecasting for assignment? so `let u: float = 12` automatically gets converted to float.
 - Add generics
 
