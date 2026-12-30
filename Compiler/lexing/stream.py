@@ -5,6 +5,7 @@ from Compiler.lexing.tokens import Token, TokenType
 class TokenStream:
     "Stream for easier manipulation of tokens."
 
+
     def __init__(self, tokens: list[Token]) -> None:
         self._tokens = tokens
         self._pos = 0

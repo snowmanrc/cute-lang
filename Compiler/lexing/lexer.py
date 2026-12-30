@@ -1,5 +1,6 @@
-from Compiler.error import LexingError
 from typing import Optional
+
+from Compiler.error import LexingError
 
 from Compiler.lexing.stream import TokenStream
 from Compiler.lexing.tokens import Token, TokenType
@@ -39,7 +40,6 @@ class Lexer:
 				self._advance()
 				continue
 
-			# newline counts as a statement ender
 			if ch == "\n":
 				self._advance()
 				tokens.append(self._makeToken(TokenType.EOL, "\n", start, line, col))

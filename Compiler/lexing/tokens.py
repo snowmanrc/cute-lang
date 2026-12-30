@@ -1,8 +1,12 @@
-from Compiler.error import LexingError
-from enum import Enum, auto
 from typing import Union
+from enum import Enum, auto
+
+from Compiler.error import LexingError
 
 from Compiler.lexing.defintions import SymbolType, KeywordType, KEYWORD_MAP, SYMBOL_MAP
+
+# Possible values of a Token
+TokenValue = Union[int, float, bool, str, SymbolType, KeywordType, None]
 
 
 class TokenType(Enum):
@@ -22,14 +26,19 @@ class TokenType(Enum):
 	EOF = auto()
 
 
-TokenValue = Union[int, float, bool, str, SymbolType, KeywordType, None]
-
 
 class Token:
 	"The smallest meaningful unit in the source."
 
-	def __init__(self, token_type: TokenType, line: int = 1, col: int = 1,
-			 length: int = 0, value: TokenValue = None):
+	def __init__(
+		self, 
+		token_type: TokenType, 
+		line: int = 1, 
+		col: int = 1,
+		length: int = 0, 
+		value: TokenValue = None
+		):
+		
 		self.type = token_type
 		self.line = line
 		self.col = col

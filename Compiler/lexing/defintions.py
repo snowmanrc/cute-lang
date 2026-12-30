@@ -59,5 +59,6 @@ class SymbolType(Enum):
 	At = "@"
 
 
+# String to Enum Mapping for auto lexing
 KEYWORD_MAP = {k.value: k for k in KeywordType}
 SYMBOL_MAP = {s.value: s for s in SymbolType}
