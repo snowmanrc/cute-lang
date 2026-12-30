@@ -1,12 +1,16 @@
 # dev stuff
+.venv
 .vscode
 build/**
 .build/**
-/bin/
-.cache/
-__pycache__/**
 **/__pycache__/**
+.cache/
 /dev/
+
+# executables and extensions
+/bin/
 **.vsix
-.venv
+
+# docs
 site/
+.obsidian
