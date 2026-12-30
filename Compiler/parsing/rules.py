@@ -9,6 +9,7 @@ class Rules:
 	Contains rules and defintions for parsing logic.
 	"""
 
+	# lexed symbols to binary operations
 	BINARY_OPERATOR_MAPPING: dict[SymbolType, BinaryOpType] = {
 		SymbolType.Equal:    BinaryOpType.Assign,
 		SymbolType.Dot:      BinaryOpType.Access,
@@ -36,11 +37,17 @@ class Rules:
 		SymbolType.DoubleGt: BinaryOpType.Shr,
 	}
 
+	# lexed symbols to unary operations
 	UNARY_OP_MAPPING: dict[SymbolType, UnaryOpType] = {
 		SymbolType.Minus: UnaryOpType.Negate,
 		SymbolType.Bang:  UnaryOpType.Not,
 		SymbolType.Tilde: UnaryOpType.BitNot,
 	}
+
+	# binding power map used by Pratt Parsing
+	# do not ask me how pratt parsing works anymore
+	# i wrote it like months ago
+	# only God knows now
 
 	OPERATOR_BINDING_POWER: dict[Union[BinaryOpType, UnaryOpType], tuple[float, float]] = {
 		BinaryOpType.Assign: (0.2, 0.1),
@@ -77,10 +84,13 @@ class Rules:
 		BinaryOpType.Access: (12.0, 12.1),
 	}
 
+	# extras that are not really "operators" by the node sense but can still act as one so they have their bp here
+
 	PARENTHESIS_INFIX_BP = 11.2
 	TYPECAST_BP = 10.0
 	NAMESPACE_ACCESS = 13.0
 
+	# the possible symbols that can end a statement, helps in parsing
 	STATEMENT_ENDERS = [
 		SymbolType.RParen,
 		SymbolType.LBrace,

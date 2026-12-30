@@ -21,7 +21,11 @@ class Node:
 
 	@dataclass
 	class Program(NodeBase):
-		"Root Node containing all nodes."
+		"""
+		Root Node containing all source nodes. 
+		The source nodes are stored as {path: Source}. 
+		Duplicate source nodes should node be possible.
+		"""
 		sources: dict[str, Node.Source] # path to source node
 		symtable: sym.SymbolTable = field(default_factory=sym.SymbolTable)
 		# this symtable is temporary for now, causes all source node defintions to lie in the global
@@ -30,7 +34,10 @@ class Node:
 
 	@dataclass
 	class Source(NodeBase):
-		"Contains all artifacts of a single source file"
+		"""
+		Source node representing a single file. Contains all artifacts present in the file.
+		Also stores a path to the file.
+		"""
 		path: Path
 		artifacts: List[Node.Artifact]
 		
@@ -78,6 +85,7 @@ class Node:
 
 	@dataclass
 	class Expression(Artifact):
+		"Base Expression Node, everything in the lang is an expression."
 		result: Optional[sym.Struct] = field(default=None, kw_only=True)
 		
 	# result: the struct symbol of the expression result
@@ -86,6 +94,7 @@ class Node:
 
 	@dataclass
 	class Block(Expression):
+		"Block expression containing other expressions, resolves to the last expression."
 		statements: List[Node.Expression]
 		symtable: sym.SymbolTable = field(default_factory=sym.SymbolTable)
 		# last expression resolved is the value of the block
@@ -93,31 +102,35 @@ class Node:
 
 	@dataclass
 	class If(Expression):
+		"Conditional expression node, resolves to the expression of the block executed."
 		condition: Node.Expression
-		then_branch: Node.Expression
-		else_branch: Optional[Node.Expression] = None
+		then_branch: Node.Block
+		else_branch: Optional[Node.Block | Node.If] = None
 		# resolves to the value of the block executed
 
 
 	@dataclass
 	class While(Expression):
+		"Conditional based loop node, resolves to the expression of the block executed at the last iteration"
 		condition: Node.Expression
-		body: Node.Expression
+		body: Node.Block
 		# the value of the block at the last iteration
 
 
 	@dataclass
 	class For(Expression):
+		"Range based loop node, resolves to the expression of the block executed at the last iteration"
 		init: Node.Expression
 		condition: Node.Expression
 		step: Node.Expression
-		body: Node.Expression
+		body: Node.Block
 		symtable: sym.SymbolTable = field(default_factory=sym.SymbolTable)
 		# the value of the block at the last iteration
 
 
 	@dataclass
 	class Declaration(Expression):
+		"Declares a variable, resolves to its value."
 		name: str
 		type: Optional[Node.Expression]
 		value: Optional[Node.Expression]
@@ -127,24 +140,28 @@ class Node:
 
 	@dataclass
 	class BuiltinCommand(Expression):
+		"Compiler safety hatch."
 		args: list[Node.Identifier]
 		# always none
 
 
 	@dataclass
 	class Literal(Expression):
+		"Literals Node"
 		type: Literal["int", "float", "string", "char", "bool"]
 		value: Union[int, float, str, bool]
 
 
 	@dataclass
 	class Identifier(Expression):
+		"A single word, may refer to some symbol"
 		value: str
 		refers: Optional[sym.Symbol] = None
 
 
 	@dataclass
 	class BinaryOp(Expression):
+		"Binary operator node between two expressions"
 		op: BinaryOpType
 		left: Node.Expression
 		right: Node.Expression
@@ -153,6 +170,7 @@ class Node:
 
 	@dataclass
 	class UnaryOp(Expression):
+		"Binary operator node on an expression"
 		op: UnaryOpType
 		operand: Node.Expression
 		op_type: Literal["int", "float"] | None = None # todo: improve
@@ -160,24 +178,28 @@ class Node:
 
 	@dataclass
 	class Call(Expression):
+		"Makes a function call"
 		callee: Node.Expression
 		args: List[Node.Expression]
 
 
 	@dataclass
 	class Return(Expression):
+		"Returns from a function"
 		value: Optional[Node.Expression] = None
 
 
 	@dataclass
 	class TypeCast(Expression):
+		"Convert the type of a given expression to some other type"
 		value: Node.Expression
-		to_type: Node.Identifier
+		to_type: Node.Identifier # todoo: should include namespace access too
 		kind: CastKind | None = None
 
 
 	@dataclass
 	class MemberAccess(Expression):
+		"Access the member of an object."
 		parent: Node.Identifier | Node.MemberAccess
 		member: Node.Identifier
 		refers: Optional[sym.Symbol] = None # same as member's refers
@@ -185,6 +207,7 @@ class Node:
 		
 	@dataclass
 	class NamespaceAccess(Expression):
+		"Access the member of a namespace"
 		namespace: Node.Identifier | Node.NamespaceAccess
 		member: Node.Identifier
 		refers: Optional[sym.Symbol] = None # same as member's refers
@@ -192,6 +215,7 @@ class Node:
 
 
 class NodeVisitor(ABC):
+	"Base Node Visitor to visit the AST"
 
 	def _visit(self, node: NodeType) -> NodeType:
 		method_name = f"_visit{node.__class__.__name__}"

@@ -11,7 +11,7 @@ from Compiler.parsing.rules import Rules
 
 
 class Parser:
-
+    "Parses tokens and makes an AST, one file at a time."
 
     def __init__(self) -> None:
         self._tokens: TokenStream
@@ -35,6 +35,8 @@ class Parser:
 
         while True:
             self._eatStmtEnders()
+
+            # the nodes present here are the only ones that can exist at the root level
 
             if self._tokens.expectKeyword(KeywordType.Func):
                 self._tokens.backtrack()
@@ -75,42 +77,58 @@ class Parser:
     def _parseExpression(self, prev_bp: float = 0) -> Node.Expression:
         """Parse expressions using Pratt parsing (binding powers)."""
 
+
         if self._tokens.peek().value in self._stmtexpr_handlers:
+
+            # parse stmt-like expressions (if, for, while)
+
             current_token = self._tokens.peek()
             lhs = self._stmtexpr_handlers[current_token.value]()
+
         else:
+
+            # if not a stmt-like expression, then try a symbol (starting of an expression)
+
             symbol_token = self._tokens.expectToken(TokenType.Symbol)
         
-            # Handle prefix / atomic expressions
             if symbol_token is None:
-                lhs = self._parseAtom()
+                lhs = self._parseAtom() # no symbol? must be an atomic
+
             elif symbol_token.value == SymbolType.LParen:
+
                 lhs = self._parseExpression()
                 if self._tokens.expectSymbol(SymbolType.RParen) is None:
                     raise ParsingError("Unterminated paran.")
+                
             elif symbol_token.value in Rules.UNARY_OP_MAPPING:
+
                 unary = Rules.UNARY_OP_MAPPING[symbol_token.value]
                 l_bp, r_bp = Rules.OPERATOR_BINDING_POWER[unary]
                 lhs = self._parseExpression(r_bp)
                 lhs = Node.UnaryOp(unary, lhs)
+
             else:
+
                 raise ParsingError(f"Unexpected token {self._tokens.peek()}")
 
-        # Handle infix / postfix operators
+
+        # between and end of an expression
+        
         while True:
-            
-            if self._tokens.expectToken(TokenType.EOL) or self._tokens.expectToken(TokenType.EOF):
+
+            # end if we reach one of the stmt enders, if these triggers then lhs is the last part of the expression
+
+            if (self._tokens.expectToken(TokenType.EOL) or 
+                self._tokens.expectToken(TokenType.EOF)
+                ):
                 self._tokens.backtrack()
                 return lhs
-
-            if self._tokens.expectSymbol(SymbolType.Semicolon):
-                self._tokens.backtrack()
-                print(lhs)
-                return lhs
-
 
             if self._tokens.peek().value in Rules.STATEMENT_ENDERS:
                 return lhs
+
+
+            # typecast operator
 
             if self._tokens.expectKeyword(KeywordType.As):
                 self._tokens.backtrack()
@@ -119,10 +137,15 @@ class Parser:
                 lhs = self._parseTypeCast(lhs)
                 continue
 
+            # now only symbols should be possible in infix
+
             symbol_token = self._tokens.expectToken(TokenType.Symbol)
 
             if symbol_token is None:
                 raise ParsingError("Expected symbol.")
+
+
+            # namespace access operator
 
             if symbol_token.value == SymbolType.DoubleColon:
                 if not isinstance(lhs, (Node.Identifier, Node.NamespaceAccess)):
@@ -135,12 +158,16 @@ class Parser:
                 lhs = Node.NamespaceAccess(lhs, atom)
                 continue
 
+            # if a left paran '(' occurs as infix then its most definetly a call e.g. foo() with 'foo' being lhs here
+        
             if symbol_token.value == SymbolType.LParen:
                 self._tokens.backtrack()
                 if prev_bp >= Rules.PARENTHESIS_INFIX_BP:
                     return lhs
                 lhs = self._parseCall(lhs)
                 continue
+
+            # finally, we reach binary operation
 
             operation = Rules.BINARY_OPERATOR_MAPPING.get(symbol_token.extract(SymbolType))
             if operation is None:
@@ -159,6 +186,12 @@ class Parser:
         
         token = self._tokens.advance()
 
+        # "atom" in this sense means that the expression can not be further divided. 
+        # includes literals and identifiers
+
+        # note that hex and bin are implicitly converted to 'int'
+        # todoo: add special hex, bin classes
+
         if token.type in (TokenType.Int, TokenType.Hex, TokenType.Bin):
             return Node.Literal("int", token.extract(int))
         elif token.type == TokenType.Float:
@@ -175,9 +208,16 @@ class Parser:
             raise ParsingError(f"Expected atomic expression! Got {token}")
 
 
+    # Almost all of the parse methods below REQUIRE the thing that triggers them
+    # For example, parseIf expects to encounter If as the first token it encounters
+    # This prevents it so that parseIf and parseWhile (and other combinations) are not confused as both of
+    # them have similar structure after the keyword
+
     def _parseCall(self, callee: Node.Expression) -> Node.Call:
         """Parse function call expressions and arguments."""
-        
+
+        # this requires the callee to passed because infix ( is what triggers it
+
         if self._tokens.expectSymbol(SymbolType.LParen) is None:
             raise ParsingError("Expected Left Paren")
 
@@ -197,8 +237,13 @@ class Parser:
 
         if self._tokens.expectKeyword(KeywordType.As) is None:
             raise ParsingError("Expected 'as'")
-        
+
+        # this expects a Word but something like 'x as util::bin' could be possible?
+        # BUT I plan on removing typecasts anyway and have constructors instead for more uniformity
+        # todoo
+            
         type_token = self._tokens.expectToken(TokenType.Word)
+
         if type_token is None:
             raise ParsingError("Expected type after 'as'")
 
@@ -214,12 +259,10 @@ class Parser:
         stmts = []
         while self._tokens.expectSymbol(SymbolType.RBrace) is None:
             self._eatStmtEnders()
-            expr = self._parseExpression()
-            stmts.append(expr)
+            stmts.append(self._parseExpression())
             self._eatStmtEnders()
 
-
-        # bug
+        # todoo: bug
         # let z = { 20; 100; 22 } only puts 20 in the block 
         
         return Node.Block(stmts)
@@ -227,7 +270,11 @@ class Parser:
 
     def _parseDecl(self, *, type_must_be_specified: bool = False, let_required: bool = True, no_value: bool = False) -> Node.Declaration:
         """Parse variable declarations."""
-        
+
+        # parses a declaration for multiple cases.
+        # type_must_be_specified FALSE let_required TRUE no_value FALSE -> Normal variable declaration
+        # type_must_be_specified TRUE let_required FALSE no_value TRUE -> Parameter declaration
+
         token = self._tokens.expectKeyword(KeywordType.Let)
         if let_required and token is None:
             raise ParsingError("Expected keyword Let")
@@ -254,20 +301,32 @@ class Parser:
 
     def _parseIf(self) -> Node.If:
         """Parse conditional if-else statements."""
-        
+
+        # if else conditional parsing
+        # note that there is no 'else' or 'else if' node
+        # else is either just another 'if' or a 'block'
+
         if self._tokens.expectKeyword(KeywordType.If) is None:
             raise ParsingError("Expected keyword If")
 
         condition = self._parseExpression()
         then_block = self._parseBlock()
-        else_stmt = self._parseExpression() if self._tokens.expectKeyword(KeywordType.Else) is not None else None
+
+        if self._tokens.expectKeyword(KeywordType.Else):
+            if self._tokens.expectKeyword(KeywordType.If):
+                self._tokens.backtrack()
+                else_stmt = self._parseIf()
+            else:
+                else_stmt = self._parseBlock()
+        else:
+            else_stmt = None
 
         return Node.If(condition, then_block, else_stmt)
 
 
     def _parseWhile(self) -> Node.While:
         """Parse while loops."""
-        
+
         if self._tokens.expectKeyword(KeywordType.While) is None:
             raise ParsingError("Expected keyword While")
 
@@ -304,6 +363,7 @@ class Parser:
             raise ParsingError("Expected keyword Return")
 
         if self._tokens.expectSymbol(SymbolType.Semicolon) or self._tokens.peek().type == TokenType.EOL:
+            # an empty return
             return Node.Return()
 
         value = self._parseExpression()
@@ -312,7 +372,9 @@ class Parser:
 
     def _parseFunc(self) -> Node.Function:
         """Parse function definitions."""
-        
+
+        # function defintion structure
+
         if self._tokens.expectKeyword(KeywordType.Func) is None:
             raise ParsingError("Expected keyword Func")
 
@@ -332,8 +394,10 @@ class Parser:
             self._tokens.expectSymbol(SymbolType.Comma)
 
         if self._tokens.expectSymbol(SymbolType.Arrow) is None:
+            # todoo: if no arrow then infer type to 'none'
             raise ParsingError("Expected return type arrow")
 
+        # todoo: this currently not allows namespace based types
         return_type_token = self._tokens.expectToken(TokenType.Word)
         if return_type_token is None:
             raise ParsingError("Expected return type")
@@ -351,6 +415,8 @@ class Parser:
         if self._tokens.expectKeyword(KeywordType.Builtin) is None:
             raise ParsingError("Expected keyword Builtin")
 
+        # builtin args can only be words
+
         args: list[Node.Identifier] = []
         while not (self._tokens.expectSymbol(SymbolType.Semicolon) or self._tokens.expectToken(TokenType.EOL)):
             token = self._tokens.expectToken(TokenType.Word)
@@ -365,6 +431,8 @@ class Parser:
 
     def _parseStruct(self) -> Node.Struct:
         """Parse Struct struct definitions."""
+
+        # struct definion parsing
         
         if self._tokens.expectKeyword(KeywordType.Struct) is None:
             raise ParsingError("Expected keyword Struct")
@@ -375,10 +443,13 @@ class Parser:
         name = name_token.extract(str)
 
         if self._tokens.expectSymbol(SymbolType.Star):
+            # virtual struct
             return Node.Struct(name, True, [])
 
         if self._tokens.expectSymbol(SymbolType.LBrace) is None:
             raise ParsingError("Expected left brace")
+
+        # field parsing
 
         fields = []
         while not self._tokens.expectSymbol(SymbolType.RBrace):
@@ -398,6 +469,8 @@ class Parser:
     def _parseNamespace(self) -> Node.Namespace:
         """Parse a namespace containing top-level artifacts."""
 
+        # namespace defintion parsing
+
         if self._tokens.expectKeyword(KeywordType.Namespace) is None:
             raise ParsingError("Expected keyword Namespace")
 
@@ -408,6 +481,9 @@ class Parser:
 
         if self._tokens.expectSymbol(SymbolType.LBrace) is None:
             raise ParsingError("Expected left brace after namespace name")
+
+
+        # member parsing
 
         artifacts: list[Node.Artifact] = []
 
@@ -439,6 +515,10 @@ class Parser:
 
     def _parseCompilerDirective(self) -> Node.CompilerDirective:
 
+        # compiler directive parsing
+        
+        # note that multiple directive can exist but all of them have a simple structure so we do not parse them
+        
         if self._tokens.expectSymbol(SymbolType.At) is None:
             raise ParsingError("Expected @")
 
