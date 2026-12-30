@@ -4,6 +4,8 @@ struct string_t*
 
 namespace string {
 
+
+    // Create  new string from a string literal
     func new(ref: datablobref) -> string_t {
         let size: uint = builtin::dbreflength(ref)
         let s = builtin::byteobj::create(size) as unknown as string_t
@@ -12,18 +14,47 @@ namespace string {
     }
 
 
+    // Create a string with the given length
+    func newl(len: uint) -> string_t {
+        let s = builtin::byteobj::create(len) as unknown as string_t
+        return s
+    }
+
+
+    // Get the length of the string
     func len(s: string_t) -> uint {
         return builtin::byteobj::getlen(s as unknown as object)
     }
 
 
+    // Get a character at the specified index
     func get(s: string_t, idx: uint) -> char {
+        if len(s) <= idx { return '\0'}
         return builtin::byteobj::getbyte(s as unknown as object, idx as uint) as char
     }
 
 
+    // Set a character at the specified index (should return a new string object)
     func set(s: string_t, idx: uint, c: char) -> string_t {
+        if len(s) <= idx { return newl(0) }
         builtin::byteobj::setbyte(s as unknown as object, idx as uint, c as uint)
         return s
+    }
+
+
+    // Slice the string
+    func slice(s: string_t, idx: uint, l: uint) -> string_t {
+
+        if len(s) < idx + l {
+            return newl(0 as uint) // in the future, would be wrapped in Option
+        }
+
+        let o = newl(l)
+
+        for let i: uint = 0 as uint, i < l, i = i + 1 as uint {
+            set(o, i, get(s, idx + i))
+        }
+
+        return o
     }
 }
