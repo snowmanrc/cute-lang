@@ -107,12 +107,20 @@ class CodeGenerator(NodeVisitor):
 
 
 	def _visitBlock(self, node: Node.Block):
+		expr_slot: int | None = None
+
 		for stmt in node.statements:
 			self._visit(stmt)
+			expr_slot = self._state.popSlot()
+		assert expr_slot is not None
+		self._state.pushSlot(expr_slot)
 		return node
 
 
 	def _visitIf(self, node: Node.If):
+
+		back_slot = self._state.getTempSlot()
+		assert back_slot is not None
 
 		end_if_label = Label(self._state.label())
 		else_branch_label = Label(self._state.label())
@@ -125,11 +133,24 @@ class CodeGenerator(NodeVisitor):
 			Instruction(InstrSet.jmpifn, [condition_slot, else_branch_label if node.else_branch else end_if_label])
 		)
 		self._visit(node.then_branch)
+		then_expr_slot = self._state.popSlot()
+		self._state.getCurrentProcedure().instructions.append(
+			Instruction(InstrSet.mov, [back_slot, then_expr_slot])
+		)
 
 		if node.else_branch:
 			self._state.getCurrentProcedure().instructions.append(Instruction(InstrSet.jmp, [end_if_label]))
 			self._state.getCurrentProcedure().instructions.append(else_branch_label)
 			self._visit(node.else_branch)
+
+			else_slot = self._state.popSlot() # works both for else and else if
+
+			self._state.getCurrentProcedure().instructions.append(
+				Instruction(InstrSet.mov, [back_slot, else_slot])
+			)			
+
+
+		self._state.pushSlot(back_slot)
 
 		self._state.getCurrentProcedure().instructions.append(end_if_label)
 
@@ -148,7 +169,8 @@ class CodeGenerator(NodeVisitor):
 		self._state.getCurrentProcedure().instructions.append(
 			Instruction(InstrSet.jmpifn, [t1, loop_end])
 		)
-		self._visit(node.body)
+		self._visit(node.body) 
+		# node.body has already pushed the necessary slot to the stack
 		self._state.getCurrentProcedure().instructions.append(
 			Instruction(InstrSet.jmp, [loop_start])
 		)
@@ -170,7 +192,9 @@ class CodeGenerator(NodeVisitor):
 			Instruction(InstrSet.jmpifn, [t1, loop_end])
 		)
 		self._visit(node.body)
+		body_slot = self._state.popSlot()
 		self._visit(node.step)
+		self._state.pushSlot(body_slot)
 		self._state.getCurrentProcedure().instructions.append(
 			Instruction(InstrSet.jmp, [loop_start])
 		)
@@ -184,7 +208,7 @@ class CodeGenerator(NodeVisitor):
 		slot = self._state.getSlot()
 		assert slot is not None
 
-		self._state.assignSlot(id(node.symbol), slot)
+		self._state.assignSlot(id(node.refers), slot)
 
 		if node.value is not None:
 			self._visit(node.value)
@@ -196,11 +220,14 @@ class CodeGenerator(NodeVisitor):
 			)
 			self._state.freeSlotIfTemp(value_slot)
 
+		self._state.pushSlot(slot)
+
 		return node
 
 
 	def _visitBuiltinCommand(self, node: Node.BuiltinCommand):
 		self._builtin_handler.handle(node)
+		self._state.pushSlot(0) # this is fine, but should be in builtin handler
 		return node
 
 
@@ -284,6 +311,7 @@ class CodeGenerator(NodeVisitor):
 
 		if node.op == BinaryOpType.Assign:
 			mov = Instruction(InstrSet.mov, [t1, t2])
+			self._state.pushSlot(t1)
 			self._state.getCurrentProcedure().instructions.append(mov)
 
 		elif node.op in INSTRUCTION_ENCODING_TABLE:
@@ -385,6 +413,7 @@ class CodeGenerator(NodeVisitor):
 				Instruction(InstrSet.ret, [])
 			)
 
+		self._state.pushSlot(0) # this is fine
 		return node
 
 

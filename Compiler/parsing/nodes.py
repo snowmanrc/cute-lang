@@ -76,9 +76,12 @@ class Node:
 		symbol: Optional[sym.Struct] = None
 
 
-
+	@dataclass
 	class Expression(Artifact):
-		pass
+		result: Optional[sym.Struct] = field(default=None, kw_only=True)
+		
+	# result: the struct symbol of the expression result
+	# refers: the explictit symbol that the expression points to (often for identifiers and access)
 
 
 	@dataclass
@@ -118,7 +121,7 @@ class Node:
 		name: str
 		type: Optional[Node.Expression]
 		value: Optional[Node.Expression]
-		symbol: Optional[sym.Variable] = None
+		refers: Optional[sym.Variable] = None
 		# the value of the variable itself IF its value is indicated, fails otherwise
 
 

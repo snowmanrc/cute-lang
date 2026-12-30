@@ -9,6 +9,7 @@ from Compiler.parsing.nodes import Node
 from Compiler.parsing.rules import Rules
 
 
+
 class Parser:
 
 
@@ -97,10 +98,16 @@ class Parser:
 
         # Handle infix / postfix operators
         while True:
-
+            
             if self._tokens.expectToken(TokenType.EOL) or self._tokens.expectToken(TokenType.EOF):
                 self._tokens.backtrack()
                 return lhs
+
+            if self._tokens.expectSymbol(SymbolType.Semicolon):
+                self._tokens.backtrack()
+                print(lhs)
+                return lhs
+
 
             if self._tokens.peek().value in Rules.STATEMENT_ENDERS:
                 return lhs
@@ -115,7 +122,6 @@ class Parser:
             symbol_token = self._tokens.expectToken(TokenType.Symbol)
 
             if symbol_token is None:
-                print(self._tokens.peek())
                 raise ParsingError("Expected symbol.")
 
             if symbol_token.value == SymbolType.DoubleColon:
@@ -208,9 +214,14 @@ class Parser:
         stmts = []
         while self._tokens.expectSymbol(SymbolType.RBrace) is None:
             self._eatStmtEnders()
-            stmts.append(self._parseExpression())
+            expr = self._parseExpression()
+            stmts.append(expr)
             self._eatStmtEnders()
 
+
+        # bug
+        # let z = { 20; 100; 22 } only puts 20 in the block 
+        
         return Node.Block(stmts)
 
 
@@ -348,7 +359,7 @@ class Parser:
             args.append(Node.Identifier(token.extract(str)))
 
         self._tokens.backtrack() # back to the stmt ender
-        
+
         return Node.BuiltinCommand(args)
 
 

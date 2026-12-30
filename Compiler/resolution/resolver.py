@@ -94,7 +94,7 @@ class Resolver(NodeVisitor):
 
 		if self.first_pass:
 			assert node.symbol
-			node.symbol.arguments = [decl.symbol for decl in node.params if decl.symbol]
+			node.symbol.arguments = [decl.refers for decl in node.params if decl.refers]
 
 		self._visit(node.return_type)
 		self._visit(node.body)
@@ -121,8 +121,8 @@ class Resolver(NodeVisitor):
 
 		for member in node.fields:
 			self._visit(member)
-			assert member.symbol
-			node.symbol.fields[member.symbol.name] = member.symbol
+			assert member.refers
+			node.symbol.fields[member.refers.name] = member.refers
 
 		return node
 
@@ -170,10 +170,10 @@ class Resolver(NodeVisitor):
 			if node.name in self.current_symtable:
 				raise ResolutionError(f"Identifier already defined within scope: {node.name}")
 
-			node.symbol = sym.Variable()
-			node.symbol.name = node.name
+			node.refers = sym.Variable()
+			node.refers.name = node.name
 
-			self.current_symtable[node.name] = node.symbol
+			self.current_symtable[node.name] = node.refers
 
 		if node.type is not None:
 			self._visit(node.type)

@@ -56,6 +56,8 @@ class Orchestrator:
 			LoadingError,
 		) as error:
 			print(f"{error.__class__.__name__} :: {error}")
+			raise error
+			
 
 
 	def run(self):

@@ -103,9 +103,9 @@ class TypeChecker(NodeVisitor):
 		if self.first_pass:
 
 			for parameter in node.params:
-				assert parameter.symbol
+				assert parameter.refers
 				assert parameter.type
-				parameter.symbol.type = self._getExpressionType(
+				parameter.refers.type = self._getExpressionType(
 					parameter.type,
 					f"parameter type for {parameter.name}",
 				)
@@ -155,6 +155,8 @@ class TypeChecker(NodeVisitor):
 		for index, stmt in enumerate(node.statements):
 			node.statements[index] = self._visit(stmt)
 
+		node.result = node.statements[-1].result
+
 		self.current_symtable = self.current_symtable.get_parent()
 
 		return node
@@ -170,6 +172,11 @@ class TypeChecker(NodeVisitor):
 		node.then_branch = self._visit(node.then_branch)
 		if node.else_branch:
 			node.else_branch = self._visit(node.else_branch)
+
+		# todoo: fix the type matching for the if branches
+
+		node.result = node.then_branch.result
+
 		return node
 
 
@@ -200,28 +207,28 @@ class TypeChecker(NodeVisitor):
 
 
 	def _visitDeclaration(self, node: Node.Declaration):
-		assert node.symbol
+		assert node.refers
 
 		if node.type is not None:
 			node.type = self._visit(node.type)
 			type_sym = self._popSymbol()
 			if not isinstance(type_sym, sym.Struct):
 				raise CheckingError(f"Expected type to be a Struct, not {type_sym}.")
-			node.symbol.type = type_sym
+			node.refers.type = type_sym
 
 		if node.value is not None:
 			node.value = self._visit(node.value)
 			value_sym = self._popSymbol()
 			value_type = self.typeof(value_sym)
-			if node.symbol.type is None:
-				node.symbol.type = value_type
-			elif value_type is not node.symbol.type:
+			if node.refers.type is None:
+				node.refers.type = value_type
+			elif value_type is not node.refers.type:
 				raise CheckingError(
-					f"{value_type.name} is not assignable to {node.symbol.type.name} "
+					f"{value_type.name} is not assignable to {node.refers.type.name} "
 					f"in declaration of {node.name}."
 				)
 
-		if node.symbol.type is None:
+		if node.refers.type is None:
 			raise CheckingError(f"Declaration of {node.name} needs a type or an initializer.")
 
 		return node
@@ -232,26 +239,28 @@ class TypeChecker(NodeVisitor):
 
 
 	def _visitLiteral(self, node: Node.Literal):
+		
 		match node.type:
-			case "int":
-				self.symbol_stack.append(prim.INT_STRUCT)
-			case "float":
-				self.symbol_stack.append(prim.FLOAT_STRUCT)
-			case "bool":
-				self.symbol_stack.append(prim.BOOL_STRUCT)
-			case "char":
-				self.symbol_stack.append(prim.CHAR_STRUCT)
-			case "string":
-				self.symbol_stack.append(prim.DBR_STRUCT) 
+			case "int":    node.result =  prim.INT_STRUCT
+			case "float":  node.result =  prim.FLOAT_STRUCT
+			case "bool":   node.result =  prim.BOOL_STRUCT
+			case "char":   node.result =  prim.CHAR_STRUCT
+			case "string": node.result =  prim.DBR_STRUCT
+
+		self.symbol_stack.append(node.result)
+
 		return node
 
 
 	def _visitIdentifier(self, node: Node.Identifier):
-		symbol = self.current_symtable.recursive_get(node.value, default=None)
-		if symbol is None:
-			raise CheckingError(f"Unknown identifier: {node.value}")
 
-		self.symbol_stack.append(symbol)
+		assert node.refers
+
+		if isinstance(node.refers, sym.Struct):
+			node.result = node.refers # not really happy about this
+
+		self.symbol_stack.append(node.refers)
+
 		return node
 
 
@@ -268,9 +277,11 @@ class TypeChecker(NodeVisitor):
 		if node.op == BinaryOpType.Assign:
 			if not isinstance(node.left, Node.Identifier): # this should instead check for whether lhs is a Variable symbol todo
 				raise CheckingError("The left side of an assignment must be a variable.")
+			node.result = right_type
 			self.symbol_stack.append(right_type)
 
 		elif node.op == BinaryOpType.Access:
+			node.result = prim.BOOL_STRUCT
 			self.symbol_stack.append(left_type)
 
 		elif node.op in (
@@ -281,11 +292,13 @@ class TypeChecker(NodeVisitor):
 			BinaryOpType.Gt,
 			BinaryOpType.Gte,
 		):
+			node.result = prim.BOOL_STRUCT
 			self.symbol_stack.append(prim.BOOL_STRUCT)
 
 		elif node.op in (BinaryOpType.And, BinaryOpType.Or):
 			if left_type is not prim.BOOL_STRUCT or right_type is not prim.BOOL_STRUCT:
 				raise CheckingError(f"{node.op} requires bool operands.")
+			node.result = prim.BOOL_STRUCT
 			self.symbol_stack.append(prim.BOOL_STRUCT)
 
 		else:
@@ -298,7 +311,7 @@ class TypeChecker(NodeVisitor):
 			else:
 				raise CheckingError(f"{node.op} requires numeric operands.")
 
-		
+			node.result = prim.BOOL_STRUCT
 			self.symbol_stack.append(left_type)
 
 		return node
@@ -324,7 +337,8 @@ class TypeChecker(NodeVisitor):
 			else: 
 				raise CheckingError(f"Unary {node.op} requires an int/float operand")
 
-		self.symbol_stack.append(prim.BOOL_STRUCT if node.op is UnaryOpType.Not else operand_type)
+		node.result = prim.BOOL_STRUCT if node.op is UnaryOpType.Not else operand_type
+		self.symbol_stack.append(node.result)
 
 		return node
 
@@ -357,6 +371,7 @@ class TypeChecker(NodeVisitor):
 					f"in argument {index} to {func_sym.name}."
 				)
 
+		node.result = func_sym.returns
 		self.symbol_stack.append(func_sym.returns)
 
 		return node
@@ -386,28 +401,32 @@ class TypeChecker(NodeVisitor):
 
 
 	def _visitTypeCast(self, node: Node.TypeCast):
+
 		self._visit(node.value)
-		expr_sym = self._popSymbol()
-		expr_type = self.typeof(expr_sym)
+		expr_type = self.typeof(self._popSymbol())
 
 		self._visit(node.to_type)
-		to_type_sym = self._popSymbol()
-		to_type = self.typeof(to_type_sym)
+		to_type = self.typeof(self._popSymbol())
 		
 		kind = classify_conversion(expr_type, to_type)
+		node.kind = kind
 
 		if kind is None:
 			raise CheckingError(
 				f"{expr_type.name} is not assignable to {to_type.name}."
 			)
 
-		node.kind = kind
-		self.symbol_stack.append(to_type_sym)
+		node.result = to_type
+		self.symbol_stack.append(to_type)
 		return node
 
 
 	def _visitNamespaceAccess(self, node: Node.NamespaceAccess):
 		assert node.refers
+
+		if isinstance(node.refers, sym.Variable):
+			node.result = node.refers.type 
+
 		self.symbol_stack.append(node.refers)
 		return node
 
@@ -415,6 +434,10 @@ class TypeChecker(NodeVisitor):
 	def _visitMemberAccess(self, node: Node.MemberAccess):
 		assert node.refers
 
+		if isinstance(node.refers, sym.Variable):
+			node.result = node.refers.type 
+
+		self.symbol_stack.append(node.refers)
 		
 		return node
 
