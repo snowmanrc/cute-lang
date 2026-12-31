@@ -1,7 +1,8 @@
 from enum import Enum, auto
 
+from Compiler.resolution.var import *
 from Compiler.resolution.symbols import Struct
-from Compiler.resolution.primitives import *
+
 
 class CastKind(Enum):
     NoOp    = auto()
