@@ -18,7 +18,7 @@ class Loader:
         self._parser = Parser()
         self._scanned_files: set[str] = set()
         self._root_path: Path = Path()
-        self._sources: dict[str, Node.Source] = {}
+        self._sources: list[Node.Source] = []
 
 
     def _marked_scanned(self, path: Path):
@@ -81,7 +81,7 @@ class Loader:
 
         stream = self._lexer.tokenize(content)
         source = self._parser.parse(filepath, stream)
-        self._sources[str(filepath)] = source 
+        self._sources.append(source) 
 
         for artif in self._iter_artifacts(source.artifacts):
             if not isinstance(artif, Node.CompilerDirective): continue
@@ -100,4 +100,4 @@ class Loader:
         self._root_path = path.parent
 
         self._load(path)
-        return Node.Program(self._sources)
+        return Node.Program({str(s.path):s for s in self._sources})

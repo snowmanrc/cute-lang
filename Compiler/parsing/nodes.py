@@ -152,7 +152,7 @@ class Node:
 	@dataclass
 	class Identifier(Expression):
 		"A single word, may refer to some symbol"
-		value: str
+		value: str = field(default_factory=str)
 		refers: Optional[sym.Symbol] = None
 
 
@@ -199,7 +199,6 @@ class Node:
 		"Access the member of an object."
 		parent: Node.Identifier | Node.MemberAccess
 		member: Node.Identifier
-		refers: Optional[sym.Symbol] = None # same as member's refers
 
 		
 	@dataclass
@@ -207,7 +206,6 @@ class Node:
 		"Access the member of a namespace"
 		namespace: Node.Identifier | Node.NamespaceAccess
 		member: Node.Identifier
-		refers: Optional[sym.Symbol] = None # same as member's refers
 
 
 	ComplexIdentifier: TypeAlias = NamespaceAccess | Identifier

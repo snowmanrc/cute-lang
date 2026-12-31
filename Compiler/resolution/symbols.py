@@ -10,6 +10,9 @@ class Symbol:
 	# two symbols are equal ONLY if they are the same.
 	def __eq__(self, value: object) -> bool:
 		return self is value
+
+	def __hash__(self) -> int:
+		return id(self)
 	
 
 
@@ -75,6 +78,9 @@ class Struct(Symbol):
 	name: str = field(default_factory=str)
 	primitive: bool = False
 	fields: dict[str, Variable] = field(default_factory=dict)
+
+	def __hash__(self) -> int:
+		return super().__hash__()
 
 
 

@@ -122,18 +122,23 @@ class Resolver(NodeVisitor):
 
 			self._get_symtable()[node.name] = node.symbol
 
-		self._add_child_symtable(node.symtable)
+		else:
 
-		for decl in node.params:
-			self._visit(decl)
+			self._add_child_symtable(node.symtable)
 
-		assert node.symbol
-		node.symbol.arguments = [decl.refers for decl in node.params if decl.refers]
+			arguments = []
+			for decl in node.params:
+				self._visit(decl)
+				assert isinstance(decl.refers, sym.Variable) # decl will always refer to a variable 
+				arguments.append(decl.refers)
 
-		self._visit(node.return_type)
-		self._visit(node.body)
+			assert node.symbol
+			node.symbol.arguments = arguments
 
-		self._pop_child_symtable()
+			self._visit(node.return_type)
+			self._visit(node.body)
+
+			self._pop_child_symtable()
 
 		return node
 
@@ -158,7 +163,7 @@ class Resolver(NodeVisitor):
 
 		for member in node.fields:
 			self._visit(member)
-			assert member.refers
+			assert isinstance(member.refers, sym.Variable)
 			node.symbol.fields[member.refers.name] = member.refers
 
 		return node
@@ -263,7 +268,6 @@ class Resolver(NodeVisitor):
 
 		if not self._first_pass:
 			symbol = self._get_symtable().recursive_get(node.value, default=None)
-
 			if symbol is None and not self._in_builtin_context:
 				raise ResolutionError(f"Unknown identifier: {node.value}")
 			

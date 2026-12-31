@@ -203,7 +203,7 @@ class Parser:
         elif token.type == TokenType.String:
             return Node.Literal("string", token.extract(str))
         elif token.type == TokenType.Word:
-            return Node.Identifier(token.extract(str))
+            return Node.Identifier(value=token.extract(str))
         else:
             raise ParsingError(f"Expected atomic expression! Got {token}")
 
@@ -247,7 +247,7 @@ class Parser:
         if type_token is None:
             raise ParsingError("Expected type after 'as'")
 
-        return Node.TypeCast(value, Node.Identifier(type_token.extract(str)))
+        return Node.TypeCast(value, Node.Identifier(value=type_token.extract(str)))
 
     
     def _parseBlock(self) -> Node.Block:
@@ -296,7 +296,7 @@ class Parser:
 
         value = self._parseExpression() if (self._tokens.expectSymbol(SymbolType.Equal) and not no_value) else None
 
-        return Node.Declaration(name, Node.Identifier(decl_type) if decl_type else None, value)
+        return Node.Declaration(name, Node.Identifier(value=decl_type) if decl_type else None, value)
 
 
     def _parseIf(self) -> Node.If:
@@ -406,7 +406,7 @@ class Parser:
         self._eatStmtEnders()
         body = self._parseBlock()
 
-        return Node.Function(name, params, body, Node.Identifier(return_type))
+        return Node.Function(name, params, body, Node.Identifier(value=return_type))
 
 
     def _parseBuiltin(self) -> Node.BuiltinCommand:
@@ -422,7 +422,7 @@ class Parser:
             token = self._tokens.expectToken(TokenType.Word)
             if token is None:
                 raise ParsingError("Expected word argument")
-            args.append(Node.Identifier(token.extract(str)))
+            args.append(Node.Identifier(value=token.extract(str)))
 
         self._tokens.backtrack() # back to the stmt ender
 
