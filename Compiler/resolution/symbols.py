@@ -1,6 +1,8 @@
-from Compiler.error import ResolutionError
+from typing import Optional
 from dataclasses import dataclass, field
-from typing import Literal, Optional, TypeVar
+
+from Compiler.error import ResolutionError
+
 
 @dataclass
 class Symbol:
@@ -8,7 +10,7 @@ class Symbol:
 
 
 class SymbolTable(dict[str, Symbol]):
-	"Extended dict class for parent/child symbol tables."
+	"Extended dict class for parent/child symbol tables. Implements recursive getting of symbol as well."
 
 	def __init__(self):
 		self.parent: Optional[SymbolTable] = None
@@ -49,12 +51,14 @@ class SymbolTable(dict[str, Symbol]):
 
 @dataclass
 class Variable(Symbol):
+	"Symbol to represent a variable declaration."
 	name: str = field(default_factory=str)
 	type: Optional["Struct"] = None
 
 
 @dataclass
 class Function(Symbol):
+	"Symbol to represent a function."
 	name: str = field(default_factory=str)
 	arguments: list[Variable] = field(default_factory=list)
 	returns: Optional["Struct"] = None
@@ -63,6 +67,7 @@ class Function(Symbol):
 
 @dataclass
 class Struct(Symbol):
+	"Symbol to represent a 1) Struct defintion 2) Type of an expression because all types are treated as structs."
 	name: str = field(default_factory=str)
 	primitive: bool = False
 	fields: dict[str, Variable] = field(default_factory=dict)
@@ -73,5 +78,6 @@ class Struct(Symbol):
 
 @dataclass
 class Namespace(Symbol):
+	"Symbol to represent a namespace."
 	name: str = field(default_factory=str)
 	symtable: SymbolTable = field(default_factory=SymbolTable)

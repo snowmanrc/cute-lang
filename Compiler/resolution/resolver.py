@@ -5,7 +5,6 @@ from Compiler.parsing.basenode import NodeBase
 from Compiler.parsing.nodes import Node, NodeVisitor
 from Compiler.parsing.op import BinaryOpType
 from Compiler.resolution import var
-from Compiler.resolution.primitives import PRIMTIVES
 import Compiler.resolution.symbols as sym
 
 
@@ -14,32 +13,33 @@ class Resolver(NodeVisitor):
 
 	def __init__(self) -> None:
 		super().__init__()
-		self.program: Node.Program
-		self.current_symtable: sym.SymbolTable = sym.SymbolTable()
-		self.first_pass: bool = True
-		self.in_builtin_context: bool = False
-		self.callee_context: bool = False
+		self._program: Node.Program
+		self._current_symtable: sym.SymbolTable = sym.SymbolTable()
+		self._first_pass: bool = True
+
+		self._in_builtin_context: bool = False
+		self._callee_context: bool = False
 
 
 	def resolve(self, program: Node.Program):
 		"Resolves all symbols inside program."
 
-		self.program = program
+		self._program = program
 
-		self.first_pass = True
+		self._first_pass = True
 		self._visitProgram(program)
 
-		self.first_pass = False
+		# a second pass is required for the resolution of symbols that are referred before their declaration
+		self._first_pass = False
 		self._visitProgram(program)
 
 
 	def _visitProgram(self, node: Node.Program):
 
-		self.current_symtable = node.symtable
+		self._current_symtable = node.symtable
 
-		self.current_symtable.update(
-			{p.name:p for p in PRIMTIVES}
-		)
+		# injecting builtin types at the root level
+		self._current_symtable.update({p.name:p for p in var.BUILTIN_TYPES})
 	
 		for source in node.sources.values():
 			self._visit(source)
@@ -59,63 +59,66 @@ class Resolver(NodeVisitor):
 
 	def _visitNamespace(self, node: Node.Namespace):
 
-		if self.first_pass:
+		if self._first_pass:
 			symbol = sym.Namespace(node.name, node.symtable) # references the same table
-			self.current_symtable[node.name] = symbol
+			self._current_symtable[node.name] = symbol
 
-		self.current_symtable = node.symtable.set_parent(self.current_symtable)
+
+		self._current_symtable = node.symtable.set_parent(self._current_symtable)
 
 		for artifact in node.artifacts:
 			self._visit(artifact)
 
-		self.current_symtable = self.current_symtable.get_parent()
+		self._current_symtable = self._current_symtable.get_parent()
 		return node
 
 
 	def _visitFunction(self, node: Node.Function):
 
-		if self.first_pass:
+		if self._first_pass:
 
-			if node.name in self.current_symtable:
+			if node.name in self._current_symtable:
 				raise ResolutionError(f"Redefinition of function: {node.name}")
 
 			node.symbol = sym.Function()
 			node.symbol.name = node.name
 
-			if self.current_symtable is self.program.symtable and node.name == var.ENTRYPOINT_FUNC_NAME:
+			if self._current_symtable is self._program.symtable and node.name == var.ENTRYPOINT_FUNC_NAME:
 				node.symbol.is_entrypoint = True
 
-			self.current_symtable[node.name] = node.symbol
+			self._current_symtable[node.name] = node.symbol
 
-		self.current_symtable = node.symtable.set_parent(self.current_symtable)
+
+		self._current_symtable = node.symtable.set_parent(self._current_symtable)
 
 		for decl in node.params:
 			self._visit(decl)
 
-		if self.first_pass:
+		if self._first_pass:
 			assert node.symbol
 			node.symbol.arguments = [decl.refers for decl in node.params if decl.refers]
 
 		self._visit(node.return_type)
 		self._visit(node.body)
 
-		self.current_symtable = self.current_symtable.get_parent()
+		self._current_symtable = self._current_symtable.get_parent()
 
 		return node
 
 
 	def _visitStruct(self, node: Node.Struct):
 
-		if self.first_pass:
+		if self._first_pass:
 
-			if node.name in self.current_symtable:
+			if node.name in self._current_symtable:
 				raise ResolutionError(f"Identifier already defined within scope: {node.name}")
 
 			node.symbol = sym.Struct()
 			node.symbol.name = node.name
 			node.symbol.primitive = node.virtual
 
-			self.current_symtable[node.symbol.name] = node.symbol
+			self._current_symtable[node.symbol.name] = node.symbol
+
 
 		assert node.symbol
 
@@ -129,12 +132,12 @@ class Resolver(NodeVisitor):
 
 	def _visitBlock(self, node: Node.Block):
 
-		self.current_symtable = node.symtable.set_parent(self.current_symtable)
+		self._current_symtable = node.symtable.set_parent(self._current_symtable)
 
 		for stmt in node.statements:
 			self._visit(stmt)
 
-		self.current_symtable = self.current_symtable.get_parent()
+		self._current_symtable = self._current_symtable.get_parent()
 
 		return node
 
@@ -154,26 +157,26 @@ class Resolver(NodeVisitor):
 
 
 	def _visitFor(self, node: Node.For):
-		self.current_symtable = node.symtable.set_parent(self.current_symtable)
+		self._current_symtable = node.symtable.set_parent(self._current_symtable)
 		self._visit(node.init)
 		self._visit(node.condition)
 		self._visit(node.step)
 		self._visit(node.body)
-		self.current_symtable = node.symtable.get_parent()
+		self._current_symtable = node.symtable.get_parent()
 		return node
 
 
 	def _visitDeclaration(self, node: Node.Declaration):
 
-		if self.first_pass:
+		if self._first_pass:
 
-			if node.name in self.current_symtable:
+			if node.name in self._current_symtable:
 				raise ResolutionError(f"Identifier already defined within scope: {node.name}")
 
 			node.refers = sym.Variable()
 			node.refers.name = node.name
 
-			self.current_symtable[node.name] = node.refers
+			self._current_symtable[node.name] = node.refers
 
 		if node.type is not None:
 			self._visit(node.type)
@@ -198,9 +201,9 @@ class Resolver(NodeVisitor):
 
 
 	def _visitIdentifier(self, node: Node.Identifier):
-		if not self.first_pass:
-			symbol = self.current_symtable.recursive_get(node.value, default=None)
-			if symbol is None and not self.in_builtin_context:
+		if not self._first_pass:
+			symbol = self._current_symtable.recursive_get(node.value, default=None)
+			if symbol is None and not self._in_builtin_context:
 				raise ResolutionError(f"Unknown identifier: {node.value}")
 			node.refers = symbol
 		return node
@@ -242,7 +245,7 @@ class Resolver(NodeVisitor):
 
 		self._visit(node.namespace)
 
-		if self.first_pass:
+		if self._first_pass:
 			return node 
 
 		if node.namespace.refers is None:
@@ -264,7 +267,7 @@ class Resolver(NodeVisitor):
 
 	def _visitMemberAccess(self, node: Node.MemberAccess):
 
-		if self.first_pass:
+		if self._first_pass:
 			self._visit(node.parent)
 			node.refers = node.parent.refers
 			
