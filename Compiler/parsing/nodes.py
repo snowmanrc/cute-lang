@@ -86,7 +86,8 @@ class Node:
 	@dataclass
 	class Expression(Artifact):
 		"Base Expression Node, everything in the lang is an expression."
-		result: Optional[sym.Type] = field(default=None, kw_only=True)
+		eptype: Optional[sym.Struct] = field(default=None, kw_only=True)
+		refers: Optional[sym.Symbol] = field(default=None, kw_only=True)
 		
 	# result: the struct symbol of the expression result
 	# refers: the explictit symbol that the expression points to (often for identifiers and access)
@@ -105,7 +106,7 @@ class Node:
 		"Conditional expression node, resolves to the expression of the block executed."
 		condition: Node.Expression
 		then_branch: Node.Block
-		else_branch: Optional[Node.Block | Node.If] = None
+		else_branch: Optional[Node.If | Node.Block] = None
 		# resolves to the value of the block executed
 
 
@@ -125,7 +126,6 @@ class Node:
 		step: Node.Expression
 		body: Node.Block
 		symtable: sym.SymbolTable = field(default_factory=sym.SymbolTable)
-		# the value of the block at the last iteration
 
 
 	@dataclass
@@ -134,15 +134,12 @@ class Node:
 		name: str
 		type: Optional[Node.ComplexIdentifier]
 		value: Optional[Node.Expression]
-		refers: Optional[sym.Variable] = None
-		# the value of the variable itself IF its value is indicated, fails otherwise
 
 
 	@dataclass
 	class BuiltinCommand(Expression):
 		"Compiler safety hatch."
 		args: list[Node.Identifier]
-		# always none
 
 
 	@dataclass
@@ -173,7 +170,7 @@ class Node:
 		"Binary operator node on an expression"
 		op: UnaryOpType
 		operand: Node.Expression
-		op_type: Literal["int", "float"] | None = None # todo: improve
+		op_type: Literal["int", "float"] | None = None # todoo: improve
 
 
 	@dataclass

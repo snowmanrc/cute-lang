@@ -6,7 +6,11 @@ from Compiler.error import ResolutionError
 
 @dataclass
 class Symbol:
-	pass
+
+	# two symbols are equal ONLY if they are the same.
+	def __eq__(self, value: object) -> bool:
+		return self is value
+	
 
 
 class SymbolTable(dict[str, Symbol]):
@@ -53,7 +57,7 @@ class SymbolTable(dict[str, Symbol]):
 class Variable(Symbol):
 	"Symbol to represent a variable declaration."
 	name: str = field(default_factory=str)
-	type: Optional["Type"] = None
+	type: Optional["Struct"] = None
 
 
 @dataclass
@@ -61,7 +65,7 @@ class Function(Symbol):
 	"Symbol to represent a function."
 	name: str = field(default_factory=str)
 	arguments: list[Variable] = field(default_factory=list)
-	returns: Optional["Type"] = None
+	returns: Optional["Struct"] = None
 	is_entrypoint: bool = False
 
 
@@ -72,23 +76,6 @@ class Struct(Symbol):
 	primitive: bool = False
 	fields: dict[str, Variable] = field(default_factory=dict)
 
-	def __hash__(self) -> int:
-		return id(self)
-
-
-@dataclass
-class Type(Symbol):
-	"Symbol to represent a type of an expression. Primarily used to differ between a struct literally and a struct instance."
-	struct: Struct # back reference to the struct that this type refers to
-
-	def __eq__(self, value: object) -> bool:
-		if isinstance(value, Type):
-			return self.struct is value.struct
-		else:
-			return super().__eq__(value)
-
-	def __hash__(self) -> int:
-		return id(self)
 
 
 @dataclass
