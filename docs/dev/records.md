@@ -60,3 +60,22 @@ Instead, object kinds were introduced.
 1. Slots Object: The basic/normal object type. Holds atoms and their type. Is the only object kind that can be internally scanned by the GC.
 2. Bytes Object: The byte manipulation object. Fixed size capacity and resizeable length. This is introduced to replace the text object.
 3. Special/Opaque Obejct: Object kind for handles like file, socket etc. Later on, these objects may get a destructor.
+
+
+## 31-12-2026 | Record 06
+
+`Conversions of all statements to expressions`
+
+All statements including `if`, `while`, `for` and `{}` blocks were converted to expressions.
+This was primarily done because:
+
+1. I was feeling like it.
+2. It made it more flexible and "easy" to have more neat and clean expressions.
+
+```js
+let b = true
+let x: int = if b { 100 } else { 200 } 
+```
+
+Though, I will agree, the feature is really only useful for the `if` expressions and not really useful for the other statement-turned-expressions.
+This _could_ have been implemented by just introducing the ternary operator. But I'd let it stick.
