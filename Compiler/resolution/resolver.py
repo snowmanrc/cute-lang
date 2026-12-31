@@ -14,13 +14,32 @@ class Resolver(NodeVisitor):
 	def __init__(self) -> None:
 		super().__init__()
 		self._program: Node.Program
-		self._current_symtable: sym.SymbolTable = sym.SymbolTable()
+		self._current_symtable: sym.SymbolTable | None = None
+
 		self._first_pass: bool = True
 
 		self._in_builtin_context: bool = False
 		self._callee_context: bool = False
 
 
+	def _add_child_symtable(self, symtable: sym.SymbolTable):
+		if self._current_symtable is not None:
+			symtable.set_parent(self._current_symtable)
+		self._current_symtable = symtable
+
+
+	def _pop_child_symtable(self):
+		if self._current_symtable is None:
+			raise ResolutionError("Current Symbol Table is None, cannot pop child off it. [unexpected]")
+		self._current_symtable = self._current_symtable.get_parent()
+
+
+	def _get_symtable(self) -> sym.SymbolTable:
+		if self._current_symtable is None:
+			raise ResolutionError("Current Symbol Table is None [unexpected]")
+		return self._current_symtable
+
+	
 	def resolve(self, program: Node.Program):
 		"Resolves all symbols inside program."
 
@@ -36,10 +55,10 @@ class Resolver(NodeVisitor):
 
 	def _visitProgram(self, node: Node.Program):
 
-		self._current_symtable = node.symtable
+		self._add_child_symtable(node.symtable)
 
 		# injecting builtin types at the root level
-		self._current_symtable.update({p.name:p for p in var.BUILTIN_TYPES})
+		self._get_symtable().update({p.name:p for p in var.BUILTIN_TYPES})
 	
 		for source in node.sources.values():
 			self._visit(source)
@@ -61,15 +80,14 @@ class Resolver(NodeVisitor):
 
 		if self._first_pass:
 			symbol = sym.Namespace(node.name, node.symtable) # references the same table
-			self._current_symtable[node.name] = symbol
+			self._get_symtable()[node.name] = symbol
 
-
-		self._current_symtable = node.symtable.set_parent(self._current_symtable)
+		self._add_child_symtable(node.symtable)
 
 		for artifact in node.artifacts:
 			self._visit(artifact)
 
-		self._current_symtable = self._current_symtable.get_parent()
+		self._pop_child_symtable()
 		return node
 
 
@@ -77,7 +95,7 @@ class Resolver(NodeVisitor):
 
 		if self._first_pass:
 
-			if node.name in self._current_symtable:
+			if node.name in self._get_symtable():
 				raise ResolutionError(f"Redefinition of function: {node.name}")
 
 			node.symbol = sym.Function()
@@ -86,10 +104,9 @@ class Resolver(NodeVisitor):
 			if self._current_symtable is self._program.symtable and node.name == var.ENTRYPOINT_FUNC_NAME:
 				node.symbol.is_entrypoint = True
 
-			self._current_symtable[node.name] = node.symbol
+			self._get_symtable()[node.name] = node.symbol
 
-
-		self._current_symtable = node.symtable.set_parent(self._current_symtable)
+		self._add_child_symtable(node.symtable)
 
 		for decl in node.params:
 			self._visit(decl)
@@ -101,7 +118,7 @@ class Resolver(NodeVisitor):
 		self._visit(node.return_type)
 		self._visit(node.body)
 
-		self._current_symtable = self._current_symtable.get_parent()
+		self._pop_child_symtable()
 
 		return node
 
@@ -110,14 +127,14 @@ class Resolver(NodeVisitor):
 
 		if self._first_pass:
 
-			if node.name in self._current_symtable:
+			if node.name in self._get_symtable():
 				raise ResolutionError(f"Identifier already defined within scope: {node.name}")
 
 			node.symbol = sym.Struct()
 			node.symbol.name = node.name
 			node.symbol.primitive = node.virtual
 
-			self._current_symtable[node.symbol.name] = node.symbol
+			self._get_symtable()[node.symbol.name] = node.symbol
 
 
 		assert node.symbol
@@ -132,12 +149,12 @@ class Resolver(NodeVisitor):
 
 	def _visitBlock(self, node: Node.Block):
 
-		self._current_symtable = node.symtable.set_parent(self._current_symtable)
+		self._add_child_symtable(node.symtable)
 
 		for stmt in node.statements:
 			self._visit(stmt)
 
-		self._current_symtable = self._current_symtable.get_parent()
+		self._pop_child_symtable()
 
 		return node
 
@@ -157,12 +174,12 @@ class Resolver(NodeVisitor):
 
 
 	def _visitFor(self, node: Node.For):
-		self._current_symtable = node.symtable.set_parent(self._current_symtable)
+		self._add_child_symtable(node.symtable)
 		self._visit(node.init)
 		self._visit(node.condition)
 		self._visit(node.step)
 		self._visit(node.body)
-		self._current_symtable = node.symtable.get_parent()
+		self._pop_child_symtable()
 		return node
 
 
@@ -170,13 +187,13 @@ class Resolver(NodeVisitor):
 
 		if self._first_pass:
 
-			if node.name in self._current_symtable:
+			if node.name in self._get_symtable():
 				raise ResolutionError(f"Identifier already defined within scope: {node.name}")
 
 			node.refers = sym.Variable()
 			node.refers.name = node.name
 
-			self._current_symtable[node.name] = node.refers
+			self._get_symtable()[node.name] = node.refers
 
 		if node.type is not None:
 			self._visit(node.type)
@@ -202,7 +219,7 @@ class Resolver(NodeVisitor):
 
 	def _visitIdentifier(self, node: Node.Identifier):
 		if not self._first_pass:
-			symbol = self._current_symtable.recursive_get(node.value, default=None)
+			symbol = self._get_symtable().recursive_get(node.value, default=None)
 			if symbol is None and not self._in_builtin_context:
 				raise ResolutionError(f"Unknown identifier: {node.value}")
 			node.refers = symbol
