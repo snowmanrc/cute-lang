@@ -53,7 +53,7 @@ class SymbolTable(dict[str, Symbol]):
 class Variable(Symbol):
 	"Symbol to represent a variable declaration."
 	name: str = field(default_factory=str)
-	type: Optional["Struct"] = None
+	type: Optional["Type"] = None
 
 
 @dataclass
@@ -61,16 +61,31 @@ class Function(Symbol):
 	"Symbol to represent a function."
 	name: str = field(default_factory=str)
 	arguments: list[Variable] = field(default_factory=list)
-	returns: Optional["Struct"] = None
+	returns: Optional["Type"] = None
 	is_entrypoint: bool = False
 
 
 @dataclass
 class Struct(Symbol):
-	"Symbol to represent a 1) Struct defintion 2) Type of an expression because all types are treated as structs."
+	"Symbol to represent a Struct defintion"
 	name: str = field(default_factory=str)
 	primitive: bool = False
 	fields: dict[str, Variable] = field(default_factory=dict)
+
+	def __hash__(self) -> int:
+		return id(self)
+
+
+@dataclass
+class Type(Symbol):
+	"Symbol to represent a type of an expression. Primarily used to differ between a struct literally and a struct instance."
+	struct: Struct # back reference to the struct that this type refers to
+
+	def __eq__(self, value: object) -> bool:
+		if isinstance(value, Type):
+			return self.struct is value.struct
+		else:
+			return super().__eq__(value)
 
 	def __hash__(self) -> int:
 		return id(self)

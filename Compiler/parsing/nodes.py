@@ -1,7 +1,7 @@
 from pathlib import Path
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import List, Literal, Optional, TypeVar, Union
+from typing import List, Literal, Optional, TypeAlias, TypeVar, Union
 
 from Compiler.checking.conversions import CastKind
 
@@ -69,7 +69,7 @@ class Node:
 		name: str
 		params: List[Node.Declaration]
 		body: Node.Block
-		return_type: Node.Expression
+		return_type: Node.ComplexIdentifier
 		symbol: Optional[sym.Function] = None
 		symtable: sym.SymbolTable = field(default_factory=sym.SymbolTable)
 
@@ -86,7 +86,7 @@ class Node:
 	@dataclass
 	class Expression(Artifact):
 		"Base Expression Node, everything in the lang is an expression."
-		result: Optional[sym.Struct] = field(default=None, kw_only=True)
+		result: Optional[sym.Type] = field(default=None, kw_only=True)
 		
 	# result: the struct symbol of the expression result
 	# refers: the explictit symbol that the expression points to (often for identifiers and access)
@@ -132,7 +132,7 @@ class Node:
 	class Declaration(Expression):
 		"Declares a variable, resolves to its value."
 		name: str
-		type: Optional[Node.Expression]
+		type: Optional[Node.ComplexIdentifier]
 		value: Optional[Node.Expression]
 		refers: Optional[sym.Variable] = None
 		# the value of the variable itself IF its value is indicated, fails otherwise
@@ -193,7 +193,7 @@ class Node:
 	class TypeCast(Expression):
 		"Convert the type of a given expression to some other type"
 		value: Node.Expression
-		to_type: Node.Identifier # todoo: should include namespace access too
+		to_type: Node.ComplexIdentifier
 		kind: CastKind | None = None
 
 
@@ -211,6 +211,9 @@ class Node:
 		namespace: Node.Identifier | Node.NamespaceAccess
 		member: Node.Identifier
 		refers: Optional[sym.Symbol] = None # same as member's refers
+
+
+	ComplexIdentifier: TypeAlias = NamespaceAccess | Identifier
 
 
 
