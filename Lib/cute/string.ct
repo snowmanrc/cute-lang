@@ -36,7 +36,7 @@ namespace string {
 
     // Set a character at the specified index (should return a new string object)
     func set(s: string_t, idx: uint, c: char) -> string_t {
-        if len(s) <= idx { return newl(0) }
+        if len(s) <= idx { return newl(0 as uint) }
         builtin::byteobj::setbyte(s as unknown as object, idx as uint, c as uint)
         return s
     }
