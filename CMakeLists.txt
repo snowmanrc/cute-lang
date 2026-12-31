@@ -33,7 +33,7 @@ add_executable(cute
     Engine/core/context.c
 
     Engine/objects/manager.c
-    Engine/objects/slot.c
+    Engine/objects/struct.c
     Engine/objects/bytes.c
 
     Engine/modules/module.c

@@ -19,7 +19,7 @@
 #include "objects/manager.h"
 #include "objects/object.h"
 
-#include "objects/slot.h"
+#include "objects/struct.h"
 #include "objects/bytes.h"
 #include "utils/utils.h"
 

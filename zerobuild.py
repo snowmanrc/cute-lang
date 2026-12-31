@@ -40,7 +40,7 @@ cute.source = Source(
 
 
 	src / "objects" / "manager.c",
-	src / "objects" / "slot.c",
+	src / "objects" / "struct.c",
 	src / "objects" / "bytes.c",
 
 	src / "modules" / "module.c",

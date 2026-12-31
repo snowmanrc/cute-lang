@@ -11,7 +11,7 @@
 #include "core/context.h"
 #include "objects/bytes.h"
 #include "objects/object.h"
-#include "objects/slot.h"
+#include "objects/struct.h"
 #include "objects/manager.h"
 
 

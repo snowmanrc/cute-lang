@@ -7,7 +7,7 @@
 #include "utils/utils.h"
 
 #include "objects/object.h"
-#include "objects/slot.h"
+#include "objects/struct.h"
 
 
 // Get an atom at a specific index
