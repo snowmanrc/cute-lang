@@ -127,9 +127,8 @@ class Resolver(NodeVisitor):
 		for decl in node.params:
 			self._visit(decl)
 
-		if self._first_pass:
-			assert node.symbol
-			node.symbol.arguments = [decl.refers for decl in node.params if decl.refers]
+		assert node.symbol
+		node.symbol.arguments = [decl.refers for decl in node.params if decl.refers]
 
 		self._visit(node.return_type)
 		self._visit(node.body)
