@@ -105,48 +105,48 @@ ct_image_free(CtImage* img)
 
 void ct_image_print(const CtImage* image) {
 
-    printf("================ [ CtImage ] ================\n");
-    printf("Header:\n");
-    printf("  Magic ID:          0x%08X\n", image->header.magic_id);
-    printf("  Version:           %d.%d.%d\n", image->header.version[0], image->header.version[1], image->header.version[2]);
-    printf("  Data Blob Size:    0x%08X (%u bytes)\n", image->header.data_blob_size, image->header.data_blob_size);
-    printf("  Procedure Count:   0x%X (%u)\n", image->header.procedure_count, image->header.procedure_count);
-    printf("  Instruction Count: 0x%X (%u)\n", image->header.instruction_count, image->header.instruction_count);
-    printf("---------------------------------------------\n");
+	printf("================ [ CtImage ] ================\n");
+	printf("Header:\n");
+	printf("  Magic ID:          0x%08X\n", image->header.magic_id);
+	printf("  Version:           %d.%d.%d\n", image->header.version[0], image->header.version[1], image->header.version[2]);
+	printf("  Data Blob Size:    0x%08X (%u bytes)\n", image->header.data_blob_size, image->header.data_blob_size);
+	printf("  Procedure Count:   0x%X (%u)\n", image->header.procedure_count, image->header.procedure_count);
+	printf("  Instruction Count: 0x%X (%u)\n", image->header.instruction_count, image->header.instruction_count);
+	printf("---------------------------------------------\n");
 
-    printf("Data Blob:\n");
-    if (image->data_blob && image->header.data_blob_size > 0) {
-        for (uint32_t i = 0; i < image->header.data_blob_size; ++i) {
-            printf("  Blob [%08X]: 0x%02X\n", i, image->data_blob[i]);
-        }
-    } else {
-        printf("  (empty or null data blob)\n");
-    }
+	printf("Data Blob:\n");
+	if (image->data_blob && image->header.data_blob_size > 0) {
+		for (uint32_t i = 0; i < image->header.data_blob_size; ++i) {
+			printf("  Blob [%08X]: 0x%02X\n", i, image->data_blob[i]);
+		}
+	} else {
+		printf("  (empty or null data blob)\n");
+	}
 
-    printf("---------------------------------------------\n");
-    printf("Procedure Table:\n");
-    if (image->procedure_table && image->header.procedure_count > 0) {
-        for (uint32_t i = 0; i < image->header.procedure_count; ++i) {
-            printf("  Proc [%04X]: Bytecode Index = 0x%08X, Arg Count = 0x%X (%u)\n",
-                   i,
-                   image->procedure_table[i].bytecode_index,
-                   image->procedure_table[i].arg_count,
-                   image->procedure_table[i].arg_count);
-        }
-    } else {
-        printf("  (empty or null procedure table)\n");
-    }
+	printf("---------------------------------------------\n");
+	printf("Procedure Table:\n");
+	if (image->procedure_table && image->header.procedure_count > 0) {
+		for (uint32_t i = 0; i < image->header.procedure_count; ++i) {
+			printf("  Proc [%04X]: Bytecode Index = 0x%08X, Arg Count = 0x%X (%u)\n",
+				   i,
+				   image->procedure_table[i].bytecode_index,
+				   image->procedure_table[i].arg_count,
+				   image->procedure_table[i].arg_count);
+		}
+	} else {
+		printf("  (empty or null procedure table)\n");
+	}
 
-    printf("---------------------------------------------\n");
-    printf("Instruction Pool:\n");
-    if (image->instruction_pool && image->header.instruction_count > 0) {
-        for (uint32_t i = 0; i < image->header.instruction_count; ++i) {
-            printf("  Instr [%08X]: 0x%02X\n",
-                   i,
-                   image->instruction_pool[i]);
-        }
-    } else {
-        printf("  (empty or null instruction pool)\n");
-    }
-    printf("=============================================\n");
+	printf("---------------------------------------------\n");
+	printf("Instruction Pool:\n");
+	if (image->instruction_pool && image->header.instruction_count > 0) {
+		for (uint32_t i = 0; i < image->header.instruction_count; ++i) {
+			printf("  Instr [%08X]: 0x%02X\n",
+				   i,
+				   image->instruction_pool[i]);
+		}
+	} else {
+		printf("  (empty or null instruction pool)\n");
+	}
+	printf("=============================================\n");
 }

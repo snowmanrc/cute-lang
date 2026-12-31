@@ -33,13 +33,13 @@ ct_m_console_flush(CtModuleFuncArg* arg);
 
 
 CT_MODULE_DEFINE_MAP(console) = {
-    [0] = ct_m_console_write,
-    [1] = ct_m_console_writechar,
-    [2] = ct_m_console_read,
-    [3] = ct_m_console_readchar,
-    [4] = ct_m_console_readline,
-    [5] = ct_m_console_readall,
-    [6] = ct_m_console_flush,
+	[0] = ct_m_console_write,
+	[1] = ct_m_console_writechar,
+	[2] = ct_m_console_read,
+	[3] = ct_m_console_readchar,
+	[4] = ct_m_console_readline,
+	[5] = ct_m_console_readall,
+	[6] = ct_m_console_flush,
 };
 
 

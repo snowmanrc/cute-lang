@@ -27,7 +27,7 @@ ct_bo_set_len(CtBytesObject* obj, uint32_t l) {
 
 uint8_t
 ct_bo_get_byte(CtBytesObject* obj, uint32_t index) {
-    if (index >= obj->len) {
+	if (index >= obj->len) {
 		CT_ERROR(
 			ct_thread_error,
 			"Object",
@@ -36,14 +36,14 @@ ct_bo_get_byte(CtBytesObject* obj, uint32_t index) {
 		);
 		return 0;
 	}
-    
+	
 	return (ct_bo_data(obj))[index];
 }
 
 
 void
 ct_bo_set_byte(CtBytesObject* obj, uint32_t index, uint8_t byte) {
-    if (index >= obj->len) {
+	if (index >= obj->len) {
 		CT_ERROR(
 			ct_thread_error,
 			"Object",
@@ -60,7 +60,7 @@ ct_bo_set_byte(CtBytesObject* obj, uint32_t index, uint8_t byte) {
 // Load an object with specific data starting from offset. Will FAIL if object is not large enough.
 void
 ct_bo_load_data(CtBytesObject* obj, uint32_t offset, const uint8_t* data, uint32_t count) {
-    if (offset + count - 1 >= obj->len) {
+	if (offset + count - 1 >= obj->len) {
 		CT_ERROR(
 			ct_thread_error,
 			"Object",

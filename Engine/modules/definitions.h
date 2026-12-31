@@ -8,10 +8,10 @@
 #include "core/context.h"
 
 struct CtModuleFuncArg {
-    CtEngine* engine;
-    CtContext* currentctx;
-    const uint32_t arg_start_slot;
-    const uint32_t return_slot;
+	CtEngine* engine;
+	CtContext* currentctx;
+	const uint32_t arg_start_slot;
+	const uint32_t return_slot;
 };
 
 typedef struct CtModuleFuncArg CtModuleFuncArg;

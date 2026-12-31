@@ -21,19 +21,19 @@ ct_bo_*
 // Provides the inlined bytes array of the object
 static inline uint8_t*
 ct_bo_data(CtBytesObject* obj) {
-    return (uint8_t*) obj + sizeof(CtBytesObject);
+	return (uint8_t*) obj + sizeof(CtBytesObject);
 }
 
 // Get the capacity of the bytes object
 static inline uint32_t
 ct_bo_get_cap(CtBytesObject* obj) {
-    return obj->cap;
+	return obj->cap;
 }
 
 // Get the length of the bytes object
 static inline uint32_t
 ct_bo_get_len(CtBytesObject* obj) {
-    return obj->len;
+	return obj->len;
 }
 
 

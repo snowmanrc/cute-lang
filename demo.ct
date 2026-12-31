@@ -6,5 +6,5 @@ func main() -> none {
 	let s = console::readline()
 	console::print(string::new("Hello "))
 	console::print(s)
-    return
+	return
 }

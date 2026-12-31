@@ -10,12 +10,12 @@
 
 
 typedef struct {
-    uint32_t func_count;
-    CtModuleFunc* functions;
+	uint32_t func_count;
+	CtModuleFunc* functions;
 } CtModuleRegistryEntry;
 
 static CtModuleRegistryEntry ct_module_registry[] = {
-    {CT_MODULE_FUNC_COUNT(console), (CT_MODULE_REFER_MAP(console))}
+	{CT_MODULE_FUNC_COUNT(console), (CT_MODULE_REFER_MAP(console))}
 };
 
 #define CT_MODULE_COUNT (sizeof(ct_module_registry)/sizeof(ct_module_registry)[0])

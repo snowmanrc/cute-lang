@@ -13,8 +13,8 @@
 // Get an atom at a specific index
 CtTypedAtom
 ct_so_get(CtStruct* obj, uint32_t index) {
-    
-    if (index >= obj->count) {
+	
+	if (index >= obj->count) {
 		CT_ERROR(
 			ct_thread_error,
 			"Object",
@@ -32,7 +32,7 @@ ct_so_get(CtStruct* obj, uint32_t index) {
 void
 ct_so_set(CtStruct* obj, uint32_t index, CtTypedAtom atom) {
 
-    if (index >= obj->count) {
+	if (index >= obj->count) {
 		CT_ERROR(
 			ct_thread_error,
 			"Object",

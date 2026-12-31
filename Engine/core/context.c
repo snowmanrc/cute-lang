@@ -23,16 +23,16 @@ thread_local CtError ct_thread_error;
 // initialize a call stack
 static inline void
 _ct_ctx_init_call_stack(CtCallStack* s) {
-    s->size     = 0;
-    s->capacity = CT_CONF_CALLSTACK_SIZE;
+	s->size     = 0;
+	s->capacity = CT_CONF_CALLSTACK_SIZE;
 	s->frames = malloc(sizeof(CtCallFrame) * s->capacity);
 }
 
 // delete the call stack
 static inline void 
 _ct_ctx_del_call_stack(CtCallStack* s) {
-    s->size    = 0;
-    s->capacity = 0;
+	s->size    = 0;
+	s->capacity = 0;
 	if (s->frames) free(s->frames);
 }
 
@@ -46,7 +46,7 @@ _ct_ctx_get_new_frame(CtCallStack* s) {
 // pop a frame from the call stack and return it. returns NULL if the callstack is empty
 static inline CtCallFrame* 
 _ct_ctx_pop_frame(CtCallStack* s) {
-    if (s->size > 0) {
+	if (s->size > 0) {
 		return &s->frames[--s->size];
 	};	
 	return NULL;
@@ -55,7 +55,7 @@ _ct_ctx_pop_frame(CtCallStack* s) {
 // get the top frame from the callstack
 static inline CtCallFrame* 
 _ct_ctx_get_top_frame(CtCallStack* s) {
-    if (s->size > 0) {
+	if (s->size > 0) {
 		return &s->frames[s->size-1];
 	};	
 	return NULL;
