@@ -2,7 +2,7 @@
 
 The document includes comprehensive information about the `cute` language. Use this as a reference sheet because it either 1) Most accurately describes whatever feature the compiler implements or 2) Defines features that compiler should implement.
 
-## 1: Comments
+## Comments
 
 Single-line comments start with `//`. Multiline comments are enclosed by `///` markers.
 
@@ -14,7 +14,7 @@ span multiple lines.
 ///
 ```
 
-## 2: Variables and Types
+## Variables and Types
 Variables are declared with the `let` keyword.
 
 ```js
@@ -39,7 +39,7 @@ let ready: bool = false
 ready = true
 ```
 
-### 2.1: Core Types
+### Core Types
 The language has these builtin types:
 
 + `int`: Signed integer
@@ -59,7 +59,7 @@ let binary = 0b101010 // int
 let fraction = 3.14 // float
 ```
 
-### 2.2: Type casts
+### Type casts
 Use `as` to explicitly convert a value to another type.
 
 ```js
@@ -67,15 +67,27 @@ let ratio = 10 as float // ratio is of 'float' type
 ```
 
 Only conversions supported by the compiler can be used. A cast does not make every pair of types compatible.
+### Literals
+The language also has several literal types.
 
-## 3: Operators and Simple Expressions
+```js
+122        // int
+12.4       // float
+0b1010     // binary
+0xA2B      // hex
+true false // boolean
+'c'        // char
+"Hello"    // string
+```
+
+## Operators and Simple Expressions
 
 **Everything** in `cute-lang` is an expression including the simple expressions and the complex control flow structures. Expressions can be grouped by `()` for specific order.
 
 ```js
 let result = (2 + 3) * 4
 ```
-### 3.1: Assignment
+### Assignment
 
 The `=` operator assigns a value to a variable. The left side must be a variable, and both sides must have the same type.
 
@@ -84,7 +96,7 @@ let count = 1
 count = count + 1
 ```
 
-### 3.2: Arithmetic operators
+### Arithmetic operators
 
 Arithmetic operators work on values of the same numeric type (`int`, `uint`, or `float`). Nothing is implicitly casted so `as` should be used.
 
@@ -100,7 +112,7 @@ let remainder = total % 3
 let negative = -total
 ```
 
-### 3.3: Comparison operators
+### Comparison operators
 
 Comparisons take two values of the same type and produce a `bool`. For now, these only work on numerical types.
 
@@ -115,7 +127,7 @@ Comparisons take two values of the same type and produce a `bool`. For now, thes
 let is_adult = age >= 18 // is_adult is a 'bool'
 ```
 
-### 3.4: Logical operators
+### Logical operators
 
 Logical operators work on `bool` values and produce a `bool`.
 
@@ -128,7 +140,7 @@ let can_enter = ready && is_adult
 let should_wait = !ready || !is_adult
 ```
 
-### 3.5: Bitwise operators
+### Bitwise operators
 
 Bitwise operators work on integer values.
 
@@ -144,9 +156,9 @@ let masked = flags & 0b0011
 let inverted = ~flags
 ```
 
-## 4: Control Flow
+## Control Flow
 
-### 4.1: Conditionals
+### Conditionals
 
 Use `if` to run a block when its condition is `true`. Conditions must have type `bool`. An optional `else` block runs when the condition is `false`. `else if` is written by placing another `if` after `else`.
 
@@ -164,7 +176,7 @@ Since, everything is an expression, `if` blocks are also expressions, they resol
 ```js
 let x: int = if sqaured { y * y } else { y }
 ```
-### 4.2: While loops
+### While loops
 
 A `while` loop checks its boolean condition before each iteration. It stops when the condition becomes `false`.
 
@@ -177,7 +189,7 @@ while count < 10 {
 ```
 
 It resolves the expression of the block on the last iteration.
-### 4.3: For loops
+### For loops
 
 A `for` loop has an initializer, a boolean condition, and a step expression, separated by commas. The initializer runs once. The condition is checked before each iteration, and the step runs after each iteration. The standard yadda yadda.
 
@@ -189,7 +201,7 @@ for let i = 0, i < 10, i = i + 1 {
 
 It resolves the expression of the block on the last iteration.
 
-## 5: Functions
+## Functions
 
 Functions are declared with the `func` keyword. Every parameter and return type must be specified. Function bodies are enclosed in braces.
 
@@ -235,7 +247,34 @@ func main() -> none {
 ```
 > A `return` from the `main` function exits the program.
 
-## 6: Multiple Files
+## Namespace
+A namespace can be used to group up definitions and avoid name collision. Declare a namespace using the `namespace` keyword.
+
+```swift
+namespace math {
+	
+	func pow(x: int, y: int) -> int {
+		// ignore the implementation :D
+		let z: int = 1
+		let i = 0
+		while i < y {
+			z = z * x
+			i = i + 1
+		}
+		return z
+	}
+}
+
+
+func main() -> none {
+	let a = math::pow(2, 3) // a = 6
+	return
+}
+```
+
+Members are accessed using the `::` namespace access operator.
+
+## Loading Files
 Multiple source files can be included using the `@load` directive (More on directives later).
 
 ```js
@@ -253,3 +292,85 @@ The above directive also dumps all contents of `app/ui.ct` directly into the fil
 ```
 
 Now the contents of the file are only accessible through the `ui` namespace.
+
+## Scopes & Order of Definition
+
+The language also scoping for variables, functions and other definitions. Entities with the same name can exist as long as they are in different scopes. Scopes almost always start and end in `{}`.
+
+Variables can be shadowed. Variables can also only be used after they are defined.
+
+```swift
+func main() -> none {
+	
+	// -- use before definition
+	
+	square(u) // error: u is undefined
+	let u = 10
+	
+	
+	// -- declaring inside a scope
+	
+	if true {
+		let a = 1
+	}
+	
+	let b = a // error, a doesn't exist in the current scope!
+	
+	
+	// -- shadowing a variable
+	
+	let x: int = 23
+	
+	while true {
+		let x: bool = false // variables can be shadowed
+	}
+	
+	let y = x // y is an int and 23
+}
+```
+
+Namespaces let functions share a name. Inside a namespace, a plain name refers to that namespace's function first.
+
+```swift
+
+func square(x: int) -> int {
+	...
+}
+
+namespace math {
+	// fine!
+	func square(x: int) -> int {
+		...
+	}
+	
+	// using square inside math would refer to math::square
+	
+}
+
+namespace meth {
+	// also fine!
+	func square(x: int) -> int {
+		...
+	}
+	
+	// using square inside meth would refer to meth::square
+}
+
+// using square here would refer to the top square
+
+```
+
+The only difference being that *a function can be used before its defined as long as it IS defined.*
+
+```swift
+
+func main() -> none {
+	let y = square(10)
+	return
+}
+
+// totally fine that it is defined later! the language finds it
+func square(x: int) -> int {
+	...
+}
+```

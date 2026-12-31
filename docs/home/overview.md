@@ -1,4 +1,3 @@
-
 # The Cute Project
 
 ## Overview
@@ -15,8 +14,10 @@ The `Cute` project defines and implements:
 4. **Compiler**: Program that compiles `.ct` source files instructions.
 5. **Engine**: Program which executes image files.
 
-
 ## Toolchain Pipeline
+
+A `cute` program follows the given toolchain pipeline.
+
 ```
 Source Code (.ct)
 		|
