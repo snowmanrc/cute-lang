@@ -2,9 +2,19 @@
 
 The document includes comprehensive information about the `cute` language. Use this as a reference sheet because it either 1) Most accurately describes whatever feature the compiler implements or 2) Defines features that compiler should implement.
 
+## 1: Comments
 
-## Variables and Types
+Single-line comments start with `//`. Multiline comments are enclosed by `///` markers.
 
+```
+// This is a single-line comment.
+
+/// This comment can
+span multiple lines.
+///
+```
+
+## 2: Variables and Types
 Variables are declared with the `let` keyword.
 
 ```js
@@ -13,7 +23,7 @@ let NAME: TYPE = VALUE
 let NAME = VALUE
 ```
 
-Either the type or the initial value must be provided. When a value is provided without a type, the compiler infers the variable's type from that value.
+Either the type or the initial value must be provided. When a value is provided without a type, the compiler infers the variable's type from that value. If neither the type nor a value is provided, then the variable can not be declared.
 
 ```js
 let age: int = 10
@@ -29,8 +39,7 @@ let ready: bool = false
 ready = true
 ```
 
-### Types
-
+### 2.1: Core Types
 The language has these builtin types:
 
 + `int`: Signed integer
@@ -50,8 +59,7 @@ let binary = 0b101010 // int
 let fraction = 3.14 // float
 ```
 
-### Type casts
-
+### 2.2: Type casts
 Use `as` to explicitly convert a value to another type.
 
 ```js
@@ -60,15 +68,14 @@ let ratio = 10 as float // ratio is of 'float' type
 
 Only conversions supported by the compiler can be used. A cast does not make every pair of types compatible.
 
-## Operators and Expressions
+## 3: Operators and Simple Expressions
 
-Expressions can use parentheses to control evaluation order.
+**Everything** in `cute-lang` is an expression including the simple expressions and the complex control flow structures. Expressions can be grouped by `()` for specific order.
 
 ```js
 let result = (2 + 3) * 4
 ```
-
-### Assignment
+### 3.1: Assignment
 
 The `=` operator assigns a value to a variable. The left side must be a variable, and both sides must have the same type.
 
@@ -77,7 +84,7 @@ let count = 1
 count = count + 1
 ```
 
-### Arithmetic operators
+### 3.2: Arithmetic operators
 
 Arithmetic operators work on values of the same numeric type (`int`, `uint`, or `float`). Nothing is implicitly casted so `as` should be used.
 
@@ -93,9 +100,9 @@ let remainder = total % 3
 let negative = -total
 ```
 
-### Comparison operators
+### 3.3: Comparison operators
 
-Comparisons take two values of the same type and produce a `bool`.
+Comparisons take two values of the same type and produce a `bool`. For now, these only work on numerical types.
 
 + `==`: Equal
 + `!=`: Not equal
@@ -108,7 +115,7 @@ Comparisons take two values of the same type and produce a `bool`.
 let is_adult = age >= 18 // is_adult is a 'bool'
 ```
 
-### Logical operators
+### 3.4: Logical operators
 
 Logical operators work on `bool` values and produce a `bool`.
 
@@ -121,7 +128,7 @@ let can_enter = ready && is_adult
 let should_wait = !ready || !is_adult
 ```
 
-### Bitwise operators
+### 3.5: Bitwise operators
 
 Bitwise operators work on integer values.
 
@@ -134,12 +141,12 @@ Bitwise operators work on integer values.
 ```js
 let flags = 0b0101 | 0b0010
 let masked = flags & 0b0011
-let inverted = ^flags
+let inverted = ~flags
 ```
 
-## Control Flow
+## 4: Control Flow
 
-### Conditionals
+### 4.1: Conditionals
 
 Use `if` to run a block when its condition is `true`. Conditions must have type `bool`. An optional `else` block runs when the condition is `false`. `else if` is written by placing another `if` after `else`.
 
@@ -153,7 +160,11 @@ if ready {
 }
 ```
 
-### While loops
+Since, everything is an expression, `if` blocks are also expressions, they resolve to the expression of the block executed (which is the last expression resolved in the block).
+```js
+let x: int = if sqaured { y * y } else { y }
+```
+### 4.2: While loops
 
 A `while` loop checks its boolean condition before each iteration. It stops when the condition becomes `false`.
 
@@ -165,7 +176,8 @@ while count < 10 {
 // count = 10
 ```
 
-### For loops
+It resolves the expression of the block on the last iteration.
+### 4.3: For loops
 
 A `for` loop has an initializer, a boolean condition, and a step expression, separated by commas. The initializer runs once. The condition is checked before each iteration, and the step runs after each iteration. The standard yadda yadda.
 
@@ -175,7 +187,9 @@ for let i = 0, i < 10, i = i + 1 {
 }
 ```
 
-## Functions
+It resolves the expression of the block on the last iteration.
+
+## 5: Functions
 
 Functions are declared with the `func` keyword. Every parameter and return type must be specified. Function bodies are enclosed in braces.
 
@@ -207,20 +221,35 @@ func main() -> none {
 
 Use `return` with a value to return that value, or without a value to return from a `none` function.
 
-> **Note: Program Entrypoint**
+Recursion is also possible as shown in the `factorial` function.
+
+For now, functions are not first-class i.e. they can not be called dynamically, even though the runtime supports this. This 
+
+> **Note: Program Entry Point**
 >
 > A `main` function is required as an entry point for the program.
-> The `main` function must have the same exact scheme as the one in the above example.
+```js
+func main() -> none {
+	...
+}
+```
 > A `return` from the `main` function exits the program.
 
-## Comments
-
-Single-line comments start with `//`. Multiline comments are enclosed by `///` markers.
+## 6: Multiple Files
+Multiple source files can be included using the `@load` directive (More on directives later).
 
 ```js
-// This is a single-line comment.
-
-/// This comment can
-span multiple lines.
-///
+@load "app/ui"
 ```
+
+The above directive would load the contents of `app/ui.ct` directly into the current namespace. Note that this load is only symbolic and not literal, so you don't have to worry about redefinition problems.
+
+Note that the loads are also not transitive. If `A` loads `B` and `B` load `C`, `A` can NOT access the contents of `C` but only the things that `B` explicitly defines. This was done to prevent namespace pollution.
+
+The above directive also dumps all contents of `app/ui.ct` directly into the file that loaded it. To prevent namespace pollution, pair it with `as`
+
+```js
+@load "app/ui" as ui
+```
+
+Now the contents of the file are only accessible through the `ui` namespace.
