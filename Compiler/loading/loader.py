@@ -18,7 +18,7 @@ class Loader:
         self._parser = Parser()
         self._scanned_files: set[str] = set()
         self._root_path: Path = Path()
-        self._sources: list[Node.Source] = []
+        self._sources: dict[str, Node.Source] = {}
 
 
     def _marked_scanned(self, path: Path):
@@ -46,8 +46,8 @@ class Loader:
         return path.absolute()
 
 
-    def _handle_load_directive(self, directive: Node.CompilerDirective) -> Path:
-        if len(directive.args) != 1:
+    def _handle_load_directive(self, directive: Node.CompilerDirective) -> tuple[Path, str]:
+        if len(directive.args) == 0:
             raise LoadingError("Invalid load directive")
         
         if not isinstance(directive.args[0], Node.Literal):
@@ -55,10 +55,23 @@ class Loader:
 
         if directive.args[0].type != "string":
             raise LoadingError("Invalid load directive")
-        
+
         filepath = str(directive.args[0].value)
 
-        return Path(filepath)
+        if len(directive.args) > 1:
+            if not isinstance(directive.args[1], Node.Identifier) and directive.args[1].value != "as":
+                raise LoadingError("Invalid load directive") 
+
+            if len(directive.args) <= 2:
+                raise LoadingError("Invalid load directive") 
+
+            if not isinstance(directive.args[2], Node.Identifier):
+                raise LoadingError("Invalid load directive") 
+
+            return (Path(filepath), str(directive.args[2].value))
+        
+
+        return (Path(filepath), "")
 
 
     def _iter_artifacts(self, artifacts: list[Node.Artifact]):
@@ -68,29 +81,39 @@ class Loader:
                 yield from self._iter_artifacts(artifact.artifacts)
 
 
-    def _load(self, filepath: Path):
+    def _load(self, filepath: Path) -> Node.Source:
 
         if not filepath.exists():
             raise LoadingError(f"Could not be loaded: {filepath}")
 
-        if str(filepath) in self._scanned_files:
-            return 
+        if str(filepath) in self._sources:
+            return self._sources[str(filepath)]
         
         with open(filepath) as file:
             content = file.read()
 
         stream = self._lexer.tokenize(content)
         source = self._parser.parse(filepath, stream)
-        self._sources.append(source) 
+        self._sources[str(filepath)] = source
+
+        loaded_sources: list[Node.Source] = []
 
         for artif in self._iter_artifacts(source.artifacts):
             if not isinstance(artif, Node.CompilerDirective): continue
             if artif.name != "load": continue
-            path_to_load = self._handle_load_directive(artif)
+            path_to_load, namespace = self._handle_load_directive(artif)
             path_to_load = self._resolve_path(path_to_load)
-            self._load(path_to_load)
+            src = self._load(path_to_load)
 
-        self._scanned_files.add(str(filepath))
+            if len(namespace) == 0:
+                loaded_sources.append(src)
+            else:
+                ns = Node.Namespace(namespace, [], src.symtable) # linking the sym table!
+                source.artifacts.append(ns)
+
+        source.loaded_sources = loaded_sources
+
+        return source
 
 
     def load(self, filepath: str) -> Node.Program:
@@ -99,5 +122,6 @@ class Loader:
         path = Path(filepath).absolute()
         self._root_path = path.parent
 
-        self._load(path)
-        return Node.Program({str(s.path):s for s in self._sources})
+        root_src = self._load(path)
+
+        return Node.Program(self._sources, root_src)

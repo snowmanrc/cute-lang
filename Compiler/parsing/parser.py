@@ -528,11 +528,17 @@ class Parser:
         name = name_token.extract(str)
 
         args: list[Node.Identifier | Node.Literal] = []
-        while not (self._tokens.expectSymbol(SymbolType.Semicolon) or self._tokens.expectToken(TokenType.EOL)):
-            try:
-                token = self._parseAtom()
-            except ValueError:
-                break
+        while not (self._tokens.expectSymbol(SymbolType.Semicolon) or self._tokens.expectToken(TokenType.EOL)): 
+
+            if self._tokens.peek().type == TokenType.Keyword:
+                value: KeywordType = self._tokens.advance().value # type: ignore
+                token = Node.Identifier(value=value.value)
+
+            else:
+                try:
+                    token = self._parseAtom()
+                except ValueError:
+                    break
             
             args.append(token)
 

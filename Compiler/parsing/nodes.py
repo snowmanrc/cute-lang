@@ -27,9 +27,9 @@ class Node:
 		Duplicate source nodes should node be possible.
 		"""
 		sources: dict[str, Node.Source] # path to source node
+		root_source: Node.Source
 		symtable: sym.SymbolTable = field(default_factory=sym.SymbolTable)
-		# this symtable is temporary for now, causes all source node defintions to lie in the global
-		# scope, this will be replaced by scoping later
+		# root symbol table, reserved for builtins
 		
 
 	@dataclass
@@ -40,6 +40,8 @@ class Node:
 		"""
 		path: Path
 		artifacts: List[Node.Artifact]
+		loaded_sources: List[Node.Source] = field(default_factory=list)
+		symtable: sym.SymbolTable = field(default_factory=sym.SymbolTable)
 		
 
 	@dataclass

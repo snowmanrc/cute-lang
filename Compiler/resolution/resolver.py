@@ -54,7 +54,7 @@ class Resolver(NodeVisitor):
 	def resolve(self, program: Node.Program):
 		"Resolves all symbols inside program."
 
-		self._root_symtable = program.symtable
+		self._root_symtable = program.root_source.symtable
 
 		# note that  a second pass is required for the resolution of symbols that are referred before their declaration
 
@@ -71,9 +71,9 @@ class Resolver(NodeVisitor):
 
 		# injecting builtin types at the root level
 		self._get_symtable().update({p.name:p for p in var.BUILTIN_TYPES})
-	
-		for source in node.sources.values():
-			self._visit(source)
+
+		for src in node.sources.values():
+			self._visit(src)
 
 		self._pop_child_symtable()
 
@@ -81,8 +81,20 @@ class Resolver(NodeVisitor):
 
 
 	def _visitSource(self, node: Node.Source):
+
+		for src in node.loaded_sources:
+			self._add_child_symtable(src.symtable)
+
+		self._add_child_symtable(node.symtable)
+
 		for artifact in node.artifacts:
 			self._visit(artifact)
+
+		self._pop_child_symtable()
+
+		for src in node.loaded_sources:
+			self._pop_child_symtable()
+
 		return node
 
 
