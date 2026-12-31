@@ -1,0 +1,68 @@
+[project]
+site_name = "Cute Lang (,,>_<,,)"
+site_description = "A cute little language, compiler and runtime"
+site_url = "https://snowmanrc.github.io/cute-lang/"
+repo_url = "https://github.com/snowmanrc/cute-lang"
+repo_name = "cute-lang"
+extra_css = ["stylesheets/cute.css"]
+
+nav = [
+  { "Home" = [
+    { "Overview" = "home/overview.md" },
+    { "Installation" = "home/installation.md" },
+  ] },
+  { "Language" = [
+    { "Reference" = "language/reference.md" },
+  ] },
+  { "Internals" = [
+    { "Compiler" = [
+      { "Overview" = "compiler/overview.md" },
+    ] },
+    { "Engine" = [
+      { "Overview" = "engine/overview.md" },
+      { "Instruction Set" = "engine/instructions.md" },
+      { "Image Format" = "engine/image.md" },
+    ] },
+  ] },
+  { "Development" = [
+    { "Changelog" = "dev/changelog.md" },
+    { "Records" = "dev/records.md" },
+    { "Project" = "dev/project.md" },
+    { "Todo" = "dev/todo.md" },
+  ] },
+]
+
+[project.theme]
+
+features = [
+  "navigation.tabs",
+  "navigation.expand",
+  "navigation.sections",
+  "navigation.footer",
+  "navigation.top",
+  "navigation.instant",
+  "content.code.copy",
+  "toc.follow",
+]
+
+[project.theme.font]
+text = "Inter"
+code = "JetBrains Mono"
+
+[project.theme.palette]
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+
+[project.theme.icon]
+logo = "material/star"
+
+[project.markdown_extensions.pymdownx.highlight]
+use_pygments = true
+
+[project.markdown_extensions.pymdownx.superfences]
+
+[project.plugins.search]
+
+[project.plugins.redirects.redirect_maps]
+"index.md" = "home/overview.md"

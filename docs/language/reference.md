@@ -1,6 +1,9 @@
 # Cute Lang Reference
 
-The document includes comprehensive information about the `cute` language. Use this as a reference sheet because it either 1) Most accurately describes whatever feature the compiler implements or 2) Defines features that compiler should implement.
+The document includes comprehensive information about the `cute` language. Use this as a reference sheet because it either: 
+
+1. Most accurately describes whatever feature the compiler implements OR
+2. Defines features that compiler should implement.
 
 ## Comments
 
